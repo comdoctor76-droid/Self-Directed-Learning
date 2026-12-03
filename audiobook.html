@@ -41,6 +41,8 @@ main{flex:1 1 auto;max-width:760px;width:100%;margin:0 auto;padding:26px 16px 40
 .st.err{color:#C0392B}
 footer{background:#1A2744;color:rgba(255,255,255,.75);text-align:center;padding:26px 16px;font-size:14px;line-height:1.9}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div class="hero"><div class="hero-in">
@@ -52,7 +54,7 @@ footer{background:#1A2744;color:rgba(255,255,255,.75);text-align:center;padding:
 
 <main>
   <div class="box">
-    <h2>📱 듣는 방법</h2>
+    <h2>듣는 방법</h2>
     <div class="tips">
       · 재생 버튼을 누르면 필요한 만큼만 받으며 바로 재생됩니다(스트리밍). 기기에 파일이 저장되지 않습니다.<br>
       · 휴대폰에서 재생한 뒤 <b>화면을 꺼도 계속 재생</b>되고, 잠금화면·알림창에서 재생/일시정지/15초 이동을 할 수 있습니다.<br>
@@ -61,9 +63,9 @@ footer{background:#1A2744;color:rgba(255,255,255,.75);text-align:center;padding:
     </div>
   </div>
   <div class="box" id="adm">
-    <h2>🔧 관리자 · mp3 올리기</h2>
+    <h2>관리자 · mp3 올리기</h2>
     <label class="fld"><span>제목 (여러 개면 파일마다 '제목 1, 제목 2…'로 붙습니다)</span><input type="text" id="upT" placeholder="예: 농부의 마음으로 고객을 짓다"></label>
-    <label class="file">🎵 mp3 파일 선택 (여러 개 가능)<input type="file" id="upF" accept="audio/mpeg,audio/mp3,.mp3" multiple></label>
+    <label class="file">mp3 파일 선택 (여러 개 가능)<input type="file" id="upF" accept="audio/mpeg,audio/mp3,.mp3" multiple></label>
     <div class="fl" id="upL"></div>
     <label class="fld" style="margin-top:12px"><span>올리는 방식</span>
       <label style="font-size:14.5px;font-weight:600;margin-right:14px"><input type="radio" name="um" value="append" checked> 기존 목록 뒤에 추가</label>
@@ -76,7 +78,7 @@ footer{background:#1A2744;color:rgba(255,255,255,.75);text-align:center;padding:
 
 <footer>
   본 자료는 교육용입니다.<br>© 스스로 학습하기
-  <div style="margin-top:14px"><button id="adminBtn" type="button" onclick="AdminEditor.openLogin()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.8);font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer">🔧 관리자</button></div>
+  <div style="margin-top:14px"><button id="adminBtn" type="button" onclick="AdminEditor.openLogin()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.8);font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer">관리자</button></div>
 </footer>
 
 <script src="audiobook.js"></script>
@@ -126,7 +128,7 @@ $('upG').onclick=function(){
     d.tracks=d.tracks.concat(newT);d.title=d.title||'농부의 마음으로 고객을 짓다';d.author=d.author||'이승학';
     files.push({path:DATA,b64:gh().b64enc(JSON.stringify(d,null,2)+'\n'),label:'목록 저장 중…'});
     return commitFiles(files,dels,'오디오북 업로드 ('+newT.length+'개)');
-  }).then(function(){btn.disabled=false;st('올렸습니다! 1~2분 뒤 모두에게 들립니다 ✅');picked=[];$('upF').value='';$('upL').textContent='';return mount().then(refreshAdmin);})
+  }).then(function(){btn.disabled=false;st('올렸습니다! 1~2분 뒤 모두에게 들립니다');picked=[];$('upF').value='';$('upL').textContent='';return mount().then(refreshAdmin);})
   .catch(function(e){btn.disabled=false;st('올리지 못했습니다: '+(e&&e.status?gh().err(e.status):(e&&e.message)||e),true);});
 };
 function del(i){

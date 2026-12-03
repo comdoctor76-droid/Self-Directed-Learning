@@ -102,7 +102,7 @@
     var rowHtml = n ? '<div class="ab-row"><span class="ab-time ab-cur">0:00</span><input class="ab-seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치"><span class="ab-time ab-dur">--:--</span></div>' : '';
     root.innerHTML =
       '<div class="ab-top"><button class="ab-pl" type="button" aria-label="재생"' + (n ? '' : ' disabled') + '>' + ICON_PLAY + '</button>' +
-        '<div class="ab-tt">' + (opts.compact ? '<b>' + esc(title) + '</b><small>🎧 ' + esc(author) + ' 저' + (n > 1 ? ' · 총 ' + n + '개' : '') + '</small>' : '<small>🎧 오디오북 · ' + esc(author) + ' 저' + (n > 1 ? ' · 총 ' + n + '개' : '') + '</small><b>' + esc(title) + '</b>') +
+        '<div class="ab-tt">' + (opts.compact ? '<b>' + esc(title) + '</b><small>' + esc(author) + ' 저' + (n > 1 ? ' · 총 ' + n + '개' : '') + '</small>' : '<small>🎧 오디오북 · ' + esc(author) + ' 저' + (n > 1 ? ' · 총 ' + n + '개' : '') + '</small><b>' + esc(title) + '</b>') +
         (opts.compact ? '<div class="ab-c2">' + cl + rowHtml + '</div>' : '') + '</div>' + (opts.compact ? '' : cl) + '</div>' +
       (n ?
         (opts.compact ? '' : rowHtml) +

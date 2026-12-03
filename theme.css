@@ -1,0 +1,168 @@
+/* ═══════════════════════════════════════════════════════════════
+   theme.css — 학습 페이지 공통 디자인 (메인 index.html 과 같은 톤)
+   · 각 페이지의 <style> 뒤에 연결되어 모양만 덮어쓴다. 기능·데이터는 건드리지 않는다.
+   · 색: 남색(--ink) · 주황(--or, 강조 1개) · 미색(--paper). 빨강은 '주의' 상자에만.
+   · 이 파일을 빼면 예전 디자인으로 돌아간다.
+   ═══════════════════════════════════════════════════════════════ */
+:root{--ink:#1A2744;--or:#E8651A;--ord:#C94F0A;--paper:#FBF8F5;--line:#E4DDD4;--gray:#6B7078;--warn:#C0392B}
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,sans-serif;background:var(--paper);word-break:keep-all;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+
+/* ── HERO: 단색 남색, 왼쪽 정렬, 굵기 대비 ── */
+.hero{background:var(--ink)!important;padding:64px 24px 56px}
+.hero-in{max-width:1120px}
+.hero .badge{background:none;padding:0;border-radius:0;color:var(--or);font-size:13.5px;font-weight:800;letter-spacing:.5px;margin-bottom:18px}
+.hero h1{font-size:40px;font-weight:800;line-height:1.2;letter-spacing:-1px;margin-bottom:16px;max-width:760px}
+.hero h1 span{font-weight:300;color:rgba(255,255,255,.72)}
+.hero p{color:rgba(255,255,255,.8);opacity:1;max-width:620px;padding-left:14px;border-left:3px solid var(--or)}
+.hero .tip{margin-top:24px;background:none;border:0;border-top:1px solid rgba(255,255,255,.18);border-radius:0;padding:14px 0 0;font-size:14.5px;color:rgba(255,255,255,.75);display:block;max-width:620px}
+.hero .tip b{color:#fff}
+.hero-info-btn{margin-top:20px;background:var(--or);border:0;border-radius:4px;font-weight:700;padding:11px 16px}
+.hero-info-btn:hover{background:var(--ord)}
+
+/* ── 상단 고정 메뉴: 그림자 대신 선 ── */
+.nav{box-shadow:none;border-bottom:1px solid var(--line);background:var(--paper)}
+.nav-back{border-radius:4px;font-weight:700}
+.nav-back:hover{background:none;color:var(--or)}
+.nav-sep{background:var(--line)}
+.nav a.navlink{border-radius:0;font-weight:600;padding:8px 10px;border-bottom:2px solid transparent}
+.nav a.navlink:hover{background:none;color:var(--ink);border-bottom-color:var(--or)}
+.nav-t{font-weight:600}
+.nav-refresh{width:auto;height:32px;border-radius:4px;background:transparent;border:1px solid var(--line);font-size:13px;font-weight:600;padding:0 10px;color:var(--ink)}
+.nav-refresh:hover{border-color:var(--ink);background:transparent}
+
+/* ── 섹션 머리 ── */
+.wrap{max-width:1120px;padding-left:24px;padding-right:24px}
+section{padding-top:72px}
+.sh{margin-bottom:28px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.sh .no{color:var(--or);font-weight:700;font-size:13px;letter-spacing:1px}
+.sh h2{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.3}
+.sh p{max-width:720px}
+.hint{background:none;border-radius:0;padding:0;margin-top:10px;color:var(--ord);font-weight:600}
+
+/* ── 카드: 아이콘·상자 없이 위쪽 굵은 선으로 나눈 단 ── */
+.g{gap:8px 32px}
+.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 36px 24px 0;box-shadow:none}
+.card:hover h3{color:var(--or)}
+.card:active{background:rgba(232,101,26,.05);border-color:var(--line)}
+.card .ico,.ico{display:none!important}
+.card h3{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.card p{line-height:1.65}
+.plus{top:20px;right:0;width:auto;height:auto;border-radius:0;background:none;color:var(--line);font-weight:400;font-size:24px;transition:color .15s,transform .15s}
+.card:hover .plus{color:var(--or);transform:rotate(90deg)}
+.tag{background:none!important;padding:0;border-radius:0;font-size:12.5px;font-weight:700;letter-spacing:.3px;margin-bottom:6px}
+.to{color:var(--or)}
+.tg,.tn{color:var(--ink)}
+.tr{color:var(--warn)}
+
+/* ── 표 ── */
+.mt-box{border-radius:0;box-shadow:none;border-top:2px solid var(--ink)}
+.mt th{background:transparent;color:var(--ink);border-bottom:1px solid var(--ink);font-weight:700}
+.mt td{border-bottom-color:var(--line)}
+
+/* ── 안내 상자: 연한 바탕 없이 왼쪽 선만 ── */
+.ok,.note,.bad,.mb .ok,.mb .note,.mb .bad{background:#fff;border-radius:0}
+.ok,.mb .ok{border-left-color:var(--ink)}
+.note,.mb .note{border-left-color:var(--or)}
+.bad,.mb .bad{border-left-color:var(--warn)}
+
+/* ── 그림 ── */
+.diagram{background:#fff;border:1px solid var(--line);border-radius:0}
+.diagram img{border-radius:0}
+.diagram-cap{font-weight:500;color:var(--gray)}
+
+/* ── 섹션 끝 '메인으로' ── */
+.back-bottom a{background:none;border-radius:0;padding:6px 0;color:var(--ink);font-weight:700;border-bottom:1px solid var(--or)}
+.back-bottom a:hover{background:none;color:var(--or)}
+
+/* ── 푸터 ── */
+footer{text-align:left;padding:44px max(24px,calc((100% - 1072px)/2));font-size:14px}
+footer b{color:#fff}
+
+/* ── 팝업(모달) ── */
+.mbox{border-radius:4px}
+.mh{background:var(--ink)!important;border-bottom:3px solid var(--or)}
+.mh h3{font-weight:800}
+.mcl{border-radius:4px;background:transparent;border:1px solid rgba(255,255,255,.35)}
+.mb h4{color:var(--ink);border-left-color:var(--or)}
+.mb a{color:var(--ord);text-decoration-color:var(--or)}
+.mb .sub-btn{background:#fff;border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:0;color:var(--ink);font-weight:700}
+.mb .sub-btn:hover{background:#fff;border-color:var(--line);border-top-color:var(--or);color:var(--or)}
+.mb .sub-btn.cur{background:var(--ink);border-color:var(--ink);color:#fff}
+.mb .sub-back{background:transparent;border:1px solid var(--line);border-radius:4px;font-weight:700}
+.mb .sub-back:hover{background:transparent;border-color:var(--ink)}
+.mb .sub-nav{border-top:1px solid var(--line)}
+
+/* ── 그림 크게 보기 · 내보내기 창 ── */
+.imb-btn,.pp-btn{border-radius:4px;box-shadow:none;font-weight:700}
+#IMG_IMG{border-radius:0;box-shadow:none}
+.pp-box{border-radius:4px;box-shadow:none}
+.pp-head{background:var(--ink)!important}
+.pp-ghost{background:transparent;border:1px solid var(--line)}
+.pp-msg{background:#fff;border-radius:0;border-left-color:var(--or)}
+
+/* ── 영업전략(strategy) 월별 자료 ── */
+.bar{padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:28px}
+.bar h2{font-size:30px;font-weight:800;letter-spacing:-.6px}
+.bar .no{font-weight:700;font-size:13px;letter-spacing:1px}
+.btn{border-radius:4px;box-shadow:none;font-weight:700}
+.btn.sec{border:1px solid var(--line)}
+.mcard{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding-top:16px}
+.mcard .thumb{background-color:var(--ink);background-image:none;height:170px}
+.mcard .thumb .menu{background:var(--ink);border:0;border-radius:0;font-weight:700}
+.mcard.tool .thumb .menu{background:var(--or)}
+.mcard .info{padding:14px 0 6px}
+.mcard h3{font-weight:700}
+.mcard:hover h3{color:var(--or)}
+.mcard.tool{border-color:var(--line)}
+.mg-back{border-radius:4px;border:1px solid var(--line);background:transparent}
+.mg-h{font-weight:800}
+.note:not(.mb .note){border-radius:0}
+.tl-b,.pv-ic,.pv-md,.pv-zm{border-radius:4px}
+.tl-b{width:auto;min-width:38px;padding:0 10px;font-size:13px;font-weight:700}
+.pv-nav{border-radius:4px}
+
+/* ── 오디오북 페이지 ── */
+.box{border-radius:4px;box-shadow:none}
+
+@media(max-width:760px){
+  .hero{padding:56px 20px 40px}
+  .hero h1{font-size:28px;letter-spacing:-.6px}
+  .sh h2,.bar h2{font-size:24px}
+  .wrap{padding-left:20px;padding-right:20px}
+  section{padding-top:56px}
+  .card{padding-right:32px}
+  .nav-refresh{font-size:12.5px;padding:0 8px}
+}
+@media(max-width:400px){
+  .hero h1{font-size:26px}
+}
+
+/* ── 아이콘 자리(이모지) 숨김 · 영문 읽어주기 버튼 ── */
+.ib-ico,.dico{display:none!important}
+body .tts{width:auto;height:30px;padding:0 12px;border-radius:4px;font-size:13px;font-weight:700;box-shadow:none}
+
+/* ── 단계 흐름(항암 세대별 등) · 표 상자 · 작은 버튼 ── */
+.step{border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:0}
+.step:hover b{color:var(--or)}
+.sn{border-radius:0;background:var(--ink)!important}
+.g4s .sn{background:var(--or)!important}
+.tbl-box{border-radius:0;box-shadow:none;border-top:2px solid var(--ink)}
+.info-btn{background:transparent;border:1px solid var(--or);border-radius:4px;font-weight:700}
+.deck-btn{border-radius:4px;font-weight:700}
+.info-btn:hover{background:transparent;color:var(--or)}
+.ver-badge{border-radius:4px!important}
+#adminBtn{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;color:rgba(255,255,255,.45)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* ── 본문 글 상자 · 계산 상자 · 문서/그림 버튼 · 사진 ── */
+.art{background:#fff;border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:0}
+.art-sub{border:0;border-left:3px solid var(--line);border-radius:0;background:transparent}
+.calc{background:#fff;border:1px dashed var(--or);border-radius:0}
+.rmc{background:#fff;border:1px solid var(--line);border-left:3px solid var(--or);border-radius:0}
+.docbtn{border:1px solid var(--line);border-left:3px solid var(--or);border-radius:0;box-shadow:none}
+.imgbtn{border:1px solid var(--line);border-bottom:2px solid var(--or);border-radius:0;box-shadow:none}
+.embed-box{border:1px solid var(--line);border-radius:0;box-shadow:none}
+.embed-box iframe{border-radius:0}
+.pdf-page img,.pv-scroll img{border-radius:0}
+.inline-photo,.inline-photo img{border-radius:0!important;box-shadow:none!important}
+.pdf-head{background:var(--ink)!important}

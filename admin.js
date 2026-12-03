@@ -192,7 +192,7 @@ function logout(){
 }
 function updateIndexButton(){
   var b=document.getElementById("adminBtn");if(!b)return;
-  b.textContent=isLoggedIn()?"🔧 관리자 모드 ON":"🔧 관리자";
+  b.textContent=isLoggedIn()?"관리자 모드 ON":"관리자";
 }
 
 /* ---------- 가이드 페이지 편집 버튼 주입 ---------- */

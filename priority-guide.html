@@ -526,6 +526,8 @@ footer b{color:#FFB37E}
   .g3{grid-template-columns:1fr 1fr}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
@@ -537,7 +539,7 @@ footer b{color:#FFB37E}
   <a href="index.html" class="nav-back">← <span class="label">메인으로</span></a>
   <div class="nav-sep"></div>
   <div class="nav-in" id="navIn"></div>
-  <button class="nav-refresh" onclick="location.href=location.pathname+'?_='+Date.now()" aria-label="새로고침" type="button">🔄</button>
+  <button class="nav-refresh" onclick="location.href=location.pathname+'?_='+Date.now()" aria-label="새로고침" type="button">새로고침</button>
 </nav>
 
 <div class="wrap" id="wrap"></div>
@@ -548,7 +550,7 @@ footer b{color:#FFB37E}
 <div id="IMB" onclick="if(event.target===this)CI()">
   <div class="imb-box">
     <div class="imb-bar">
-      <button class="imb-btn imb-dl" onclick="OPA()">🖨 인쇄</button>
+      <button class="imb-btn imb-dl" onclick="OPA()">인쇄</button>
       <button class="imb-btn imb-cl" onclick="CI()">✕ 닫기</button>
     </div>
     <img id="IMG_IMG" src="" alt="인포그래픽">
@@ -561,9 +563,9 @@ footer b{color:#FFB37E}
     <div class="pp-head">이미지 내보내기</div>
     <div class="pp-body">
       <p class="pp-msg" id="SV_MSG"></p>
-      <button class="pp-btn pp-primary" onclick="PR_GO()">🖨 인쇄</button>
-      <button class="pp-btn pp-primary" id="SV_SEND_BTN" onclick="SV_SEND()">📤 전송하기</button>
-      <button class="pp-btn pp-primary" onclick="SV_SAVE()">⬇ 다운로드</button>
+      <button class="pp-btn pp-primary" onclick="PR_GO()">인쇄</button>
+      <button class="pp-btn pp-primary" id="SV_SEND_BTN" onclick="SV_SEND()">전송하기</button>
+      <button class="pp-btn pp-primary" onclick="SV_SAVE()">다운로드</button>
       <button class="pp-btn pp-ghost" onclick="CPA()">취소</button>
     </div>
   </div>
@@ -604,10 +606,10 @@ function renderGuide(data){
     '<h1>'+_t(h.title)+'<br><span>'+_t(h.titleSpan)+'</span></h1>'+
     '<p>'+_t(h.subtitle)+'</p>'+
     '<div class="tip-row"><div class="tip">'+_t(h.tip)+'</div>'+
-    '<a class="deck-btn" href="deck.html?d=priority">🎞 강사용 프리젠테이션</a></div>';
+    '<a class="deck-btn" href="deck.html?d=priority">강사용 프리젠테이션</a></div>';
   if(ig&&ig.src){
     window.IMGDATA['hero']={src:ig.src,name:ig.name||'infographic.png'};
-    heroHtml+='<br><button class="hero-info-btn" onclick="OI(\'hero\')">'+_t(ig.buttonLabel||'📊 인포그래픽 보기')+'</button>';
+    heroHtml+='<br><button class="hero-info-btn" onclick="OI(\'hero\')">'+_t(ig.buttonLabel||'인포그래픽 보기')+'</button>';
   }
   document.getElementById('heroIn').innerHTML=heroHtml;
 
@@ -639,7 +641,7 @@ function renderSection(sec,si){
       if(!sim||!sim.src)return;
       var secImgKey='sec'+si+(sn?'_'+sn:'');
       window.IMGDATA[secImgKey]={src:sim.src,name:(sim.alt||sec.title||'infographic')+'.'+_extOf(sim.src)};
-      h+='<div class="diagram"><img src="'+_t(sim.src)+'" alt="'+_t(sim.alt||sec.title)+'" onclick="OI(\''+secImgKey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+      h+='<div class="diagram"><img src="'+_t(sim.src)+'" alt="'+_t(sim.alt||sec.title)+'" onclick="OI(\''+secImgKey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     });
   }
   if(sec.type==='cards'){
@@ -649,7 +651,7 @@ function renderSection(sec,si){
       var cardImgHtml='';
       if(c.image&&c.image.src){
         window.IMGDATA[key]={src:c.image.src,name:(c.image.alt||c.modalTitle||'infographic')+'.'+_extOf(c.image.src)};
-        cardImgHtml='<div class="diagram"><img src="'+_t(c.image.src)+'" alt="'+_t(c.image.alt||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+key+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+        cardImgHtml='<div class="diagram"><img src="'+_t(c.image.src)+'" alt="'+_t(c.image.alt||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+key+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
       }
       /* 본문 아래에 배치되는 이미지 (팝업 맨 하단). 객체 하나 또는 배열,
          각 항목에 heading을 주면 이미지 위에 소제목이 붙는다 */
@@ -664,7 +666,7 @@ function renderSection(sec,si){
         if(!bi.src)return;
         var bkey=key+'_bot'+(bn?bn:'');
         window.IMGDATA[bkey]={src:bi.src,name:(bi.alt||bi.heading||c.modalTitle||'infographic')+'.'+_extOf(bi.src)};
-        cardImgBotHtml+='<div class="diagram"><img src="'+_t(bi.src)+'" alt="'+_t(bi.alt||bi.heading||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+bkey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+        cardImgBotHtml+='<div class="diagram"><img src="'+_t(bi.src)+'" alt="'+_t(bi.alt||bi.heading||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+bkey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
       });
       /* 하위 팝업(서브 모달): 부모 팝업 하단에 가로 버튼으로 표시하고,
          각 하위 팝업 하단에도 같은 버튼 + 돌아가기를 두어 바로 이동할 수 있게 한다 */
@@ -683,7 +685,7 @@ function renderSection(sec,si){
         var subImgHtml='';
         if(sub.image&&sub.image.src){
           window.IMGDATA[skey]={src:sub.image.src,name:(sub.image.alt||sub.modalTitle||sub.btnLabel||'infographic')+'.'+_extOf(sub.image.src)};
-          subImgHtml='<div class="diagram"><img src="'+_t(sub.image.src)+'" alt="'+_t(sub.image.alt||sub.modalTitle||sub.btnLabel)+'" onclick="event.stopPropagation();OI(\''+skey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+          subImgHtml='<div class="diagram"><img src="'+_t(sub.image.src)+'" alt="'+_t(sub.image.alt||sub.modalTitle||sub.btnLabel)+'" onclick="event.stopPropagation();OI(\''+skey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
         }
         window.MD[skey]={t:_t(sub.modalTitle||sub.btnLabel),
           b:'<button class="sub-back" onclick="MBACK()">← 이전으로</button>'+subImgHtml+_t(sub.modalBody)+
@@ -714,7 +716,7 @@ function renderSection(sec,si){
     h+='<div class="art mb">';
     if(a.image&&a.image.src){
       window.IMGDATA[akey]={src:a.image.src,name:(a.image.alt||sec.title||'infographic')+'.'+_extOf(a.image.src)};
-      h+='<div class="diagram"><img src="'+_t(a.image.src)+'" alt="'+_t(a.image.alt||sec.title)+'" onclick="OI(\''+akey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+      h+='<div class="diagram"><img src="'+_t(a.image.src)+'" alt="'+_t(a.image.alt||sec.title)+'" onclick="OI(\''+akey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     }
     h+=_t(a.modalBody);
     var aBot=[];
@@ -727,7 +729,7 @@ function renderSection(sec,si){
           var ck=akey+'_c'+bn+'_'+ci, ib='';
           if(c.image&&c.image.src){
             window.IMGDATA[ck]={src:c.image.src,name:(c.image.alt||c.modalTitle||'infographic')+'.'+_extOf(c.image.src)};
-            ib='<div class="diagram"><img src="'+_t(c.image.src)+'" alt="'+_t(c.image.alt||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+ck+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+            ib='<div class="diagram"><img src="'+_t(c.image.src)+'" alt="'+_t(c.image.alt||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+ck+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
           }
           var cb='';
           (c.bottomImage?[].concat(c.bottomImage):[]).forEach(function(x,xn){
@@ -737,7 +739,7 @@ function renderSection(sec,si){
             if(!x.src)return;
             var xk=ck+'_bot'+xn;
             window.IMGDATA[xk]={src:x.src,name:(x.alt||x.heading||c.modalTitle||'infographic')+'.'+_extOf(x.src)};
-            cb+='<div class="diagram"><img src="'+_t(x.src)+'" alt="'+_t(x.alt||x.heading||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+xk+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+            cb+='<div class="diagram"><img src="'+_t(x.src)+'" alt="'+_t(x.alt||x.heading||c.modalTitle)+'" onclick="event.stopPropagation();OI(\''+xk+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
           });
           window.MD[ck]={t:_t(c.modalTitle||c.title),b:ib+_t(c.modalBody)+cb};
           h+='<div class="card" onclick="OM(\''+ck+'\')">'+
@@ -755,7 +757,7 @@ function renderSection(sec,si){
       if(!bi.src)return;
       var bkey=akey+'_bot'+(bn?bn:'');
       window.IMGDATA[bkey]={src:bi.src,name:(bi.alt||bi.heading||sec.title||'infographic')+'.'+_extOf(bi.src)};
-      h+='<div class="diagram"><img src="'+_t(bi.src)+'" alt="'+_t(bi.alt||bi.heading||sec.title)+'" onclick="OI(\''+bkey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+      h+='<div class="diagram"><img src="'+_t(bi.src)+'" alt="'+_t(bi.alt||bi.heading||sec.title)+'" onclick="OI(\''+bkey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     });
     /* 하위 사례(예전 서브 팝업)도 펼쳐서 차례로 보여준다 */
     var aSubs=a.subs||[];
@@ -767,7 +769,7 @@ function renderSection(sec,si){
         h+='<div class="art-sub"><h3 class="art-sub-t">'+_t(sub.modalTitle||sub.btnLabel)+'</h3>';
         if(sub.image&&sub.image.src){
           window.IMGDATA[skey]={src:sub.image.src,name:(sub.image.alt||sub.modalTitle||sub.btnLabel||'infographic')+'.'+_extOf(sub.image.src)};
-          h+='<div class="diagram"><img src="'+_t(sub.image.src)+'" alt="'+_t(sub.image.alt||sub.modalTitle||sub.btnLabel)+'" onclick="OI(\''+skey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+          h+='<div class="diagram"><img src="'+_t(sub.image.src)+'" alt="'+_t(sub.image.alt||sub.modalTitle||sub.btnLabel)+'" onclick="OI(\''+skey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
         }
         h+=_t(sub.modalBody)+'</div>';
       });
@@ -792,7 +794,7 @@ function renderSection(sec,si){
       var sbKey='sec'+si+'bot'+(sbn?sbn:'');
       window.IMGDATA[sbKey]={src:sbi.src,name:(sbi.alt||sec.title||'infographic')+'.'+_extOf(sbi.src)};
       if(sbi.heading)h+='<h4 class="sec-h4">'+_t(sbi.heading)+'</h4>';
-      h+='<div class="diagram"><img src="'+_t(sbi.src)+'" alt="'+_t(sbi.alt||sec.title)+'" onclick="OI(\''+sbKey+'\')" style="cursor:zoom-in"><div class="diagram-cap">🔍 눌러서 크게 보기</div></div>';
+      h+='<div class="diagram"><img src="'+_t(sbi.src)+'" alt="'+_t(sbi.alt||sec.title)+'" onclick="OI(\''+sbKey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     });
   }
   if(sec.type!=='boxes'){
