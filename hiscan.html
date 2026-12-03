@@ -9239,7 +9239,7 @@ function renderPdfCancer() {
     html += pdfSection('s-rad', '항암방사선치료', '정상세포 손상을 최소화하는 양성자·중입자 등 고가의 치료 반복 보장',
       PDF_LABELS.caRad, ['첫 치료 시', '전이암 치료 시'], (ci, ri) => d.rad[ri === 0 ? 'first' : 'meta'][ci]);
   } else if (s) {
-    html += `<div class="brain-note">암보장 상세 페이지가 PDF에 없어 한장요약 기준으로 표시합니다.</div>`;
+    html += `<div class="brain-note">암보장 상세 페이지가 PDF에 없어 한 장 요약 기준으로 표시합니다.</div>`;
   }
   return html;
 }
