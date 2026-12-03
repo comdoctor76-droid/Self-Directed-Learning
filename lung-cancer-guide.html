@@ -666,6 +666,16 @@ function renderSection(sec,si){
       });
       h+='</div>';
     }
+    if(a.bottomButtons&&a.bottomButtons.length){
+      h+='<div style="margin-top:38px;padding-top:26px;border-top:2px dashed #EEE7DF"></div><div class="imgbtns">';
+      a.bottomButtons.forEach(function(b,bi3){
+        if(!b||!b.src)return;
+        var bk3=akey+'_bb'+bi3;
+        window.IMGDATA[bk3]={src:b.src,name:(b.alt||b.label||'infographic')+'.'+_extOf(b.src)};
+        h+='<button type="button" class="imgbtn" onclick="OI(\''+bk3+'\')"><span class="ib-ico">'+_t(b.ico||'🖼')+'</span><span class="ib-tx">'+_t(b.label)+'</span></button>';
+      });
+      h+='</div>';
+    }
     var aBot=[];
     if(a.bottomImage){aBot=(Object.prototype.toString.call(a.bottomImage)==='[object Array]')?a.bottomImage:[a.bottomImage];}
     aBot.forEach(function(bi,bn){
