@@ -656,12 +656,23 @@ function renderSection(sec,si){
       h+='<div class="diagram"><img src="'+_t(a.image.src)+'" alt="'+_t(a.image.alt||sec.title)+'" onclick="OI(\''+akey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     }
     h+=_t(a.modalBody);
+    if(a.imgButtons&&a.imgButtons.length){
+      h+='<div class="imgbtns" style="margin:16px 0 4px">';
+      a.imgButtons.forEach(function(b,bi2){
+        if(!b||!b.src)return;
+        var bk2=akey+'_btn'+bi2;
+        window.IMGDATA[bk2]={src:b.src,name:(b.alt||b.label||'infographic')+'.'+_extOf(b.src)};
+        h+='<button type="button" class="imgbtn" onclick="OI(\''+bk2+'\')"><span class="ib-ico">🖼</span><span class="ib-tx">'+_t(b.label)+'</span></button>';
+      });
+      h+='</div>';
+    }
     var aBot=[];
     if(a.bottomImage){aBot=(Object.prototype.toString.call(a.bottomImage)==='[object Array]')?a.bottomImage:[a.bottomImage];}
     aBot.forEach(function(bi,bn){
       if(!bi||!bi.src)return;
       var bkey=akey+'_bot'+bn;
       window.IMGDATA[bkey]={src:bi.src,name:(bi.alt||bi.heading||sec.title||'infographic')+'.'+_extOf(bi.src)};
+      if(bi.spaced)h+='<div style="margin-top:38px;padding-top:26px;border-top:2px dashed #EEE7DF"></div>';
       if(bi.heading)h+='<h4>'+_t(bi.heading)+'</h4>';
       h+='<div class="diagram"><img src="'+_t(bi.src)+'" alt="'+_t(bi.alt||bi.heading||sec.title)+'" onclick="OI(\''+bkey+'\')" style="cursor:zoom-in"><div class="diagram-cap">눌러서 크게 보기</div></div>';
     });
