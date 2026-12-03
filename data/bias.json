@@ -277,7 +277,7 @@
           "modalTitle": "STRATEGY 01 &mdash; 고액&amp;회당 치료비 투트랙 전략",
           "modalBody": "<p><b>최초 1회한 치료비</b>의 고액 보험금으로 진단금을 대신하여 <b>보험료를 낮추고</b>, 소득 상실과 고액의 치료비를 방어합니다.</p><div class=\"ok\"><b>회당 치료비</b>로는 반복되는 <b>장기 치료</b>를 방어합니다 &mdash; 고액(최초 1회한)과 회당 치료비, 두 개의 트랙이 역할을 나눠 맡습니다.</div>",
           "image": {
-            "ref": "data/lung.json#/sections/4/image"
+            "ref": "data/practical.json#/sections/0/image"
           }
         },
         {
