@@ -404,13 +404,13 @@
                     <div id="perTxBody" class="transition-opacity">
                         <ul id="perTxRows" class="space-y-2">
                             <li id="ptrow-inj" onmousemove="ptTip(event,'inj')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'inj',true)" onclick="setPerTxMode('inj')" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 cursor-pointer transition-opacity">
-                                <input type="radio" name="ptmode" id="ptmode-inj" value="inj" checked onclick="event.stopPropagation()" onchange="setPerTxMode('inj')" aria-label="주사제 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
+                                <input type="checkbox" id="ptmode-inj" checked onclick="event.stopPropagation()" onchange="setPerTxMode('inj')" aria-label="주사제 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
                                 <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-800 font-extrabold text-[14px]">항암약물치료Ⅱ (주사제)</span><span class="text-[11px] text-fuchsia-600 font-extrabold mt-0.5">(입원·통원 치료당)</span></div>
                                 <span class="flex items-baseline gap-px flex-shrink-0 bg-white border border-fuchsia-300 rounded-md px-1 py-px"><input id="cnt-inj" type="number" inputmode="numeric" min="0" max="365" value="17" oninput="setPerTxCount('inj', this.value)" aria-label="항암약물치료Ⅱ (주사제) 연간 횟수" class="w-8 text-center text-sm font-black text-fuchsia-700 focus:outline-none bg-transparent"><span class="text-[10px] font-bold text-slate-500">회</span></span>
                                 <div data-ptprice class="flex items-center justify-end gap-0.5 flex-shrink-0 w-[4.7rem]"><span id="ptp-inj" class="text-fuchsia-700 font-black text-base leading-none">20</span>
                                 <div class="flex flex-col items-start leading-tight"><span class="text-[11px] font-bold text-slate-700">만 원</span><span id="ptn-inj" class="text-[10px] font-bold whitespace-nowrap"></span></div></div></li>
                             <li id="ptrow-oral" onmousemove="ptTip(event,'oral')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'oral',true)" onclick="setPerTxMode('oral')" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 cursor-pointer transition-opacity">
-                                <input type="radio" name="ptmode" id="ptmode-oral" value="oral" onclick="event.stopPropagation()" onchange="setPerTxMode('oral')" aria-label="주사제 외 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
+                                <input type="checkbox" id="ptmode-oral" onclick="event.stopPropagation()" onchange="setPerTxMode('oral')" aria-label="주사제 외 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
                                 <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-800 font-extrabold text-[14px]">항암약물치료Ⅱ (주사제 외)</span><span class="text-[11px] text-fuchsia-600 font-extrabold mt-0.5">(연간 1회한)</span></div>
                                 <span class="flex-shrink-0 bg-white border border-dashed border-fuchsia-300 rounded-md px-1.5 py-px text-[11px] font-black text-fuchsia-700 whitespace-nowrap">연 1회</span>
                                 <div data-ptprice class="flex items-center justify-end gap-0.5 flex-shrink-0 w-[4.7rem]"><span id="ptp-oral" class="text-fuchsia-700 font-black text-base leading-none">20</span>
@@ -1126,7 +1126,7 @@
                 const removed = yearArr.splice(index, 1)[0];
                 // 그래프에서 치료당 막대를 지우면 그 연차의 해당 횟수를 0으로
                 if (removed.autoAddedBy === 'pertx') {
-                    if (removed.kind === 'oral') perTxMode[year] = 'inj';   // 주사제 외 막대를 지우면 기본(주사제)으로
+                    if (removed.kind === 'oral') perTxSel[year].oral = false;   // 주사제 외 막대를 지우면 선택 해제
                     else perTxCounts[year][removed.kind] = 0;
                 }
                 
@@ -1547,7 +1547,7 @@
         }
 
         function resetAll() {
-            for(let i=1; i<=20; i++) { claims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxMode[i] = 'inj'; }
+            for(let i=1; i<=20; i++) { claims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxSel[i] = { inj: true, oral: false }; }
             setYear(1);
         }
 
@@ -1555,7 +1555,7 @@
         const PT_TIPS = {
             inj: '<b class="text-fuchsia-700">항암약물치료Ⅱ · 주사제</b><br>표적항암제·면역항암제를 <b>주사제</b>로 투여하면 보통 <b>3주에 한 번</b> 맞게 되어, 1년이면 <b>약 17회</b> 수준입니다. (입원 또는 통원 <b>치료당</b> 1회씩 지급)',
             oral: '<b class="text-fuchsia-700">항암약물치료Ⅱ · 주사제 외</b><br><b>경구투여제</b>(먹는 항암제)를 사용하면 치료당이 아니라 <b>연간 1회</b>만 지급되어 <b>연 1회</b>로 계산합니다.',
-            rad: '<b class="text-fuchsia-700">항암방사선치료Ⅱ</b><br>방사선치료는 <b>주 5회씩</b> 받는 것이 표준이며, 약 6주 기준 <b>30회</b> 수준입니다. (치료당 1회씩 지급)',
+            rad: '<b class="text-fuchsia-700">항암방사선치료Ⅱ</b><br>방사선치료는 <b>주 5회씩</b> 받는 것이 표준이며, 약 6주 기준 <b>30회</b> 수준이지만, 기본 계산은 <b>12회</b>입니다(횟수 수정 가능). (치료당 1회씩 지급)',
             sim: '<b class="text-fuchsia-700">유사암(기타피부암·갑상선암·제자리암·경계성종양)</b><br>유사암 항목에서 약물·방사선치료를 선택하면 자동으로 선택되며, 각각 일반 단가의 <b>20%</b>로 같은 횟수만큼 합산됩니다.'
         };
         const PT_LV_TIP = '<b class="text-blue-700">🚀 레벨업(10년 차 이후) — 치료당 1,000%</b><br>1~9년 차에 쓴 보장금액이 한도의 10% 이하라서 <b>레벨업이 적용되면</b>, 암추가보장(치료당)은 <b>지급금액의 10배(1,000%)</b>로 상향됩니다. (주요치료는 120%)<img src="levelup-table.webp" alt="LEVEL-UP 적용 이후 지급금액 예시" class="w-full mt-2 rounded-lg border border-slate-200"><div class="text-[11px] text-slate-500 mt-1">▲ LEVEL-UP 적용 이후 지급금액 예시</div>';
@@ -1603,10 +1603,10 @@
             rad:  { label: '방사선',         full: '항암방사선치료Ⅱ',          when: '치료당',          trig: ['c3'],       simTrig: ['c8_3'], cap: Infinity }
         };
         let perTxOn = false;
-        const perTxMode = {};   // 연차별 약물 선택: 'inj'(주사제) | 'oral'(주사제 외) 중 하나
-        for (let i = 1; i <= 20; i++) perTxMode[i] = 'inj';
+        const perTxSel = {};   // 연차별 약물 선택(체크박스): 주사제·주사제 외를 동시에 선택할 수 있다. 특약 가입 시 기본은 주사제
+        for (let i = 1; i <= 20; i++) perTxSel[i] = { inj: true, oral: false };
         let perTxCounts = {};
-        const PER_TX_DEFAULT = { inj: 17, oral: 1, rad: 30 };   // 기본 연간 횟수(주사제·방사선은 수정 가능, 주사제 외는 연간 1회한 고정)
+        const PER_TX_DEFAULT = { inj: 17, oral: 1, rad: 12 };   // 기본 연간 횟수(주사제·방사선은 수정 가능, 주사제 외는 연간 1회한 고정)
         for (let i = 1; i <= 20; i++) perTxCounts[i] = { ...PER_TX_DEFAULT };
 
         function fmtMan(v) { return (Math.round(v * 100) / 100).toLocaleString(); }
@@ -1620,10 +1620,10 @@
             const levelUp = y >= 10 && checkLevelUp();
             ['inj', 'oral', 'rad'].forEach(kind => {
                 const k = PER_TX_KINDS[kind];
-                // 약물은 주사제 / 주사제 외 중 하나만 선택. 주사제 외는 연간 1회한이라 입력 없이 1회
+                // 약물은 주사제 / 주사제 외를 체크박스로 각각(동시에) 선택. 주사제 외는 연간 1회한이라 입력 없이 1회
                 let n = Math.min(perTxCounts[y][kind] || 0, k.cap);
-                if (kind === 'inj' && perTxMode[y] !== 'inj') n = 0;
-                if (kind === 'oral') n = perTxMode[y] === 'oral' ? 1 : 0;
+                if (kind === 'inj' && !perTxSel[y].inj) n = 0;
+                if (kind === 'oral') n = perTxSel[y].oral ? 1 : 0;
                 if (!n) return;
                 [[false, k.trig], [true, k.simTrig]].forEach(([sim, trig]) => {
                     if (!arr.some(it => trig.includes(it.id))) return;
@@ -1652,7 +1652,7 @@
         }
         function setPerTxMode(mode) {
             if (!perTxOn) return;
-            perTxMode[currentYear] = mode;
+            perTxSel[currentYear][mode] = !perTxSel[currentYear][mode];   // 체크박스: 누를 때마다 선택/해제
             refreshPerTx();
             renderAll();
         }
@@ -1700,15 +1700,15 @@
             if (chk.checked !== perTxOn) chk.checked = perTxOn;
             const body = document.getElementById('perTxBody');
             body.style.opacity = perTxOn ? '1' : '.45';
-            const mode = perTxMode[y];
+            const sel = perTxSel[y];
             ['inj', 'oral'].forEach(k => {
                 const r = document.getElementById('ptmode-' + k);
-                r.checked = (mode === k); r.disabled = !perTxOn;
-                document.getElementById('ptrow-' + k).style.opacity = (perTxOn && mode !== k) ? '.5' : '1';
+                r.checked = !!sel[k]; r.disabled = !perTxOn;
+                document.getElementById('ptrow-' + k).style.opacity = (perTxOn && !sel[k]) ? '.5' : '1';
             });
             ['inj', 'rad'].forEach(kind => {
                 const el = document.getElementById('cnt-' + kind);
-                el.disabled = !perTxOn || (kind === 'inj' && mode !== 'inj');
+                el.disabled = !perTxOn || (kind === 'inj' && !sel.inj);
                 if (document.activeElement !== el) el.value = perTxCounts[y][kind];
             });
             document.querySelectorAll('.pt-tag').forEach(t => { t.classList.toggle('hidden', !perTxOn); t.classList.toggle('block', perTxOn); });
@@ -1885,7 +1885,7 @@
                             const isOral = !!oral && !inj;
                             const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + (isOral
                                 ? '이번 연차는 <b>경구 표적항암제(타그리소 등)</b>를 매일 복용하는 경우로, 수술 후 3년간 이어집니다(월 600만~680만 원, 비급여). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다. (주사제였다면: 면역항암제를 3주에 1번, 1년 16~17회 맞으며 회수만큼 치료당 지급)'
-                                : '이번 연차는 <b>면역·표적항암 주사제</b>를 3주에 1번씩 맞는 경우로, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다. (경구약이었다면: 타그리소를 매일 3년 복용하며 치료당은 연 1회)') + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
+                                : '이번 연차는 <b>면역·표적항암 주사제</b>를 3주에 1번씩 맞는 경우로, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다. (경구약이었다면: 타그리소를 매일 3년 복용하며 치료당은 연 1회)') + (oral && inj ? ' 주사제와 주사제 외를 함께 선택했으므로 두 금액이 <b>합산</b>됩니다.' : '') + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
                             steps.push({ tag: '후항암', title: '후항암 치료 (계속)', text: t, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), take('pt_c_inj'), take('pt_c_oral')].filter(Boolean) });
                         }
                         if (g('c1') || g('c3') || g('c4')) {
@@ -2050,20 +2050,20 @@
             const unit = PER_TX_UNIT[currentPlan], y = currentYear, lv = lvNow();
             const mult = y === 1 ? 0.5 : (lv ? 10 : 1);
             const tag = y === 1 ? '<i class="dn">(50% 감액)</i>' : (lv ? '<i class="up">(1,000%)</i>' : '');
-            const mode = perTxMode[y], c = perTxCounts[y];
+            const sel = perTxSel[y], c = perTxCounts[y];
             const drugOn = has('c2') || has('c5'), radOn = has('c3'), simOn = has('c8_2') || has('c8_3');
             const dis = perTxOn ? '' : ' dim';
             const price = `<div class="m-price"><b>${fmt(unit * mult)}</b><small>만</small>${tag}</div>`;
             const step = k => `<div class="m-step"><button type="button" data-step="${k}" data-d="-1">−</button><input type="number" inputmode="numeric" data-cnt="${k}" value="${c[k]}"${perTxOn ? '' : ' disabled'}><button type="button" data-step="${k}" data-d="1">+</button></div>`;
             let h = `<label class="m-switch"><div><b>암추가보장 특약 가입</b><small>체크하면 항암 약물·방사선 선택과 함께 횟수만큼 합산</small></div>
                 <span class="m-tg"><input type="checkbox" id="mPtChk"${perTxOn ? ' checked' : ''}><span></span></span></label>`;
-            h += `<div class="m-sec">항암약물치료Ⅱ <small>주사제 / 주사제 외 중 하나 선택${drugOn ? '' : ' · 암 탭에서 항암 약물 선택 시 합산'}</small></div>`;
-            h += `<div class="m-row pt${mode === 'inj' && perTxOn ? ' on' : ''}${dis}" data-mode="inj">
-                <span class="m-chk rd">${mode === 'inj' ? '●' : ''}</span>
-                <div class="m-name"><b>주사제</b><span>(입원·통원 치료당)</span></div>${mode === 'inj' ? step('inj') : ''}${price}
+            h += `<div class="m-sec">항암약물치료Ⅱ <small>주사제 / 주사제 외 (동시 선택 가능)${drugOn ? '' : ' · 암 탭에서 항암 약물 선택 시 합산'}</small></div>`;
+            h += `<div class="m-row pt${sel.inj && perTxOn ? ' on' : ''}${dis}" data-mode="inj">
+                <span class="m-chk">${sel.inj && perTxOn ? '✓' : ''}</span>
+                <div class="m-name"><b>주사제</b><span>(입원·통원 치료당)</span></div>${sel.inj ? step('inj') : ''}${price}
                 <button type="button" class="m-info" data-info="pt_inj" aria-label="설명">i</button></div>`;
-            h += `<div class="m-row pt${mode === 'oral' && perTxOn ? ' on' : ''}${dis}" data-mode="oral">
-                <span class="m-chk rd">${mode === 'oral' ? '●' : ''}</span>
+            h += `<div class="m-row pt${sel.oral && perTxOn ? ' on' : ''}${dis}" data-mode="oral">
+                <span class="m-chk">${sel.oral && perTxOn ? '✓' : ''}</span>
                 <div class="m-name"><b>주사제 외</b><span>(연간 1회한 · 연 1회)</span></div>${price}
                 <button type="button" class="m-info" data-info="pt_oral" aria-label="설명">i</button></div>`;
             h += `<div class="m-sec">항암방사선치료Ⅱ <small>${radOn ? '암 방사선 선택됨 → 자동 합산' : '암 탭에서 방사선 선택 시 자동 합산'}</small></div>`;
