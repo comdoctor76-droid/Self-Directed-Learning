@@ -2575,6 +2575,44 @@
         }
         window.__mMakePdf = async () => makePdf(await makePages());   // 확인용
 
+        // 인쇄 부연설명 쪽 나누기: 번호 항목(1, 2, 3…)은 쪼개지 않고, 연차 카드가 다음 쪽으로 이어지면 그 쪽 맨 위에 '○년 차 (계속)' 줄을 붙인다.
+        // 같은 글자 크기·같은 폭(A4 세로, 여백 12mm → 186mm)으로 펼쳐 높이를 재고, 쪽마다 따로 묶는다.
+        function paginateNarr(nar) {
+            const cards = [...nar.querySelectorAll(':scope > .nv-card')];
+            if (!cards.length) return;
+            const title = nar.querySelector(':scope > .nv-tt'), note = nar.querySelector(':scope > .nv-note');
+            const probe = document.createElement('div'); probe.className = 'nv-pm';
+            probe.style.cssText = 'position:absolute;left:-10000px;top:0;width:186mm;visibility:hidden';
+            document.body.appendChild(probe);
+            [title, ...cards, note].filter(Boolean).forEach(n => probe.appendChild(n));
+            const hgt = el => el.getBoundingClientRect().height;
+            const CAP = 273 / 25.4 * 96 - 14, GAP = 4 / 25.4 * 96;   // 쪽 높이(여백 제외)에서 여유 30px, 카드 사이 4mm
+            const pages = []; let page, y;
+            const newPage = () => { page = document.createElement('div'); page.className = 'nv-page'; pages.push(page); y = 0; };
+            newPage();
+            if (title) { page.appendChild(title); y += hgt(title) + 14; }
+            cards.forEach(card => {
+                const head = card.querySelector('.nv-h'), steps = [...card.querySelectorAll('.nv-step')], hh = hgt(head), label = head.querySelector('b').textContent;
+                let box = null;
+                const open = cont => {
+                    box = document.createElement('div'); box.className = 'nv-card';
+                    const hd = head.cloneNode(true);
+                    if (cont) hd.innerHTML = `<b>${label} (계속)</b>`;
+                    box.appendChild(hd); page.appendChild(box); y += hh;
+                };
+                steps.forEach(st => {
+                    const sh = hgt(st);
+                    if (!box) { if (y > 0 && y + hh + sh > CAP) newPage(); open(false); }
+                    else if (y + sh > CAP) { newPage(); open(true); }
+                    box.appendChild(st); y += sh;
+                });
+                y += GAP; box = null;
+            });
+            if (note) { if (y - GAP + hgt(note) > CAP) newPage(); page.appendChild(note); }
+            nar.innerHTML = '';
+            pages.forEach((pg, i) => { if (i < pages.length - 1) pg.style.breakAfter = 'page'; nar.appendChild(pg); });
+            probe.remove();
+        }
         // 인쇄: 그래프 쪽(A4 가로 그림)을 인쇄 전용 영역에 넣고, 부연설명은 글자로 이어서 인쇄
         window.printReport = async function () {
             if (getTotalClaimed() <= 0) { showModal('인쇄할 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
@@ -2586,6 +2624,7 @@
                 const imgs = cvs.map(cv => { const im = new Image(); im.alt = '시뮬레이션 결과'; area.appendChild(im); return im; });
                 const nar = document.createElement('div'); nar.id = 'PRINT_NARR'; area.appendChild(nar);
                 nar.innerHTML = '<h3 class="nv-tt">연도별 부연설명</h3>' + narrativeHtml();   // 출력에는 항상 부연설명 포함
+                try { paginateNarr(nar); } catch (e) { /* 실패하면 브라우저가 알아서 쪽을 나눈다 */ }
                 await Promise.all(imgs.map((im, i) => new Promise(res => { im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(res, res); }; im.onerror = res; im.src = cvs[i].toDataURL('image/png'); })));
                 cvs.forEach(cv => { cv.width = cv.height = 1; });
                 // 그림을 만드는 동안 시간이 지나면 브라우저(특히 사파리·아이패드)는 '버튼을 누른 직후가 아닌' print() 를 조용히 막는다.
