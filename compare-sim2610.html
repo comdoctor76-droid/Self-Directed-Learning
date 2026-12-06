@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>sim2610 디자인 전/후 비교</title>
+<style>
+@font-face{font-family:'Pretendard Variable';src:url(assets/fonts/PretendardVariable.subset.woff2) format('woff2');font-weight:45 920;font-display:swap}
+:root{--ink:#1A2744;--or:#E8651A;--paper:#FBF8F5;--line:#E4DDD4;--line2:#D2C9BD;--gray:#6B7078}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--ink)}
+.bar h1{font-size:17px;font-weight:800;letter-spacing:-.4px;margin-right:auto}
+.seg{display:flex}
+.seg button{font:inherit;font-size:14px;font-weight:700;color:var(--gray);background:transparent;border:0;border-bottom:3px solid transparent;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--or)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;gap:24px;padding:14px 20px 20px;overflow:auto}
+.col{display:flex;flex-direction:column;min-width:0}
+.lab{display:flex;align-items:baseline;gap:10px;padding:0 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.lab b{font-size:15px;font-weight:800}
+.lab span{font-size:12.5px;color:var(--gray)}
+.lab a{margin-left:auto;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--or)}
+.view{position:relative;border:1px solid var(--line2);background:#fff;overflow:hidden}
+.view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>sim2610 디자인 전/후 비교</h1>
+  <div class="seg" role="group" aria-label="화면 크기">
+    <button type="button" id="bpc" aria-pressed="true">PC 화면</button>
+    <button type="button" id="bm" aria-pressed="false">모바일 화면</button>
+  </div>
+</div>
+<div class="stage" id="stage">
+  <div class="col" id="c0">
+    <div class="lab"><b>전</b><span>현재 배포본</span><a href="sim2610.html" target="_blank" rel="noopener">새 탭으로 열기</a></div>
+    <div class="view" id="v0"><iframe id="f0" title="전: 현재 시뮬레이터" src="sim2610.html"></iframe></div>
+  </div>
+  <div class="col" id="c1">
+    <div class="lab"><b>후</b><span>리디자인</span><a href="sim2610-v2.html" target="_blank" rel="noopener">새 탭으로 열기</a></div>
+    <div class="view" id="v1"><iframe id="f1" title="후: 리디자인 시뮬레이터" src="sim2610-v2.html"></iframe></div>
+  </div>
+</div>
+<script>
+(function(){
+  var mode='pc', PCW=1440, MW=390, MH=844;
+  var stage=document.getElementById('stage');
+  function layout(){
+    var cs=getComputedStyle(stage), padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight), gap=24;
+    var availW=stage.clientWidth-padX, labH=document.getElementById('c0').querySelector('.lab').offsetHeight+10;
+    var availH=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-labH;
+    [0,1].forEach(function(i){
+      var v=document.getElementById('v'+i), f=document.getElementById('f'+i), c=document.getElementById('c'+i);
+      var w,h,scale;
+      if(mode==='pc'){ w=PCW; scale=Math.min(1,(availW-gap)/2/PCW); h=Math.max(200,availH/scale); c.style.width=(PCW*scale)+'px'; }
+      else { w=MW; scale=1; h=Math.min(MH,Math.max(200,availH)); c.style.width=MW+'px'; }
+      f.style.width=w+'px'; f.style.height=h+'px'; f.style.transform='scale('+scale+')';
+      v.style.width=(w*scale)+'px'; v.style.height=(h*scale)+'px';
+    });
+  }
+  function set(m){
+    mode=m;
+    document.getElementById('bpc').setAttribute('aria-pressed',m==='pc');
+    document.getElementById('bm').setAttribute('aria-pressed',m==='m');
+    layout();
+  }
+  document.getElementById('bpc').onclick=function(){set('pc')};
+  document.getElementById('bm').onclick=function(){set('m')};
+  window.addEventListener('resize',layout);
+  layout();
+  if(/[?&]m=1\b/.test(location.search)) set('m');
+})();
+</script>
+</body>
+</html>
