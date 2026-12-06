@@ -1202,8 +1202,9 @@
             const usedPct = 100 - percentage;
             bar.style.width = percentage + '%';
             progressText.innerText = percentage >= 8 ? percentage.toFixed(1) + '%' : '';
+            const paidTotal = Math.round((LIMIT - currentBalance) * 10) / 10;
             document.getElementById('balanceRatio').innerHTML =
-                `(<span class="text-hd-600">잔여 ${percentage.toFixed(1)}%</span> / <span class="text-slate-500">사용 ${usedPct.toFixed(1)}%</span>)`;
+                `/ 지급보험금 합계 <b>${paidTotal.toLocaleString()}</b>만원`;
             
             if(percentage > 50) {
                 bar.className = "bg-gradient-to-r from-hd-500 to-orange-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap";
@@ -2098,7 +2099,7 @@
             const total = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - total);
             const pct = bal / LIM * 100;
             $('mBal').textContent = bal.toLocaleString();
-            $('mRatio').textContent = `(잔여 ${pct.toFixed(1)}% / 사용 ${(100 - pct).toFixed(1)}%)`;
+            $('mRatio').innerHTML = `/ 지급보험금 합계 <b>${(Math.round((LIM - bal) * 10) / 10).toLocaleString()}</b>만원`;
             $('mBarFill').style.width = pct + '%';
             document.querySelectorAll('#mPlanRow button').forEach(b => b.classList.toggle('on', b.dataset.plan === currentPlan));
             $('mPlanTag').textContent = `${currentPlan} · ${TERM}년${perTxOn ? ' · 암추가' : ''}`;
