@@ -253,3 +253,6 @@ body button:focus-visible,body a:focus-visible,body input:focus-visible,.btn-ite
 #mSheetBody .nv-step li{font-size:19.5px;padding:4px 0}
 #mSheetBody .nv-step li em{font-size:16px}
 #mSheetBody .nv-note,#mSheetBody .nv-empty{font-size:17px}
+
+/* ── 인쇄: 종이 색 바탕을 깔지 않는다 ── */
+@media print{html body{background:#fff!important}}
