@@ -1,0 +1,348 @@
+/* ═══════════════════════════════════════════════════════════════
+   2610-redesign.css — 2610 시뮬레이터 리디자인(전/후 비교용)
+   · 2610-integrated-v2.html 이 이 파일을 연결해서 모양만 덮어쓴다. 계산·상태·기능은 그대로다.
+   · 이 파일을 빼면 원래 디자인으로 돌아간다.
+   · 색: 남색(--ink) 본문·강조 / 주황(--or) 잔고 막대와 선택 상태 / 빨강(--warn) 차감·주의
+   · 형태: 반경 3px 이하, 그림자 없음, 카드 대신 선으로 나눈 행
+   ═══════════════════════════════════════════════════════════════ */
+@font-face{font-family:'Pretendard Variable';src:url(../fonts/PretendardVariable.subset.woff2) format('woff2-variations'),url(../fonts/PretendardVariable.subset.woff2) format('woff2');font-weight:45 920;font-style:normal;font-display:swap}
+
+:root{
+  --ink:#1A2744; --ink2:#46506A; --or:#E8651A; --ord:#C94F0A;
+  --paper:#FBF8F5; --sheet:#fff; --line:#E4DDD4; --line2:#D2C9BD;
+  --gray:#6B7078; --warn:#C0392B; --gold:#A87B14;
+  --f-surgery:#B5483A; --f-drug:#2F5D8C; --f-radiation:#A87B14; --f-other:#8A8F98;
+  --f-heart_surgery:#5C4F86; --f-heart_procedure:#2A7A72;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,sans-serif;
+}
+
+/* ── 바탕·글꼴 ── */
+html body{font-family:var(--font)!important;background:var(--paper)!important;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+body button,body input,body select,body textarea{font-family:inherit}
+.price-number,#balanceDisplay,#balanceRatio,.m-bal-amt,.m-price b,.m-sum b{font-variant-numeric:tabular-nums}
+
+/* ── 모서리·그림자: 한꺼번에 낮춘다 ── */
+body .rounded-2xl,body .rounded-xl,body .rounded-lg,body .rounded-md{border-radius:3px!important}
+body .shadow-sm,body .shadow,body .shadow-md,body .shadow-lg,body .shadow-xl,body .shadow-2xl,body .shadow-inner{box-shadow:none!important}
+
+/* ── 머리말 ── */
+body > header{background:var(--paper)!important;box-shadow:none!important;border-bottom:1px solid var(--line)}
+body > header h1{font-weight:800;letter-spacing:-.6px;color:var(--ink)}
+body > header button{border-radius:3px!important;box-shadow:none!important;background:transparent!important;border:1px solid var(--line2)!important;color:var(--ink)!important;font-weight:700!important}
+body > header button:hover{border-color:var(--ink)!important}
+body > header button.bg-hd-500{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+body > header .pt-tag{background:var(--or)!important;color:#fff!important;border-radius:2px!important}
+
+/* ── 가입 후 경과 기간 ── */
+#yearBlock svg,.ydock svg{display:none}
+#yearRangeLabel{font-weight:800;letter-spacing:-.2px}
+#yearBlock button[onclick="resetAll()"]{background:transparent;border:1px solid var(--line2);border-radius:3px!important;color:var(--ink2)}
+#yearBlock button[onclick="resetAll()"]:hover{border-color:var(--ink);background:transparent}
+.year-btn{border-radius:0!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--ink2)!important;font-weight:600!important;box-shadow:none!important}
+.year-btn:hover{border-color:var(--ink)!important;background:transparent!important}
+.year-btn.has-claim:not(.border-hd-500){border:1px solid var(--ink)!important;border-width:1px!important;background:transparent!important;color:var(--ink)!important;font-weight:800!important}
+.year-btn.has-claim::after{content:'';position:absolute;right:4px;top:4px;width:5px;height:5px;background:var(--or)}
+.year-btn.border-hd-500,.year-btn.has-claim.border-hd-500{background:var(--ink)!important;border:1px solid var(--ink)!important;color:#fff!important;font-weight:800!important}
+.level-up-active{animation:none!important;border-color:var(--warn)!important;color:var(--warn)!important;font-weight:800!important}
+.level-up-active.border-hd-500{background:var(--warn)!important;border-color:var(--warn)!important;color:#fff!important}
+.level-up-inactive{background:transparent!important;color:#A8A39B!important;border-color:var(--line)!important;opacity:1}
+
+/* ── 잔고(통장 원장) ── */
+main > section:first-child{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+main > section:first-child > .p-5{padding:18px 0 14px!important}
+main > section:first-child .text-slate-500{color:var(--ink2);font-weight:700}
+#balanceDisplay{color:var(--ink)!important;font-weight:800;letter-spacing:-2px}
+#balanceDisplay + span{color:var(--ink)!important;font-weight:400;margin-left:2px}
+#balanceRatio{color:var(--ink2);font-size:30px!important;font-weight:500;margin-left:14px!important}
+#balanceRatio b{color:var(--warn);font-weight:800;font-variant-numeric:tabular-nums}
+#progressContainer{position:relative;height:14px!important;background:var(--line)!important;border-radius:0!important;overflow:visible!important}
+#progressContainer::after{content:'90%';position:absolute;left:90%;top:-5px;bottom:-5px;width:0;border-left:2px solid var(--ink);color:var(--ink);font-size:11px;font-weight:700;line-height:1;padding-left:4px;padding-top:30px;white-space:nowrap}
+#progressBar{height:14px!important;background:var(--or)!important;background-image:none!important;border-radius:0!important;position:relative}
+#progressBar[class*="yellow"]{background:var(--gold)!important}
+#progressBar[class*="red-"]{background:var(--warn)!important}
+#progressText{display:none}
+#usedInBar{display:none!important}
+#levelUpBanner{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;padding:12px 0!important}
+#levelUpBanner .bg-blue-500{background:var(--ink)!important;border-radius:0!important}
+#levelUpBanner .text-blue-900,#levelUpBanner .text-blue-700{color:var(--ink)!important}
+
+/* ── 항목 열(카드 대신 선으로 나눈 단) ── */
+main > .grid > div{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+main > .grid h3{font-weight:800;letter-spacing:-.3px;font-size:17px}
+main .grid .w-8.h-8.rounded-full{background:transparent!important;color:var(--or)!important;width:auto!important;height:auto!important;border-radius:0!important;font-size:13px;font-weight:800;min-width:26px;justify-content:flex-start!important}
+main .grid .text-\[10px\].text-slate-400{color:var(--gray)!important;font-size:11.5px;line-height:1.5}
+
+/* 안쪽에 겹쳐 둔 카드와 항목의 색 덧칠은 없앤다 */
+main > .grid > div > .rounded-2xl{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+main > .grid > div > .rounded-2xl:first-child{border-top:0!important;padding-top:14px!important}
+.btn-item > div.absolute.inset-0{display:none!important}
+
+/* 항목 한 줄: 색 상자 대신 위쪽 가는 선 + 왼쪽 분류 표식 */
+.btn-item{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-left:3px solid var(--cat,var(--f-other))!important;border-radius:0!important;box-shadow:none!important;padding-left:12px!important}
+.btn-item[data-category="surgery"]{--cat:var(--f-surgery)}
+.btn-item[data-category="drug"]{--cat:var(--f-drug)}
+.btn-item[data-category="radiation"]{--cat:var(--f-radiation)}
+.btn-item[data-category="heart_surgery"]{--cat:var(--f-heart_surgery)}
+.btn-item[data-category="heart_procedure"]{--cat:var(--f-heart_procedure)}
+.btn-item:hover{background:rgba(232,101,26,.07)!important}
+.btn-item:active{background:rgba(232,101,26,.13)!important}
+.btn-item.ring-2{outline:2px solid var(--or)!important;outline-offset:-2px;--tw-ring-shadow:0 0 #0000!important;--tw-ring-offset-shadow:0 0 #0000!important}
+.btn-item .text-slate-700{color:var(--ink)!important}
+.btn-item .price-number{color:var(--ink)!important;font-weight:800;letter-spacing:-.5px}
+.btn-item .text-red-500,.btn-item .note-display{color:var(--warn)!important}
+.btn-item .text-blue-600{color:var(--ink)!important}
+.btn-item .bg-white{border-radius:0!important}
+
+/* 암추가보장(치료당) 열: 분홍 대신 같은 틀 + 주황 윗선으로 구분 */
+main > .grid > div.border-fuchsia-300,main > .grid > div[class*="fuchsia"]{border-top:2px solid var(--or)!important}
+main > .grid [class*="bg-fuchsia"]:not([class*="-500"]):not([class*="-600"]),main > .grid [class*="bg-purple"]:not([class*="-500"]):not([class*="-600"]){background:transparent!important}
+main > .grid .bg-fuchsia-600{background:var(--or)!important;color:#fff!important;border-radius:2px!important}
+main > .grid [class*="text-fuchsia"],main > .grid [class*="text-purple"]{color:var(--ord)!important}
+main > .grid [class*="border-fuchsia"],main > .grid [class*="border-purple"]{border-color:var(--line2)!important}
+
+/* ── 그래프·부연설명·안내 상자 ── */
+main > section,main > div.bg-white{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+main > section:first-child{border-top:2px solid var(--ink)!important}
+main [class*="text-blue-"]:not(.price-number){color:var(--ink)!important}
+main button.bg-hd-500,main button[class*="bg-orange-500"]{background:var(--ink)!important;color:#fff!important;border-radius:3px!important}
+#itemTooltip{border:1px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+
+main > div.rounded-xl,main > div.rounded-2xl,main > div.nv-box{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+main > div.nv-box{border-top:2px solid var(--ink)!important}
+#levelUpGuide{border-top:2px solid var(--ink)!important}
+#levelUpGuide h4{color:var(--ink)!important}
+#levelUpGuide [class*="border-blue"],#levelUpGuide [class*="border-fuchsia"]{border-color:var(--ink)!important;border-radius:2px!important}
+.year-btn.border-hd-500 span{color:#FFC9A8!important}
+
+/* 부연설명(.nv-*): 화면·시트·인쇄에 함께 쓰인다 */
+.nv-btn{border-radius:3px;background:transparent;border:1px solid var(--line2);color:var(--ink);font-weight:700}
+.nv-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.nv-box{border:0;border-radius:0;background:transparent}
+.nv-tt{color:var(--ink);letter-spacing:-.3px}
+.nv-card{border-radius:0;border-color:var(--line)}
+.nv-h span{color:#FFC9A8}
+.nv-t i{border-radius:0;background:var(--ink)}
+.nv-t em{background:transparent;border:1px solid var(--line2);color:var(--ink2);border-radius:2px}
+.nv-step ul{background:transparent;border-left:3px solid var(--or);border-radius:0;padding:4px 10px}
+.nv-step li b{color:var(--ink)}
+.nv-step li em{color:var(--ink2)}
+
+/* ── 본문 줄 길이 ── */
+main p,main li{max-width:72ch}
+main .grid p,main .grid li{max-width:none}
+
+/* ═══════ 휴대폰 앱 화면 ═══════ */
+html.mapp #mApp{background:var(--paper);font-family:var(--font);color:var(--ink)}
+.m-top{background:var(--paper);border-bottom:1px solid var(--line)}
+.m-title{font-weight:800;letter-spacing:-.4px}
+.m-planrow button{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:700}
+.m-planrow button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.m-plantag{background:var(--or);border-radius:2px}
+.m-icon{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--ink)}
+.m-icon.m-set{width:auto;padding:0 10px;font-size:13px;font-weight:700}
+.m-bal{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 14px 12px}
+.m-bal-amt{color:var(--ink);font-weight:800;letter-spacing:-1.2px;font-size:32px}
+.m-bal-unit{color:var(--ink);font-weight:400}
+.m-bal-ratio{display:block;width:100%;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}
+.m-bal-ratio b{color:var(--warn);font-weight:800;font-variant-numeric:tabular-nums}
+.m-bar{position:relative;height:12px;border-radius:0;background:var(--line);overflow:visible;margin-top:8px}
+.m-bar i{background:var(--or);border-radius:0}
+.m-bar::after{content:'';position:absolute;left:90%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.m-lv{color:var(--ink)}
+.m-years{background:var(--paper);border-bottom:1px solid var(--line);gap:0;padding:0 14px}
+.m-years button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--gray);padding:10px 12px 8px;font-weight:700}
+.m-years button.on{background:transparent;color:var(--ink);border-bottom-color:var(--or);font-weight:800}
+.m-years button.has{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ink);font-weight:800}
+.m-years button.has.on{border-bottom-color:var(--or)}
+.m-years button.has:not(.on)::after{content:'';display:inline-block;width:5px;height:5px;background:var(--or);margin-left:4px;vertical-align:3px}
+.m-tabs{background:var(--paper);border-bottom:1px solid var(--line)}
+.m-tabs button{color:var(--gray);font-weight:700}
+.m-tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:800}
+.m-tabs button b{border-radius:0;background:var(--or)}
+.m-body{padding:6px 14px 16px}
+.m-sec{color:var(--ink);font-weight:800;margin:16px 0 4px}
+.m-sec small{color:var(--gray)}
+.m-row{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 4px 13px 12px;margin:0;border-left:3px solid transparent}
+.m-row.on{background:rgba(232,101,26,.09);border-left-color:var(--or)}
+.m-row.dim{opacity:.45}
+.m-chk{border-radius:0;border:2px solid var(--line2);background:transparent}
+.m-chk.rd{border-radius:50%}
+.m-row.on .m-chk{background:var(--or);border-color:var(--or)}
+.m-row.pt .m-chk{border-color:var(--line2)}
+.m-row.pt.on{background:rgba(232,101,26,.09);border-left-color:var(--or)}
+.m-row.pt.on .m-chk{background:var(--or);border-color:var(--or)}
+.m-name b{color:var(--ink);font-weight:700}
+.m-name span{color:var(--gray)}
+.m-name span.red{color:var(--warn)}
+.m-price b{color:var(--ink);font-weight:800;letter-spacing:-.5px}
+.m-row.pt .m-price b{color:var(--ink)}
+.m-price small{color:var(--ink2)}
+.m-price i.dn{color:var(--warn)}
+.m-price i.up{color:var(--ink)}
+.m-row.armed{outline:2px solid var(--or);outline-offset:-2px}
+.m-row.pt.armed{outline-color:var(--or)}
+html.mapp #mTip.on{background:var(--ink);border-radius:0;box-shadow:none;border-left:3px solid var(--or)}
+#mTip .t{color:#fff}
+#mTip .a{color:#fff;border-top-color:rgba(255,255,255,.25)}
+.m-info{border-radius:3px;border:1px solid var(--line2);background:transparent;color:var(--ink2)}
+.m-switch{background:transparent;border:0;border-top:2px solid var(--or);border-radius:0;padding:12px 0}
+.m-switch b{color:var(--ink)}
+.m-switch small{color:var(--gray)}
+.m-tg span{border-radius:0;background:var(--line2)}
+.m-tg span::after{border-radius:0;box-shadow:none}
+.m-tg input:checked + span{background:var(--or)}
+.m-step{border:1px solid var(--line2);border-radius:0;background:transparent}
+.m-step button{background:transparent;color:var(--ink)}
+.m-step input{color:var(--ink);background:transparent}
+.m-pt-sum{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink2);padding:10px 0}
+.m-hint{color:var(--gray);text-align:left}
+.m-foot{background:var(--paper);border-top:2px solid var(--ink);box-shadow:none}
+.m-sum{color:var(--ink2)}
+.m-sum b{color:var(--ink)}
+.m-foot-btns button{border:1px solid var(--line2);background:transparent;border-radius:3px;color:var(--ink)}
+.m-foot-btns button:first-child{background:var(--ink);border-color:var(--ink);color:#fff}
+.m-foot-btns button.m-send{background:#FEE500;border-color:#FEE500;color:#3C1E1E}
+html.mapp #mSheetBg.on{background:rgba(26,39,68,.5)}
+html.mapp #mSheet.on{background:var(--paper);border-radius:0;box-shadow:none;border-top:2px solid var(--ink)}
+.m-sheet-h{border-bottom:1px solid var(--line)}
+.m-opt-t{color:var(--ink)}
+.m-seg button{border:1px solid var(--line2);background:transparent;border-radius:0;color:var(--ink)}
+.m-seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ── 접근성: 키보드 초점, 움직임 줄이기 ── */
+body button:focus-visible,body a:focus-visible,body input:focus-visible,.btn-item:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ═══════ 연도별 부연설명: 화면 폭에 맞춰 크게(PC 2배), 금액은 항목 바로 옆에 ═══════ */
+#narrativeBox p,#narrativeBox li,#mSheetBody .nv-step p,#mSheetBody .nv-step li{max-width:none}
+.nv-h{justify-content:flex-start;gap:0 24px;flex-wrap:wrap}
+.nv-h span{padding-left:24px;border-left:1px solid rgba(255,255,255,.4);white-space:nowrap}
+.nv-step li{justify-content:flex-start;gap:2px 24px;align-items:baseline}
+.nv-step li span{flex:0 1 auto}
+.nv-step li b{flex:0 0 auto;white-space:nowrap}
+.nv-step li em{width:auto;flex:0 0 auto;text-align:left}
+#narrativeBox{padding:0!important}
+#narrativeBox .nv-tt{font-size:32px;line-height:1.3;margin-bottom:20px}
+#narrativeBox .nv-tt small{font-size:24px;display:block;margin:6px 0 0}
+#narrativeBox .nv-card{margin-bottom:28px}
+#narrativeBox .nv-h{padding:18px 28px}
+#narrativeBox .nv-h b{font-size:30px;line-height:1.3}
+#narrativeBox .nv-h span{font-size:28px}
+#narrativeBox .nv-step{padding:20px 28px}
+#narrativeBox .nv-t{font-size:28px;gap:12px;margin-bottom:10px}
+#narrativeBox .nv-t i{width:40px;height:40px;font-size:22px}
+#narrativeBox .nv-t em{font-size:22px;padding:2px 10px}
+#narrativeBox .nv-step p{font-size:26px;line-height:1.75}
+#narrativeBox .nv-step ul{margin-top:12px;padding:10px 20px}
+#narrativeBox .nv-step li{font-size:26px;padding:6px 0}
+#narrativeBox .nv-step li em{font-size:22px}
+#narrativeBox .nv-note,#narrativeBox .nv-empty{font-size:24px;line-height:1.6}
+@media (min-width:1024px){#narrativeBox > .nv-wrap{columns:1}}
+
+/* 모바일 부연설명 시트: 1.5배(폭 390px에서 2배는 한 줄 13자라 읽기 어려움) */
+#mSheetBody .nv-tt{font-size:24px}
+#mSheetBody .nv-tt small{font-size:18px;display:block;margin:4px 0 0}
+#mSheetBody .nv-h{padding:12px 16px}
+#mSheetBody .nv-h b{font-size:21px;line-height:1.35}
+#mSheetBody .nv-h span{font-size:21px;padding-left:0;border-left:0}
+#mSheetBody .nv-step{padding:14px 16px}
+#mSheetBody .nv-t{font-size:21px;gap:8px}
+#mSheetBody .nv-t i{width:30px;height:30px;font-size:16px}
+#mSheetBody .nv-t em{font-size:16px}
+#mSheetBody .nv-step p{font-size:19.5px;line-height:1.7}
+#mSheetBody .nv-step li{font-size:19.5px;padding:4px 0}
+#mSheetBody .nv-step li em{font-size:16px}
+#mSheetBody .nv-note,#mSheetBody .nv-empty{font-size:17px}
+
+/* ── 인쇄: 종이 색 바탕을 깔지 않는다 ── */
+@media print{html body{background:#fff!important}}
+
+/* ═══════ 분류별 색(막대그래프·잔고 막대·범례·인쇄 그림이 같은 색을 쓴다) ═══════ */
+.cat-surgery{background:#B5483A}.cat-drug{background:#2F5D8C}.cat-radiation{background:#B8892A}
+.cat-pertx{background-color:#8A3B6E}.cat-heart_surgery{background:#5C4F86}.cat-heart_procedure{background:#2A7A72}.cat-other{background:#8A8F98}
+.bal-pct{font-size:.62em;font-weight:600;color:var(--gray);white-space:nowrap}
+.m-bal-ratio .bal-pct{font-size:13px}
+.used-block span{display:none!important}
+
+/* ── 연도별 보장금액 막대그래프 ── */
+#yearlySummaryBox{background:transparent!important}
+#yearlySummaryBox [class*="cat-"]{border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #fff!important;transition:filter .15s}
+#yearlySummaryBox [class*="cat-"]:hover{filter:brightness(1.18)}
+#yearlySummaryBox .w-4,#yearlySummaryBox .md\:w-5{border-bottom:0!important;flex:0 0 auto}
+#yearlySummaryBox > .flex-wrap{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;justify-content:flex-start!important;padding:0 0 12px!important;gap:10px 22px!important;color:var(--ink)!important}
+#yearlySummaryBox [class*="text-fuchsia"]{color:var(--ink)!important}
+#yearlySummaryBox span.bg-white{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding:6px 0 0!important;font-weight:800!important;color:var(--ink)!important;text-align:center;align-self:stretch}
+#yearlySummaryBox .text-slate-700{color:var(--ink)!important}
+#yearlySummaryBox .font-black{font-weight:800;font-variant-numeric:tabular-nums}
+#yearlySummaryBox .h-80{padding-top:2.5rem}
+#yearlySummaryBox .text-slate-400{background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* ── 모바일 그래프 시트 ── */
+#mSheetBody .flex-wrap{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important}
+#mSheetBody [class*="text-fuchsia"]{color:var(--ink)!important}
+#mSheetBody span.bg-white{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding:6px 0 0!important;font-weight:800!important;color:var(--ink)!important}
+#mSheetBody [class*="cat-"]{border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #fff!important}
+#mSheetBody .w-4,#mSheetBody .md\:w-5{border-bottom:0!important}
+
+/* ═══════ 모바일: 한 화면에 한 탭이 다 들어오도록 여백 압축(담보명 크기는 그대로) ═══════ */
+.m-top{padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}
+.m-icon{height:30px}
+.m-icon.m-set{padding:0 9px;font-size:12.5px}
+.m-planrow button{padding:4px 7px}
+.m-bal{padding:6px 12px 8px}
+.m-bal-row{flex-wrap:nowrap;white-space:nowrap;gap:3px;align-items:baseline}
+.m-bal-amt{font-size:clamp(22px,7.2vw,29px);letter-spacing:-1px}
+.m-bal-unit{font-size:clamp(12px,3.6vw,14px)}
+.m-bal-ratio{display:inline;width:auto;margin:0 0 0 4px;font-size:clamp(11.5px,3.5vw,14px);white-space:nowrap}
+.m-bal-ratio .bal-pct{font-size:.86em}
+.m-bar{height:8px;margin-top:6px}
+.m-bar::after{top:-3px;bottom:-3px}
+.m-lv{margin-top:3px}
+.m-years{padding:0 12px}
+.m-years button{padding:6px 11px 5px;font-size:12.5px}
+.m-tabs button{padding:8px 2px 6px;font-size:13.5px}
+.m-body{padding:0 12px 6px}
+.m-sec{margin:8px 0 1px;font-size:12px}
+.m-sec:first-child{margin-top:6px}
+.m-row{padding:7px 4px 7px 12px}
+.m-name{line-height:1.25}
+.m-name span{font-size:10.5px}
+.m-price{line-height:1.1}
+.m-price b{font-size:16px}
+.m-price small,.m-price i{font-size:10px}
+.m-chk{width:20px;height:20px}
+.m-info{width:24px;height:24px}
+.m-switch{padding:7px 0;margin-bottom:2px}
+.m-switch b{font-size:14px}
+.m-switch small{font-size:10.5px;margin-top:1px}
+.m-tg{width:44px;height:25px}
+.m-tg span::after{width:19px;height:19px;top:3px}
+.m-tg input:checked + span::after{transform:translateX(19px)}
+.m-step{border-radius:0}
+.m-step button{width:28px;height:28px}
+.m-step input{width:32px;height:28px;font-size:14px}
+.m-pt-sum{padding:6px 0;margin-top:2px;line-height:1.45;font-size:11.5px}
+.m-pt-sum b{font-size:14px}
+.m-hint{margin-top:6px;font-size:10.5px}
+.m-foot{padding:6px 12px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.m-sum{margin-bottom:5px;font-size:12px}
+.m-sum b{font-size:17px}
+.m-foot-btns button{padding:7px 2px;font-size:13px}
+
+/* ═══════ 인쇄: 연차 카드가 한 쪽에 안 들어가면 넘겨 이어 찍는다. 단, 글자·번호 항목은 쪼개지 않는다 ═══════ */
+@media print{
+  #PRINT_NARR .nv-card{break-inside:auto!important;page-break-inside:auto!important}
+  #PRINT_NARR .nv-h{break-after:avoid;page-break-after:avoid;break-inside:avoid}
+  #PRINT_NARR .nv-step{break-inside:avoid;page-break-inside:avoid}
+  #PRINT_NARR .nv-step p{orphans:3;widows:3}
+  #PRINT_NARR .nv-step li{break-inside:avoid;page-break-inside:avoid}
+  #PRINT_NARR .nv-t{break-after:avoid;page-break-after:avoid}
+  #PRINT_NARR .nv-tt{break-after:avoid}
+  #PRINT_NARR .nv-note{break-inside:avoid}
+}
+
+/* 인쇄 부연설명 쪽 나누기용: 측정할 때도 인쇄와 같은 글자 크기를 쓴다 */
+.nv-pm{font-family:var(--font)}
+.nv-pm .nv-tt{font-size:15pt;margin-bottom:4mm}
+.nv-pm .nv-step p,.nv-pm .nv-step li{font-size:9.5pt}
+.nv-page .nv-card{margin-bottom:4mm}

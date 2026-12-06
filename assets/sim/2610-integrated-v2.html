@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주요치료통합보장(10억한도) 인터랙티브 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        hd: {
+                            50: '#fff4ed',
+                            100: '#ffe6d4',
+                            200: '#fcd3b6',
+                            500: '#ff6600', // 현대해상 메인 오렌지
+                            600: '#e65c00',
+                            700: '#cc5200',
+                            900: '#7a3100',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .tab-active { border-bottom: 3px solid #ff6600; color: #ff6600; font-weight: 700; }
+        .tab-inactive { border-bottom: 3px solid #e2e8f0; color: #64748b; }
+        .progress-bar-fill { transition: width 0.5s ease-in-out; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-item { transition: all 0.2s ease; cursor: pointer; }
+        /* 부연설명 */
+        .nv-btn { font-family: inherit; font-size: 13px; font-weight: 800; color: #9a3412; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+        .nv-btn.on { background: #ff6600; border-color: #ff6600; color: #fff; }
+        .nv-box { background: #fff; border: 1.5px solid #fed7aa; border-radius: 16px; padding: 18px; }
+        .nv-tt { font-size: 16px; font-weight: 900; color: #1A2744; margin-bottom: 12px; }
+        .nv-tt small { font-size: 12px; font-weight: 700; color: #94a3b8; margin-left: 6px; }
+        .nv-card { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 14px; background: #fff; break-inside: avoid; }
+        .nv-h { display: flex; justify-content: space-between; align-items: center; background: #1A2744; color: #fff; padding: 9px 14px; }
+        .nv-h b { font-size: 15px; } .nv-h span { font-size: 14px; font-weight: 900; color: #fdba74; }
+        .nv-step { padding: 10px 14px; border-top: 1px dashed #e2e8f0; }
+        .nv-step:first-of-type { border-top: 0; }
+        .nv-t { font-size: 14px; font-weight: 900; color: #1e293b; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .nv-t i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: #ff6600; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+        .nv-t em { font-style: normal; font-size: 11px; font-weight: 800; color: #9a3412; background: #ffedd5; border-radius: 6px; padding: 1px 6px; }
+        .nv-step p { font-size: 13px; line-height: 1.7; color: #334155; }
+        .nv-step p b { color: #1A2744; }
+        .nv-step ul { list-style: none; margin: 6px 0 0; padding: 8px 10px; background: #fff7ed; border-radius: 10px; }
+        .nv-step li { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; padding: 2px 0; }
+        .nv-step li span { color: #475569; font-weight: 700; flex: 1 1 auto; }
+        .nv-step li b { color: #e65c00; font-weight: 900; }
+        .nv-step li em { font-style: normal; font-size: 11px; color: #2563eb; font-weight: 800; width: 100%; text-align: right; }
+        .nv-note, .nv-empty { font-size: 12px; color: #94a3b8; font-weight: 700; margin-top: 6px; }
+        @media (min-width: 1024px) { #narrativeBox > .nv-wrap { columns: 2; } }
+        #PRINTAREA { display: none; }
+        @media print {
+            @page { size: A4 landscape; margin: 8mm; }
+            @page graph { size: A4 landscape; margin: 8mm; }   /* 그래프 쪽: 가로 */
+            @page narr { size: A4 portrait; margin: 12mm; }    /* 부연설명 쪽: 세로 */
+            body > *:not(#PRINTAREA) { display: none !important; }
+            body { background: #fff !important; padding: 0 !important; overflow: visible !important; }
+            #PRINTAREA { display: block !important; }
+            #PRINTAREA img { page: graph; display: block; width: auto; height: auto; max-width: 100%; max-height: 190mm; margin: 0 auto; }
+            #PRINTAREA img:not(:last-of-type) { break-after: page; page-break-after: always; }
+            #PRINT_NARR { page: narr; break-before: page; font-family: 'Noto Sans KR', sans-serif; }
+            #PRINT_NARR .nv-tt { font-size: 15pt; margin-bottom: 4mm; }
+            #PRINT_NARR .nv-card { margin-bottom: 4mm; }
+            #PRINT_NARR .nv-h { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #PRINT_NARR .nv-step p, #PRINT_NARR .nv-step li { font-size: 9.5pt; }
+            #PRINT_NARR .nv-step ul { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+        /* ═══════ 휴대폰 전용 앱 화면 ═══════ */
+        #mApp, #mSheet, #mSheetBg { display: none; }
+        html.mapp body { padding-bottom: 0 !important; overflow: hidden; }
+        html.mapp body > header, html.mapp body > main { display: none !important; }
+        html.mapp #mApp { display: flex; flex-direction: column; position: fixed; inset: 0; height: 100dvh; background: #f8fafc; z-index: 60; font-family: 'Noto Sans KR', sans-serif; color: #1e293b; }
+        .m-top { display: flex; align-items: center; gap: 4px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: #fff; border-bottom: 1px solid #e2e8f0; }
+        .m-title { white-space: nowrap; font-size: 15px; font-weight: 900; letter-spacing: -.3px; }
+        .m-planrow { display: flex; gap: 5px; margin-left: auto; margin-right: 8px; }
+        .m-planrow button { padding: 5px 7px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+        .m-planrow button.on { background: #ff6600; border-color: #ff6600; color: #fff; }
+        .m-plantag { margin-left: 6px; font-size: 11px; font-weight: 800; color: #fff; background: #ff6600; border-radius: 999px; padding: 2px 8px; vertical-align: 2px; }
+        .m-icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 17px; font-weight: 900; color: #334155; }
+        .m-bal { background: #fff; padding: 8px 14px 10px; border-bottom: 1px solid #e2e8f0; }
+        .m-bal-row { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+        .m-bal-amt { font-size: 28px; font-weight: 900; color: #e65c00; letter-spacing: -.5px; line-height: 1.1; }
+        .m-bal-unit { font-size: 15px; font-weight: 800; color: #e65c00; }
+        .m-bal-ratio { font-size: 12px; font-weight: 700; color: #64748b; margin-left: 4px; }
+        .m-bar { height: 10px; border-radius: 999px; background: #334155; overflow: hidden; margin-top: 6px; }
+        .m-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff6600, #fb923c); border-radius: 999px; transition: width .3s; }
+        .m-lv { font-size: 11.5px; font-weight: 800; color: #2563eb; margin-top: 5px; display: none; }
+        .m-lv.on { display: block; }
+        .m-years { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .m-years::-webkit-scrollbar { display: none; }
+        .m-years button { flex: 0 0 auto; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; font-family: inherit; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+        .m-years button.on { border-color: #ff6600; background: #ff6600; color: #fff; }
+        .m-years button.has { border-color: #fb923c; border-width: 2px; background: #fff7ed; color: #c2410c; }
+        .m-years button.has:not(.on)::after { content: '•'; color: #ff6600; margin-left: 3px; }
+        .m-years button .s { font-size: 10px; margin-left: 2px; }
+        .m-tabs { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; }
+        .m-tabs button { flex: 1; border: 0; background: none; font-family: inherit; font-size: 14px; font-weight: 800; color: #64748b; padding: 10px 2px 9px; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .m-tabs button.on { color: #e65c00; border-bottom-color: #ff6600; }
+        .m-tabs button b { display: none; margin-left: 3px; min-width: 17px; height: 17px; line-height: 17px; border-radius: 999px; background: #ff6600; color: #fff; font-size: 10.5px; padding: 0 4px; vertical-align: 1px; }
+        .m-tabs button b.n { display: inline-block; }
+        .m-body { flex: 1; overflow-y: auto; padding: 10px 12px 16px; -webkit-overflow-scrolling: touch; }
+        .m-sec { font-size: 12.5px; font-weight: 900; color: #475569; margin: 12px 2px 6px; }
+        .m-sec:first-child { margin-top: 2px; }
+        .m-sec small { font-weight: 700; color: #94a3b8; margin-left: 4px; }
+        .m-row { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 11px 10px 11px 12px; margin-bottom: 8px; }
+        .m-row.on { border-color: #ff6600; background: #fff7ed; }
+        .m-row.dim { opacity: .5; }
+        .m-chk { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 900; background: #fff; }
+        .m-row.on .m-chk { background: #ff6600; border-color: #ff6600; }
+        .m-chk.rd { border-radius: 50%; }
+        .m-row.pt .m-chk { border-color: #e9a8f5; }
+        .m-row.pt.on { border-color: #c026d3; background: #fdf4ff; }
+        .m-row.pt.on .m-chk { background: #c026d3; border-color: #c026d3; }
+        .m-name { flex: 1; min-width: 0; line-height: 1.3; }
+        .m-name b { display: block; font-size: 14.5px; font-weight: 800; color: #1e293b; }
+        .m-name span { font-size: 11px; font-weight: 700; color: #94a3b8; }
+        .m-name span.red { color: #ef4444; }
+        .m-price { text-align: right; flex: 0 0 auto; line-height: 1.15; }
+        .m-price b { font-size: 17px; font-weight: 900; color: #e65c00; }
+        .m-row.pt .m-price b { color: #a21caf; }
+        .m-price small { font-size: 11px; font-weight: 800; color: #334155; margin-left: 1px; }
+        .m-price i { display: block; font-style: normal; font-size: 10.5px; font-weight: 800; }
+        .m-price i.dn { color: #ef4444; } .m-price i.up { color: #2563eb; }
+        .m-row.armed { outline: 2.5px dashed #ff6600; outline-offset: 2px; }
+        .m-row.pt.armed { outline-color: #c026d3; }
+        #mTip { display: none; }
+        html.mapp #mTip.on { display: block; position: fixed; left: 12px; right: 12px; z-index: 80; max-height: 45vh; overflow: hidden; pointer-events: none; background: #1e293b; color: #f1f5f9; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; box-shadow: 0 10px 28px rgba(0,0,0,.35); animation: mUp .15s ease-out; }
+        #mTip .t { display: block; color: #fdba74; font-size: 14.5px; margin-bottom: 4px; }
+        #mTip .d b { color: #fff; }
+        #mTip .a { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12.5px; font-weight: 800; color: #fde68a; }
+        .m-info { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 13px; font-weight: 900; flex: 0 0 auto; }
+        .m-switch { display: flex; align-items: center; justify-content: space-between; background: #fdf4ff; border: 1.5px solid #f0abfc; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+        .m-switch b { font-size: 15px; font-weight: 900; color: #86198f; }
+        .m-switch small { display: block; font-size: 11px; color: #a21caf; font-weight: 700; margin-top: 2px; }
+        .m-tg { position: relative; width: 50px; height: 28px; flex: 0 0 auto; }
+        .m-tg input { opacity: 0; width: 0; height: 0; }
+        .m-tg span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: .2s; }
+        .m-tg span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+        .m-tg input:checked + span { background: #c026d3; }
+        .m-tg input:checked + span::after { transform: translateX(22px); }
+        .m-step { display: flex; align-items: center; border: 1.5px solid #e9a8f5; border-radius: 10px; overflow: hidden; flex: 0 0 auto; background: #fff; }
+        .m-step button { width: 30px; height: 32px; border: 0; background: #fdf4ff; color: #a21caf; font-size: 18px; font-weight: 900; }
+        .m-step input { width: 36px; height: 32px; border: 0; text-align: center; font-size: 15px; font-weight: 900; color: #a21caf; font-family: inherit; background: #fff; -moz-appearance: textfield; }
+        .m-step input::-webkit-outer-spin-button, .m-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .m-pt-sum { background: #fdf4ff; border: 1px dashed #f0abfc; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #86198f; line-height: 1.6; margin-top: 4px; }
+        .m-pt-sum b { font-size: 15px; }
+        .m-hint { font-size: 11.5px; color: #94a3b8; font-weight: 700; text-align: center; margin-top: 10px; }
+        .m-foot { background: #fff; border-top: 1px solid #e2e8f0; padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 14px rgba(15,23,42,.06); }
+        .m-sum { font-size: 13px; font-weight: 800; color: #475569; margin-bottom: 7px; }
+        .m-sum b { font-size: 18px; font-weight: 900; color: #e65c00; margin-left: 4px; }
+        .m-foot-btns { display: flex; gap: 6px; }
+        .m-foot-btns button { flex: 1; border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 9px 2px; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #334155; }
+        .m-foot-btns button:first-child { background: #ff6600; border-color: #ff6600; color: #fff; }
+        .m-foot-btns button.m-send { flex: 1.35; background: #FEE500; border-color: #FEE500; color: #3C1E1E; }
+        .m-foot-btns button.m-rs { flex: 0 0 44px; }
+        html.mapp #mSheetBg.on { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 90; }
+        html.mapp #mSheet.on { display: flex; flex-direction: column; position: fixed; left: 0; right: 0; bottom: 0; max-height: 82dvh; background: #fff; border-radius: 20px 20px 0 0; z-index: 91; box-shadow: 0 -10px 30px rgba(0,0,0,.2); animation: mUp .22s ease-out; }
+        @keyframes mUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+        .m-sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid #f1f5f9; }
+        .m-sheet-h b { font-size: 16px; font-weight: 900; }
+        .m-sheet-b { overflow-y: auto; padding: 12px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); font-size: 14px; line-height: 1.65; color: #334155; }
+        .m-sheet-b img { max-width: 100%; }
+        /* 그래프 시트: 범례를 작게, 막대 영역을 낮춰 '부연설명 필요' 버튼과 한 화면에 */
+        #mSheetBody .flex-wrap { gap: 3px 10px !important; padding: 5px 8px !important; margin-bottom: 2px !important; font-size: 11px !important; border-radius: 10px !important; }
+        #mSheetBody .flex-wrap > span { gap: 4px !important; }
+        #mSheetBody .flex-wrap > span > span { width: 10px !important; height: 10px !important; }
+        #mSheetBody .h-80 { height: 15.5rem !important; padding-top: 1.6rem !important; padding-bottom: .4rem !important; }
+        .m-opt-t { font-size: 13px; font-weight: 900; color: #475569; margin: 6px 0 8px; }
+        .m-seg { display: flex; gap: 8px; margin-bottom: 16px; }
+        .m-seg button { flex: 1; border: 2px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 12px 6px; font-family: inherit; font-size: 14.5px; font-weight: 900; color: #475569; }
+        .m-seg button.on { border-color: #ff6600; background: #ff6600; color: #fff; }
+        .m-seg button small { display: block; font-size: 11px; font-weight: 700; opacity: .85; margin-top: 2px; }
+
+        /* PC: 헤더 하단에 고정되는 '가입 후 경과 기간 선택' — 상하 여백 최소화 */
+        .ydock { padding: 0 !important; margin: 0 !important; border-top: 1px solid #eef2f7; padding-top: 6px !important; }
+        .ydock > div:first-child { margin-bottom: 4px !important; }
+        .ydock > div:first-child span#yearRangeLabel { font-size: 13px; }
+        .ydock > div:first-child button { padding: 3px 10px !important; }
+        .ydock #yearSelector { margin-bottom: 0 !important; gap: 4px !important; }
+        .year-btn.has-claim:not(.border-hd-500) { border-color: #fb923c !important; border-width: 2px !important; background: #fff7ed !important; color: #c2410c !important; font-weight: 700 !important; }
+        .year-btn.has-claim.border-hd-500 { background: #fff7ed !important; }
+        .ydock .year-btn { padding-top: 2px !important; padding-bottom: 2px !important; font-size: 12.5px !important; line-height: 1.25 !important; }
+        /* 암추가보장(치료당) — 그래프에서 한눈에 구분되도록 강렬한 자홍색 + 사선 줄무늬 */
+        .pertx-stripe { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 5px, transparent 5px 10px); }
+        
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); border-color: #ef4444; color: #ef4444; }
+            70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); border-color: #fca5a5; color: #f87171; }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); border-color: #ef4444; color: #ef4444; }
+        }
+        .level-up-active {
+            animation: pulseRed 1.5s infinite !important;
+            font-weight: 900 !important;
+        }
+        .level-up-inactive {
+            background-color: #f1f5f9 !important;
+            color: #94a3b8 !important;
+            border-color: #cbd5e1 !important;
+            opacity: 0.8;
+        }
+
+        #itemTooltip {
+            position: fixed;
+            z-index: 200;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #ff6600;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            max-width: 250px;
+            font-size: 13px;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+    </style>
+    <link rel="stylesheet" href="2610-redesign.css">
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-20">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2610 주요치료통합보장 특약 보험금시뮬레이션</h1>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
+                <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="manualBtn" onclick="openManual()" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-white text-slate-700 border-2 border-slate-200 hover:bg-slate-50 whitespace-nowrap">매뉴얼 보기</button>
+                <button id="termBtn-20" onclick="changeTerm(20)" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500 whitespace-nowrap">20년 갱신</button>
+            </div>
+        </div>
+        <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
+        <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
+        
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative mb-4">
+            <div class="p-5 md:p-7">
+                <!-- 플랜 선택 버튼 및 잔고 표시 (나란히 배치) -->
+                <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-2 mb-2">
+                    <div class="flex flex-col gap-2">
+                        <span class="text-sm font-bold text-slate-500 mt-1">현재 통장 잔고</span>
+                    </div>
+                    <div class="text-right flex flex-wrap items-baseline justify-end gap-x-1">
+                        <span class="text-4xl md:text-5xl font-black text-hd-600 tracking-tight" id="balanceDisplay">100,000</span>
+                        <span class="text-xl md:text-2xl font-bold text-hd-600 whitespace-nowrap">만원</span>
+                        <span id="balanceRatio" class="text-xs md:text-sm font-bold whitespace-nowrap ml-1"></span>
+                    </div>
+                </div>
+
+                <!-- 잔고 막대 표시 -->
+                <div class="w-full bg-slate-700 rounded-full h-8 overflow-hidden relative shadow-inner flex" id="progressContainer">
+                    <div class="bg-gradient-to-r from-hd-500 to-orange-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap" id="progressBar" style="width: 100%;">
+                        <span class="text-white text-sm font-black" id="progressText">100.0%</span>
+                        <span id="usedInBar" class="hidden ml-1.5 bg-slate-800/80 text-white text-xs font-black px-1.5 py-0.5 rounded-md"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LEVEL-UP 알림 바 -->
+            <div id="levelUpBanner" class="bg-blue-50 border-t border-blue-100 p-4 transition-all hidden">
+                <div class="flex items-start gap-3">
+                    <div class="bg-blue-500 text-white rounded-full p-1 mt-0.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <div class="text-sm text-blue-900">
+                        <strong class="text-blue-700 block mb-0.5">LEVEL-UP 달성 완료! (120% 상향 적용중)</strong>
+                        1~9년 차까지의 잔고가 90%(9억) 이상 유지되어, 현재 선택하신 10년 차 이상 보장부터는 약정금액의 <strong>120%</strong>가 지급(차감)됩니다.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 가입 후 경과 기간 선택 & 전체 초기화 -->
+        <div id="yearBlock" class="pt-2 pb-2 mt-4">
+            <div class="mb-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-hd-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span class="text-base font-bold text-slate-800" id="yearRangeLabel">가입 후 경과 기간 선택 (1~20년 차)</span>
+                </div>
+                <button onclick="resetAll()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 transition px-4 py-2 rounded-lg text-xs font-bold shadow-sm whitespace-nowrap">전체 초기화</button>
+            </div>
+            <!-- 모바일 4줄, 데스크탑 2줄 배치를 위한 grid 적용 -->
+            <div id="yearSelector" class="grid grid-cols-5 md:grid-cols-10 gap-1.5 md:gap-2 mb-4">
+                <!-- 자바스크립트로 1~20년 버튼이 주입됩니다. -->
+            </div>
+        </div>
+
+        <!-- 모바일 가로모드 권장 메시지 -->
+        <div class="block lg:hidden text-center text-[13px] font-bold text-hd-600 bg-hd-50 py-2.5 mb-4 rounded-xl border border-hd-200 shadow-sm">
+            모바일에서는 화면을 가로로 돌려서 보시면 한눈에 보기 좋습니다.
+        </div>
+
+        <!-- 전체 보장 항목 (가로 3칸 배열) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            
+            <!-- 1칸: 암 보장 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-black text-sm">1~4</span>
+                    <h3 class="text-base font-bold text-slate-800">암 보장</h3>
+                </div>
+                <p class="text-[10px] text-slate-400 mb-3">* 기타피부암, 갑상선암 제외 / <strong class="text-red-500">전액본인부담(비급여포함)</strong></p>
+                
+                <ul class="space-y-2.5 flex-1">
+                    <li id="btn-c1" onclick="toggleItem('c1', '암 수술비', 'surgery', true)" onmouseenter="showItemTooltip(event, 'c1')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-red-200 bg-red-50/20 hover:bg-red-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="surgery">
+                        <div class="flex flex-col items-start leading-tight relative z-10">
+                            <span class="text-slate-700 font-bold text-[13px]">암 수술비</span>
+                            <span class="text-[10px] text-red-500 font-bold mt-0.5">(회당)</span>
+                        </div>
+                        <div class="flex items-center gap-1 relative z-10">
+                            <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="btn-c2" onclick="toggleItem('c2', '항암 약물치료', 'drug', true)" onmouseenter="showItemTooltip(event, 'c2')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-blue-200 bg-blue-50/20 hover:bg-blue-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="drug">
+                        <div class="flex flex-col items-start leading-tight relative z-10">
+                            <span class="text-slate-700 font-bold text-[13px]">항암<br>약물치료 <span class="text-[10px] text-slate-400 font-normal">(연 1회)</span></span>
+                        </div>
+                        <div class="flex items-center gap-1 relative z-10">
+                            <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="btn-c5" onclick="toggleItem('c5', '항암 약물치료 (4기)', 'drug', true)" onmouseenter="showItemTooltip(event, 'c5')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-blue-200 bg-blue-50/20 hover:bg-blue-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="drug">
+                        <div class="flex flex-col items-start leading-tight relative z-10">
+                            <span class="text-red-600 font-extrabold text-[13px]">항암<br>약물치료 (4기) <span class="text-[10px] text-slate-500 font-normal">(연 1회)</span></span>
+                        </div>
+                        <div class="flex items-center gap-1 relative z-10">
+                            <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="btn-c3" onclick="toggleItem('c3', '항암 방사선치료', 'radiation', true)" onmouseenter="showItemTooltip(event, 'c3')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-yellow-300 bg-yellow-50/20 hover:bg-yellow-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="radiation">
+                        <div class="flex flex-col items-start leading-tight relative z-10">
+                            <span class="text-slate-700 font-bold text-[13px]">항암<br>방사선치료 <span class="text-[10px] text-slate-400 font-normal">(연 1회)</span></span>
+                        </div>
+                        <div class="flex items-center gap-1 relative z-10">
+                            <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                            </div>
+                        </div>
+                    </li>
+                    <li id="btn-c4" onclick="toggleItem('c4', '종합병원 중환자실', 'other', true)" onmouseenter="showItemTooltip(event, 'c4')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-slate-300 bg-slate-50/50 hover:bg-slate-100 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="other">
+                        <div class="flex flex-col items-start leading-tight relative z-10">
+                            <span class="text-slate-700 font-bold text-[13px]">종합병원 중환자실</span>
+                            <span class="text-[10px] text-slate-400 font-normal mt-0.5">(연 1회)</span>
+                        </div>
+                        <div class="flex items-center gap-1 relative z-10">
+                            <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 2칸: 암추가보장(치료당) 특약 — 암 보장 오른쪽. 체크(가입) 시 항암 약물·방사선 선택과 함께 횟수만큼 합산 -->
+                <div id="perTxCard" class="bg-white p-4 rounded-2xl shadow-sm border-2 border-fuchsia-300 flex flex-col">
+                    <label class="flex items-center gap-2 cursor-pointer select-none mb-1">
+                        <input type="checkbox" id="perTxChk" onchange="togglePerTx(this.checked)" class="w-5 h-5 accent-fuchsia-600 flex-shrink-0">
+                        <span class="px-2 h-7 rounded-full bg-fuchsia-600 text-white flex items-center justify-center font-black text-[11px] flex-shrink-0">치료당</span>
+                        <h3 class="text-base font-bold text-slate-800">암추가보장 특약</h3>
+                    </label>
+                    <p class="text-[10px] text-slate-400 mb-3">* 체크(가입) 후 위의 <b class="text-blue-500">항암 약물치료</b>·<b class="text-yellow-600">항암 방사선치료</b>를 선택하면 입력한 횟수만큼 함께 합산 / 유사암(기/갑)은 유사암 항목 선택 시 20% 합산</p>
+                    <div id="perTxBody" class="transition-opacity">
+                        <ul id="perTxRows" class="space-y-2">
+                            <li id="ptrow-inj" onmousemove="ptTip(event,'inj')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'inj',true)" onclick="setPerTxMode('inj')" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 cursor-pointer transition-opacity">
+                                <input type="radio" name="ptmode" id="ptmode-inj" value="inj" checked onclick="event.stopPropagation()" onchange="setPerTxMode('inj')" aria-label="주사제 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
+                                <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-800 font-extrabold text-[14px]">항암약물치료Ⅱ (주사제)</span><span class="text-[11px] text-fuchsia-600 font-extrabold mt-0.5">(입원·통원 치료당)</span></div>
+                                <span class="flex items-baseline gap-px flex-shrink-0 bg-white border border-fuchsia-300 rounded-md px-1 py-px"><input id="cnt-inj" type="number" inputmode="numeric" min="0" max="365" value="17" oninput="setPerTxCount('inj', this.value)" aria-label="항암약물치료Ⅱ (주사제) 연간 횟수" class="w-8 text-center text-sm font-black text-fuchsia-700 focus:outline-none bg-transparent"><span class="text-[10px] font-bold text-slate-500">회</span></span>
+                                <div data-ptprice class="flex items-center justify-end gap-0.5 flex-shrink-0 w-[4.7rem]"><span id="ptp-inj" class="text-fuchsia-700 font-black text-base leading-none">20</span>
+                                <div class="flex flex-col items-start leading-tight"><span class="text-[11px] font-bold text-slate-700">만 원</span><span id="ptn-inj" class="text-[10px] font-bold whitespace-nowrap"></span></div></div></li>
+                            <li id="ptrow-oral" onmousemove="ptTip(event,'oral')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'oral',true)" onclick="setPerTxMode('oral')" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 cursor-pointer transition-opacity">
+                                <input type="radio" name="ptmode" id="ptmode-oral" value="oral" onclick="event.stopPropagation()" onchange="setPerTxMode('oral')" aria-label="주사제 외 선택" class="w-4 h-4 accent-fuchsia-600 flex-shrink-0">
+                                <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-800 font-extrabold text-[14px]">항암약물치료Ⅱ (주사제 외)</span><span class="text-[11px] text-fuchsia-600 font-extrabold mt-0.5">(연간 1회한)</span></div>
+                                <span class="flex-shrink-0 bg-white border border-dashed border-fuchsia-300 rounded-md px-1.5 py-px text-[11px] font-black text-fuchsia-700 whitespace-nowrap">연 1회</span>
+                                <div data-ptprice class="flex items-center justify-end gap-0.5 flex-shrink-0 w-[4.7rem]"><span id="ptp-oral" class="text-fuchsia-700 font-black text-base leading-none">20</span>
+                                <div class="flex flex-col items-start leading-tight"><span class="text-[11px] font-bold text-slate-700">만 원</span><span id="ptn-oral" class="text-[10px] font-bold whitespace-nowrap"></span></div></div></li>
+                            <li id="ptrow-rad" onmousemove="ptTip(event,'rad')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'rad',true)" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/40 transition-opacity">
+                                <span id="ptchk-rad" class="pt-auto w-4 h-4 flex-shrink-0 rounded border-2 border-fuchsia-300 bg-white text-white text-[11px] leading-none flex items-center justify-center font-black" title="암 보장에서 항암 방사선치료를 선택하면 자동으로 선택됩니다"></span>
+                                <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-800 font-extrabold text-[14px]">항암방사선치료Ⅱ</span><span class="text-[11px] text-fuchsia-600 font-extrabold mt-0.5">(치료당)</span></div>
+                                <span class="flex items-baseline gap-px flex-shrink-0 bg-white border border-fuchsia-300 rounded-md px-1 py-px"><input id="cnt-rad" type="number" inputmode="numeric" min="0" max="365" value="30" oninput="setPerTxCount('rad', this.value)" aria-label="항암방사선치료Ⅱ 연간 횟수" class="w-8 text-center text-sm font-black text-fuchsia-700 focus:outline-none bg-transparent"><span class="text-[10px] font-bold text-slate-500">회</span></span>
+                                <div data-ptprice class="flex items-center justify-end gap-0.5 flex-shrink-0 w-[4.7rem]"><span id="ptp-rad" class="text-fuchsia-700 font-black text-base leading-none">20</span>
+                                <div class="flex flex-col items-start leading-tight"><span class="text-[11px] font-bold text-slate-700">만 원</span><span id="ptn-rad" class="text-[10px] font-bold whitespace-nowrap"></span></div></div></li>
+                            <li id="ptrow-sim" onmousemove="ptTip(event,'sim')" onmouseleave="ptTipHide()" ontouchstart="ptTip(event,'sim',true)" class="flex items-center gap-1 pl-2 pr-2 py-2 rounded-xl border border-dashed border-fuchsia-300 bg-white transition-opacity">
+                                <span id="ptchk-sim" class="pt-auto w-4 h-4 flex-shrink-0 rounded border-2 border-fuchsia-300 bg-white text-white text-[11px] leading-none flex items-center justify-center font-black" title="유사암 약물·방사선치료를 선택하면 자동으로 선택됩니다"></span>
+                                <div class="flex flex-col items-start leading-tight flex-1 min-w-0"><span class="text-slate-700 font-extrabold text-[13px]">유사암(기/갑) <span class="text-[10px] font-bold text-slate-400">각각 20%</span></span><span id="ptsim-detail" class="text-[10px] font-bold text-fuchsia-600 mt-0.5">유사암 약물·방사선 선택 시 자동 합산</span></div>
+                                <span class="text-fuchsia-700 font-black text-[15px] flex-shrink-0 whitespace-nowrap"><span id="ptp-sim">4</span><span class="text-[10px] text-slate-700 font-bold ml-0.5">만 원</span></span></li>
+                        </ul>
+                        <div class="mt-3 bg-fuchsia-50 border border-fuchsia-200 rounded-xl p-3">
+                            <div id="perTxSum" class="text-[12px] font-bold text-fuchsia-700 leading-relaxed"></div>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- 3칸: 유사암 & 기타 질병 -->
+            <div class="flex flex-col space-y-4">
+                <!-- 유사암 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2">유사암(기/갑) <span class="text-[10px] font-normal text-slate-400">/ <strong class="text-red-500">전액본인부담(비급여포함)</strong></span></h3>
+                    <ul class="space-y-2.5">
+                        <li id="btn-c8_1" onclick="toggleItem('c8_1', '암 수술비 (소액암)', 'surgery', false)" onmouseenter="showItemTooltip(event, 'c8_1')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-red-100 bg-red-50/10 hover:bg-red-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="false" data-category="surgery">
+                            <div class="flex flex-col items-start leading-tight relative z-10">
+                                <span class="text-slate-700 font-bold text-[13px]">암 수술비</span>
+                                <span class="text-[10px] text-red-500 font-bold mt-0.5">(회당)</span>
+                            </div>
+                            <div class="flex items-center gap-1 relative z-10">
+                                <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                    <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-c8_2" onclick="toggleItem('c8_2', '항암 약물치료 (소액암)', 'drug', false)" onmouseenter="showItemTooltip(event, 'c8_2')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-blue-100 bg-blue-50/10 hover:bg-blue-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="false" data-category="drug">
+                            <div class="flex flex-col items-start leading-tight relative z-10">
+                                <span class="text-slate-700 font-bold text-[13px]">항암<br>약물치료 <span class="text-[10px] text-slate-400 font-normal">(각 연 1회)</span></span>
+                            </div>
+                            <div class="flex items-center gap-1 relative z-10">
+                                <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                    <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-c8_3" onclick="toggleItem('c8_3', '항암 방사선치료 (소액암)', 'radiation', false)" onmouseenter="showItemTooltip(event, 'c8_3')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-yellow-200 bg-yellow-50/10 hover:bg-yellow-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="false" data-category="radiation">
+                            <div class="flex flex-col items-start leading-tight relative z-10">
+                                <span class="text-slate-700 font-bold text-[13px]">항암<br>방사선치료 <span class="text-[10px] text-slate-400 font-normal">(각 연 1회)</span></span>
+                            </div>
+                            <div class="flex items-center gap-1 relative z-10">
+                                <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                    <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 기타 질병 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex-1">
+                    <h3 class="text-sm font-bold text-slate-800 mb-2">기타 질병 <span class="text-[10px] font-normal text-slate-400 ml-1">* 감액 없음</span></h3>
+                    <ul class="space-y-2">
+                        <li id="btn-o1" onclick="toggleItem('o1', '급여 특정중증치료(4종)', 'other', false)" onmouseenter="showItemTooltip(event, 'o1')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2 rounded-xl border border-slate-200 bg-slate-50/30 hover:bg-slate-50 transition-all cursor-pointer" data-reduction="false" data-category="other">
+                            <span class="text-slate-700 font-bold text-[12px]">급여 특정중증(4종)</span>
+                            <div class="flex items-center gap-1">
+                                <span class="price-number text-hd-600 font-black text-[15px] leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[10px] font-bold text-slate-700">만 원</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-o2" onclick="toggleItem('o2', '질병 비급여 수술 (종합)', 'other', false)" onmouseenter="showItemTooltip(event, 'o2')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2 rounded-xl border border-slate-200 bg-slate-50/30 hover:bg-slate-50 transition-all cursor-pointer" data-reduction="false" data-category="other">
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-slate-700 font-bold text-[12px]">비급여 수술(종합)</span>
+                                <span class="text-[10px] text-red-500 font-bold mt-0.5">(회당)</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="price-number text-hd-600 font-black text-[15px] leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[10px] font-bold text-slate-700">만 원</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-o3" onclick="toggleItem('o3', '질병 비급여 수술 (상급)', 'other', false)" onmouseenter="showItemTooltip(event, 'o3')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2 rounded-xl border border-slate-200 bg-slate-50/30 hover:bg-slate-50 transition-all cursor-pointer" data-reduction="false" data-category="other">
+                            <div class="flex flex-col items-start leading-tight">
+                                <span class="text-slate-700 font-bold text-[12px]">비급여 수술(상급)</span>
+                                <span class="text-[10px] text-red-500 font-bold mt-0.5">(회당)</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="price-number text-hd-600 font-black text-[15px] leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[10px] font-bold text-slate-700">만 원</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 4칸: 뇌심 A & B -->
+            <div class="flex flex-col space-y-4">
+                <!-- 뇌/심장 (A) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-black text-sm">A</span>
+                        <h3 class="text-base font-bold text-slate-800">뇌/심장 수술·입원</h3>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-3">* 신체를 절개하는 수술 등</p>
+                    
+                    <ul class="space-y-2.5">
+                        <li id="btn-h1" onclick="toggleItem('h1', '수술비 (A)', 'heart_surgery', true)" onmouseenter="showItemTooltip(event, 'h1')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex justify-between items-center p-2.5 rounded-xl border border-purple-200 bg-purple-50/20 hover:bg-purple-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="heart_surgery">
+                            <div class="absolute inset-0 bg-purple-100/30"></div>
+                            <div class="flex flex-col items-start leading-tight relative z-10">
+                                <span class="text-slate-700 font-bold text-[13px]">수술비 (A)</span>
+                                <span class="text-[10px] text-red-500 font-bold mt-0.5">(회당)</span>
+                            </div>
+                            <div class="flex items-center gap-1 relative z-10">
+                                <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                    <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-h2" onclick="toggleItem('h2', '중환자실 입원 (A)', 'other', true)" onmouseenter="showItemTooltip(event, 'h2')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex flex-col p-2.5 rounded-xl border border-slate-300 bg-slate-50/50 hover:bg-slate-100 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="other">
+                            <div class="absolute inset-0 bg-slate-200/30"></div>
+                            <div class="flex justify-between items-center w-full relative z-10">
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-slate-700 font-bold text-[13px]">중환자실 입원 (A)</span>
+                                    <span class="text-[10px] text-slate-400 font-normal mt-0.5">(연 1회)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                    <div class="flex flex-col items-start leading-tight">
+                                        <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                        <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-slate-500 mt-1.5 bg-white inline-block px-1.5 py-0.5 rounded border border-slate-200 w-max relative z-10">종합병원 이상급</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 뇌/심장 (B) -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-black text-sm">B</span>
+                        <h3 class="text-base font-bold text-slate-800">뇌/심장 혈전 시술</h3>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-3">* 막힌 혈관 뚫는 치료</p>
+                    
+                    <ul class="space-y-2.5">
+                        <li id="btn-h3" onclick="toggleItem('h3', '혈전 용해 치료 (B)', 'heart_procedure', true)" onmouseenter="showItemTooltip(event, 'h3')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex flex-col p-2.5 rounded-xl border border-teal-200 bg-teal-50/20 hover:bg-teal-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="heart_procedure">
+                            <div class="absolute inset-0 bg-teal-100/30"></div>
+                            <div class="flex justify-between items-center w-full relative z-10">
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-slate-700 font-bold text-[13px]">혈전 용해 치료 (B)</span>
+                                    <span class="text-[10px] text-slate-400 font-normal mt-0.5">(연 1회)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                    <div class="flex flex-col items-start leading-tight">
+                                        <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                        <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li id="btn-h4" onclick="toggleItem('h4', '급여 특정 혈전 제거술 (B)', 'heart_procedure', true)" onmouseenter="showItemTooltip(event, 'h4')" onmousemove="moveItemTooltip(event)" onmouseleave="hideItemTooltip()" class="btn-item flex flex-col p-2.5 rounded-xl border border-teal-200 bg-teal-50/20 hover:bg-teal-50 transition-all cursor-pointer relative overflow-hidden" data-reduction="true" data-category="heart_procedure">
+                            <div class="absolute inset-0 bg-teal-100/30"></div>
+                            <div class="flex justify-between items-center w-full relative z-10">
+                                <div class="flex flex-col items-start leading-tight">
+                                    <span class="text-slate-700 font-bold text-[13px]">특정 혈전 제거술 (B)</span>
+                                    <span class="text-[10px] text-slate-400 font-normal mt-0.5">(연 1회)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="price-number text-hd-600 font-black text-lg leading-none"></span>
+                                    <div class="flex flex-col items-start leading-tight">
+                                        <span class="text-[11px] font-bold text-slate-700">만 원</span>
+                                        <span class="note-display text-[10px] text-red-500 font-bold mt-0.5 hidden"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 연도별 합산 내역 -->
+        <div class="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-700 tracking-tight">연도별 보장금액 합산 내역</h3>
+                <button type="button" id="narrBtn" onclick="toggleNarrPC()" class="nv-btn on">부연설명 가리기</button>
+            </div>
+            <div id="yearlySummaryBox" class="space-y-3 text-sm">
+                <!-- 자바스크립트로 요약 내용이 주입됩니다. -->
+            </div>
+            <div class="text-center text-[11px] font-bold text-slate-400 mt-3">
+                ↑ 위 항목을 클릭하여 시뮬레이션 해보세요. 다시 누르면 취소됩니다.
+            </div>
+        </div>
+
+        <!-- 부연설명 (PC: 버튼을 켜 두면 계속 표시) -->
+        <div id="narrativeBox" class="nv-box hidden mb-6"></div>
+
+        <!-- 면책/감액 대기기간 요약 (하단) -->
+        <div class="mt-4 border-t border-slate-200 pt-4 bg-slate-50 p-4 rounded-xl text-[12px] text-slate-600 border shadow-inner">
+            <h4 id="exemptTitle" class="font-bold text-slate-800 mb-2">※ 가입 직후 보장 제한 (면책/감액) 요약</h4>
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <strong class="text-red-600 bg-red-50 px-1 rounded mr-1">암 질환</strong>
+                    90일 대기(면책) 후 보장 개시 / 1년 미만 발병 시 50% 감액 (단, 소액암 제외)
+                </div>
+                <div class="flex-1">
+                    <strong class="text-blue-600 bg-blue-50 px-1 rounded mr-1">뇌·심장 질환</strong>
+                    가입 즉시 보장 개시 (면책 없음) / 1년 미만 시술, 수술 등 발생 시 50% 감액
+                </div>
+            </div>
+        </div>
+
+        <!-- 레벨업(10년 차 이후 보장 상향) 상세 설명 -->
+        <div id="levelUpGuide" class="mt-4 bg-blue-50 border border-blue-200 p-4 rounded-xl text-[12.5px] text-slate-700 shadow-inner leading-relaxed">
+            <h4 class="font-extrabold text-blue-800 text-[14px] mb-2">레벨업(LEVEL-UP) 상세 설명 — 10년 차 이후 보장금액 상향</h4>
+            <div class="space-y-2.5">
+                <div>
+                    <strong class="text-blue-700 bg-white border border-blue-200 px-1.5 py-0.5 rounded mr-1">조건</strong>
+                    가입 후 <b>1~9년 차 동안 사용한 보장금액이 통장 한도(10억/5억)의 10% 이하</b>여서, 10년 차 시점에 <b>잔고가 90% 이상 남아 있어야</b> 합니다. 한도의 10%를 넘게 쓰면 레벨업이 적용되지 않아 시뮬레이터에 <b class="text-slate-500">10년 차(레벨업X)</b>로 표시되고, 10년 차 이후에도 약정금액 그대로 지급(차감)됩니다.
+                    <span class="text-slate-500">(10억 기준: 1~9년 차 합계 1억 이하, 5억 기준: 5천만 이하)</span>
+                </div>
+                <div>
+                    <strong class="text-blue-700 bg-white border border-blue-200 px-1.5 py-0.5 rounded mr-1">일반 보장 120%</strong>
+                    레벨업이 적용되면 <b>10년 차 이후</b>에 청구하는 일반 보장금액(암 수술비·항암 약물·방사선·뇌/심장 등)은 <b>약정금액의 120%</b>로 지급됩니다.
+                    <span class="text-slate-500">예) 비급여 항암방사선 5천만 원 → 레벨업 후 6천만 원 (120%)</span>
+                </div>
+                <div>
+                    <strong class="text-blue-700 bg-white border border-blue-200 px-1.5 py-0.5 rounded mr-1">통장 한도 상향</strong>
+                    레벨업이 적용되면 <b>10년 차 이후 통장 총 한도도 10억 → 12억</b>(5억 → 6억)으로 늘어납니다.
+                </div>
+                <div>
+                    <strong class="text-fuchsia-700 bg-white border border-fuchsia-200 px-1.5 py-0.5 rounded mr-1">암추가보장(치료당) 1,000%</strong>
+                    <b>치료당</b> 담보(암추가보장 특약)는 레벨업 후 <b>1,000%(10배)</b>로 상향됩니다.
+                    <span class="text-slate-500">예) 치료당 20만 원 → 레벨업 후 200만 원(10억 기준) / 10만 원 → 100만 원(5억 기준). 주사제 17회 청구 시 200만 × 17회 = 3,400만 원</span>
+                </div>
+                <div>
+                    <strong class="text-slate-700 bg-white border border-slate-300 px-1.5 py-0.5 rounded mr-1">참고</strong>
+                    <ul class="list-disc pl-5 space-y-0.5 mt-0.5">
+                        <li>1년 미만 구간의 50% 감액과 레벨업은 함께 적용되지 않습니다. (감액은 1년 미만에만, 레벨업은 10년 차 이후에만 해당)</li>
+                        <li>모든 지급(차감)은 통장 잔고(한도) 안에서만 이루어지며, 잔고가 부족하면 남은 금액까지만 지급됩니다.</li>
+                        <li>유사암(기/갑)과 기타 질병도 10년 차 이후 레벨업 조건을 충족하면 일반 보장과 같이 120%가 적용되는 것으로 시뮬레이션합니다.</li>
+                        <li>중간에 1~9년 차 사용액이 늘어 10%를 넘기면 10년 차 이후 금액은 자동으로 원래 금액(100%, 치료당은 1배)으로 다시 계산됩니다.</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">※ 위 비율·예시는 현대해상 퍼펙트플러스 통합보장 안내 포스터(교육용) 기준이며, 정확한 지급 조건은 약관을 참조하시기 바랍니다.</p>
+        </div>
+
+    </main>
+
+    <!-- ═══════ 휴대폰 전용 앱 화면 (1단계: 주소에 ?m=1 이 있을 때만) ═══════ -->
+    <div id="mApp" aria-label="휴대폰 시뮬레이터">
+        <div class="m-top">
+            <div class="m-title">2610 통합보장 시뮬</div>
+            <div class="m-planrow" id="mPlanRow"><button type="button" data-plan="10억" onclick="changePlan('10억')">10억 - 20년</button><button type="button" data-plan="5억" onclick="changePlan('5억')">5억 - 20년</button></div>
+            <span id="mPlanTag" style="display:none"></span>
+            <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" class="m-icon m-set" onclick="mOpenSheet('set')" aria-label="설정">설정</button>
+            </div>
+        </div>
+        <div class="m-bal">
+            <div class="m-bal-row"><span class="m-bal-amt" id="mBal">100,000</span><span class="m-bal-unit">만원</span><span class="m-bal-ratio" id="mRatio"></span></div>
+            <div class="m-bar"><i id="mBarFill"></i></div>
+            <div class="m-lv" id="mLv"></div>
+        </div>
+        <div class="m-years" id="mYears"></div>
+        <div class="m-tabs" id="mTabs">
+            <button type="button" data-tab="cancer">암<b></b></button>
+            <button type="button" data-tab="pertx">암추가<b></b></button>
+            <button type="button" data-tab="sim">유사암·기타<b></b></button>
+            <button type="button" data-tab="heart">뇌·심장<b></b></button>
+        </div>
+        <div class="m-body" id="mBody"></div>
+        <div class="m-foot">
+            <div class="m-sum"><span id="mSumLbl">1년 미만 합계</span> <b id="mSum">0만</b></div>
+            <div class="m-foot-btns">
+                <button type="button" onclick="mOpenSheet('chart')">그래프</button>
+                <button type="button" class="m-send" onclick="mShareResult()">결과 보내기</button>
+                <button type="button" onclick="mOpenSheet('info')">ⓘ 설명</button>
+                <button type="button" class="m-rs" onclick="mReset()" aria-label="초기화">↺</button>
+            </div>
+        </div>
+    </div>
+    <div id="mSheetBg" onclick="mCloseSheet()"></div>
+    <div id="mSheet" role="dialog" aria-modal="true">
+        <div class="m-sheet-h"><b id="mSheetTitle"></b><button type="button" class="m-icon" onclick="mCloseSheet()" aria-label="닫기">✕</button></div>
+        <div class="m-sheet-b" id="mSheetBody"></div>
+    </div>
+
+    <!-- 커스텀 모달 (경고창) -->
+    <div id="customModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-200" id="modalContent">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800" id="modalTitle">알림</h3>
+            </div>
+            <p class="text-slate-600 mb-6 whitespace-pre-line" id="modalMessage">메시지 내용</p>
+            <button onclick="closeModal()" class="w-full bg-hd-500 hover:bg-hd-600 text-white font-bold py-3 rounded-xl transition-colors">확인</button>
+        </div>
+    </div>
+
+    <!-- 툴팁 컨테이너 (그래프용) -->
+    <div id="chartTooltip" class="fixed z-[150] hidden bg-slate-800/95 text-white text-xs px-3 py-2 rounded-lg shadow-xl pointer-events-none transform -translate-x-1/2 -translate-y-full mt-[-10px] whitespace-nowrap border border-slate-600 z-50">
+        <div id="tooltipContent" class="font-bold text-center leading-relaxed"></div>
+        <div class="absolute left-1/2 bottom-[-5px] w-2.5 h-2.5 bg-slate-800/95 border-b border-r border-slate-600 transform -translate-x-1/2 rotate-45"></div>
+    </div>
+
+    <!-- 암추가보장(치료당) 설명 툴팁 (마우스 오버 / 휴대폰은 탭) -->
+    <div id="ptTipBox" class="fixed z-[210] hidden bg-white border-2 border-fuchsia-500 text-slate-800 text-[13px] leading-relaxed px-4 py-3 rounded-xl shadow-2xl w-[min(92vw,340px)] pointer-events-none"></div>
+
+    <!-- 상세 설명 툴팁 (마우스 오버) -->
+    <div id="itemTooltip" class="fixed z-[200] hidden bg-white/95 border-2 border-hd-500 text-slate-800 text-sm px-4 py-3 rounded-xl shadow-xl max-w-[260px] pointer-events-none transition-opacity duration-200">
+    </div>
+
+    <script>
+        let currentPlan = '10억';
+        let selectedBarForRemove = null;
+        
+        const PLAN_DATA = {
+            '10억': {
+                balance: 100000,
+                items: {
+                    c1: { base: 1000, desc: '건강보험이 적용되지 않아 환자가 100% 생돈을 내야 하는 비싼 암 수술을 받을 때 지원합니다.' },
+                    c2: { base: 5000, desc: '표적항암제처럼 효과는 좋지만 비싼 약물 치료를 받을 때 1년에 한 번씩 크게 지원합니다.' },
+                    c3: { base: 5000, desc: '중입자, 양성자 등 고액의 최신 항암 방사선 치료를 받을 때 1년에 한 번씩 지원합니다.' },
+                    c4: { base: 1000, desc: '암으로 상태가 위중해져 큰 병원 중환자실에 입원하게 될 때 드리는 위로금 겸 지원금입니다.' },
+                    c5: { base: 5000, desc: '4기 암 진단 후 비싼 약물 치료를 받을 때 1년에 한 번씩 든든하게 지원합니다.' },
+                    c8_1: { base: 200, desc: '비교적 치료가 쉽고 완치율이 높은 피부암이나 갑상선암을 수술할 때 지원합니다.' },
+                    c8_2: { base: 1000, desc: '피부암이나 갑상선암으로 비싼 항암 약물치료를 받을 때 각각 1년에 한 번씩 지원합니다.' },
+                    c8_3: { base: 1000, desc: '피부암이나 갑상선암으로 비싼 항암 방사선치료를 받을 때 각각 1년에 한 번씩 지원합니다.' },
+                    h1: { base: 1000, desc: '뇌출혈, 심근경색 등 뇌/심장에 문제가 생겨 수술을 받을 때 지원합니다.' },
+                    h2: { base: 1000, desc: '뇌/심장 질환으로 위중해져 종합병원 이상 중환자실에 입원할 때 지원합니다.' },
+                    h3: { base: 3000, desc: '핏덩어리(혈전)가 혈관을 막아 약물로 녹이는 응급 시술을 받을 때 각각 지원합니다.' },
+                    h4: { base: 3000, desc: '막힌 혈관에 기구를 넣어 혈전을 직접 빼내는 시술을 받을 때 각각 지원합니다.' },
+                    o1: { base: 1000, desc: '건강보험이 적용되는 큰 질병으로 인해 특정 중증 치료를 받을 때 나오는 지원금입니다.' },
+                    o2: { base: 30, desc: '일반적인 질병으로 종합병원에서 비급여 수술을 받았을 때 소소하게 보탬이 되는 수술비입니다.' },
+                    o3: { base: 50, desc: '일반적인 질병으로 상급종합병원(대학병원 등)에서 비급여 수술을 받았을 때 지원합니다.' }
+                }
+            },
+            '5억': {
+                balance: 50000,
+                items: {
+                    c1: { base: 1000, desc: '건강보험이 적용되지 않아 환자가 100% 생돈을 내야 하는 비싼 암 수술을 받을 때 지원합니다.' },
+                    c2: { base: 2000, desc: '표적항암제처럼 효과는 좋지만 비싼 약물 치료를 받을 때 1년에 한 번씩 크게 지원합니다.' },
+                    c3: { base: 2000, desc: '중입자, 양성자 등 고액의 최신 항암 방사선 치료를 받을 때 1년에 한 번씩 지원합니다.' },
+                    c4: { base: 1000, desc: '암으로 상태가 위중해져 큰 병원 중환자실에 입원하게 될 때 드리는 위로금 겸 지원금입니다.' },
+                    c5: { base: 3000, desc: '4기 암 진단 후 비싼 약물 치료를 받을 때 1년에 한 번씩 든든하게 지원합니다.' },
+                    c8_1: { base: 200, desc: '비교적 치료가 쉽고 완치율이 높은 피부암이나 갑상선암을 수술할 때 지원합니다.' },
+                    c8_2: { base: 400, desc: '피부암이나 갑상선암으로 비싼 항암 약물치료를 받을 때 각각 1년에 한 번씩 지원합니다.' },
+                    c8_3: { base: 400, desc: '피부암이나 갑상선암으로 비싼 항암 방사선치료를 받을 때 각각 1년에 한 번씩 지원합니다.' },
+                    h1: { base: 1000, desc: '뇌출혈, 심근경색 등 뇌/심장에 문제가 생겨 수술을 받을 때 지원합니다.' },
+                    h2: { base: 1000, desc: '뇌/심장 질환으로 위중해져 종합병원 이상 중환자실에 입원할 때 지원합니다.' },
+                    h3: { base: 1000, desc: '핏덩어리(혈전)가 혈관을 막아 약물로 녹이는 응급 시술을 받을 때 각각 지원합니다.' },
+                    h4: { base: 1000, desc: '막힌 혈관에 기구를 넣어 혈전을 직접 빼내는 시술을 받을 때 각각 지원합니다.' },
+                    o1: { base: 1000, desc: '건강보험이 적용되는 큰 질병으로 인해 특정 중증 치료를 받을 때 나오는 지원금입니다.' },
+                    o2: { base: 10, desc: '일반적인 질병으로 종합병원에서 비급여 수술을 받았을 때 소소하게 보탬이 되는 수술비입니다.' },
+                    o3: { base: 30, desc: '일반적인 질병으로 상급종합병원(대학병원 등)에서 비급여 수술을 받았을 때 지원합니다.' }
+                }
+            }
+        };
+        
+        let INITIAL_BALANCE = PLAN_DATA[currentPlan].balance;
+        let currentYear = 1;
+        const SHOW_TERM10 = window.SHOW_TERM10 = false;   // 10년 갱신 선택은 없앴다(20년 갱신 고정)
+        let TERM = 20;   // 갱신 기간: 20(1~20년 차, 레벨업 있음) | 10(1~10년 차, 레벨업 없음)
+        
+        // 데이터 구조: 1~20년차 데이터를 각각의 배열로 보관
+        let claims = {};
+        for(let i=1; i<=20; i++) {
+            claims[i] = [];
+        }
+        
+        // 연차별 라벨 설정
+        const yearLabels = { 1: "1년 미만", 10: "10년 차(레벨업)" };
+        for(let i=2; i<=20; i++) {
+            if(i !== 10) yearLabels[i] = `${i}년 차`;
+        }
+
+        // 아이템 툴팁 표시
+        function showItemTooltip(e, id) {
+            if(!PLAN_DATA[currentPlan].items[id]) return;
+            const desc = PLAN_DATA[currentPlan].items[id].desc;
+            const tooltip = document.getElementById('itemTooltip');
+            tooltip.innerHTML = desc;
+            tooltip.classList.remove('hidden');
+
+            let x = e.clientX + 15;
+            let y = e.clientY + 15;
+            if (x + 250 > window.innerWidth) x = e.clientX - 265;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+        }
+
+        function moveItemTooltip(e) {
+            const tooltip = document.getElementById('itemTooltip');
+            if (tooltip.classList.contains('hidden')) return;
+            let x = e.clientX + 15;
+            let y = e.clientY + 15;
+            if (x + 250 > window.innerWidth) x = e.clientX - 265;
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+        }
+
+        function hideItemTooltip() {
+            document.getElementById('itemTooltip').classList.add('hidden');
+        }
+
+        // 갱신 기간(10년/20년) 변경: 10년 갱신은 1~10년 차만, 레벨업 없음
+        function changeTerm(t) {
+            if (TERM === t) return;
+            if (getTotalClaimed() > 0) {
+                if (!confirm("갱신 기간을 변경하면 현재까지 시뮬레이션한 내역이 모두 초기화됩니다. 변경하시겠습니까?")) return;
+            }
+            TERM = t;
+            const on = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500 whitespace-nowrap";
+            const off = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50 whitespace-nowrap";
+            document.getElementById('termBtn-20').className = t === 20 ? on : off;
+            document.getElementById('yearRangeLabel').textContent = `가입 후 경과 기간 선택 (1~${t}년 차)`;
+            document.getElementById('levelUpGuide').classList.toggle('hidden', t === 10);
+            yearLabels[10] = t === 10 ? "10년 차" : "10년 차(레벨업)";
+            initYearSelector();
+            resetAll();
+        }
+
+        // 플랜 변경 함수
+        function changePlan(plan) {
+            if (currentPlan === plan) return;
+            
+            if (getTotalClaimed() > 0) {
+                if (!confirm("플랜을 변경하면 현재까지 시뮬레이션한 내역이 모두 초기화됩니다. 변경하시겠습니까?")) return;
+            }
+
+            currentPlan = plan;
+            INITIAL_BALANCE = PLAN_DATA[currentPlan].balance;
+            
+            // 버튼 스타일 갱신
+            if (plan === '10억') {
+                document.getElementById('planBtn-10억').className = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500";
+                document.getElementById('planBtn-5억').className = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50";
+            } else {
+                document.getElementById('planBtn-10억').className = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50";
+                document.getElementById('planBtn-5억').className = "px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500";
+            }
+            
+            resetAll(); // 전체 초기화 및 UI 갱신
+        }
+
+        // 연차 버튼 글자 — 1년 미만에는 작은 (50%감액) 표시
+        function yearBtnHtml(i) {
+            if (i === 1) return `${yearLabels[1]}<span class="block md:inline md:ml-1 text-[9px] md:text-[10px] leading-tight text-red-500 font-bold">(50%감액)</span>`;
+            return yearLabels[i];
+        }
+
+        // 초기화 시 연차 버튼 동적 생성
+        function initYearSelector() {
+            const container = document.getElementById('yearSelector');
+            let html = '';
+            for(let i=1; i<=TERM; i++) {
+                html += `<button onclick="setYear(${i})" id="btn-yr-${i}" class="year-btn flex-1 text-center bg-white border border-slate-300 text-slate-600 transition px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[11px] md:text-sm font-medium hover:bg-slate-50 hover:border-hd-300 relative">${yearBtnHtml(i)}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function setYear(y) {
+            currentYear = y;
+            
+            // 상단 버튼 스타일 갱신
+            for(let i=1; i<=TERM; i++) {
+                const btn = document.getElementById(`btn-yr-${i}`);
+                if(btn) {
+                    let baseClass = "year-btn flex-1 text-center transition px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[11px] md:text-sm relative ";
+                    if(i === y) {
+                        baseClass += "bg-white border-2 border-hd-500 text-hd-600 font-bold shadow-sm ";
+                    } else {
+                        baseClass += "bg-white border border-slate-300 text-slate-600 font-medium hover:bg-slate-50 hover:border-hd-300 ";
+                    }
+
+                    // 10년 차 레벨업 버튼 특별 스타일 적용
+                    if (i === 10 && TERM === 20) {
+                        if (checkLevelUp()) {
+                            baseClass += "level-up-active ";
+                        } else {
+                            baseClass += "level-up-inactive ";
+                        }
+                    }
+                    btn.className = baseClass;
+                }
+            }
+
+            // 10년차 이상 레벨업 재계산 및 렌더링
+            if(y >= 10) {
+                recalculateLevelUpYears();
+            }
+
+            renderAll();
+        }
+
+        function checkLevelUp() {
+            if (TERM === 10) return false;   // 10년 갱신형은 레벨업 없음
+            // 1~9년차까지 사용한 총액 계산
+            let totalUpTo9 = 0;
+            for(let i = 1; i <= 9; i++) {
+                claims[i].forEach(item => totalUpTo9 += item.amount);
+            }
+            // 잔고가 90% 이상 남았는지 여부
+            return (INITIAL_BALANCE - totalUpTo9) >= (INITIAL_BALANCE * 0.9);
+        }
+
+        // 통장 총 한도: 레벨업이 적용된 10년 차 이후에는 10억→12억(5억→6억). 레벨업 판정(checkLevelUp)은 기존 한도 기준 그대로
+        function getLimit(y) {
+            if (y == null) y = currentYear;
+            return (y >= 10 && TERM === 20 && checkLevelUp()) ? INITIAL_BALANCE * 1.2 : INITIAL_BALANCE;
+        }
+
+        function recalculateLevelUpYears() {
+            const isLevelUp = checkLevelUp();
+            // 1~9년차 사용액부터 누적하면서, 10~20년차 항목은 레벨업 여부에 따라 금액을 다시 계산하고 통장 한도(레벨업이면 12억) 안으로 맞춘다
+            let running = 0;
+            for (let i = 1; i <= 9; i++) claims[i].forEach(item => running += item.amount);
+            for (let i = 10; i <= 20; i++) {
+                const lim = getLimit(i);
+                claims[i].forEach(item => {
+                    let amt = item.baseAmount;
+                    let nt = "";
+                    if (isLevelUp) {
+                        const m = item.levelMult || 1.2;   // 치료당(암추가보장)은 1,000%
+                        amt = item.baseAmount * m;
+                        nt = m === 10 ? "레벨업 1,000% 적용" : "120% 상향적용";
+                    }
+                    const room = Math.max(0, lim - running);
+                    if (amt > room) { amt = room; nt += (nt ? ", " : "") + "잔고 부족으로 남은 전액 차감"; }
+                    item.amount = amt;
+                    item.note = nt;
+                    running += amt;
+                });
+            }
+        }
+
+        function getTotalClaimed() {
+            let total = 0;
+            for(let y=1; y<=20; y++) {
+                claims[y].forEach(item => total += item.amount);
+            }
+            return total;
+        }
+
+        // 단일 아이템 추가 내부 헬퍼 함수
+        function addSingleItem(id, name, category, reductionApplies, autoAddedBy = null) {
+            let yearArr = claims[currentYear];
+            if (yearArr.some(item => item.id === id)) return true;
+
+            let baseAmount = PLAN_DATA[currentPlan].items[id].base;
+            let amount = baseAmount;
+            let note = "";
+
+            if (currentYear === 1 && reductionApplies) {
+                amount = baseAmount * 0.5;
+                note = "1년 미만 50% 감액";
+            } else if (currentYear >= 10 && checkLevelUp()) {
+                amount = baseAmount * 1.2;
+                note = "120% 상향적용";
+            }
+
+            let currentTotal = getTotalClaimed();
+            const LIM = getLimit(currentYear);
+            if (currentTotal >= LIM) {
+                showModal("잔고 부족", "통장 잔고가 0원입니다. 더 이상 보장을 추가할 수 없습니다.");
+                return false;
+            }
+
+            if (currentTotal + amount > LIM) {
+                amount = LIM - currentTotal; // 남은 전액
+                note += (note ? ", " : "") + "잔고 부족으로 남은 전액 차감";
+            }
+
+            yearArr.push({ id, name, baseAmount, amount, category, note, autoAddedBy });
+            return true;
+        }
+
+        // 혈전 용해 치료(B) ↔ 중환자실 입원(A) 연동 안내
+        function showIcuLinkModal() {
+            showModal("중환자실은 함께 적용됩니다", "뇌/심장질환에서 혈전용해제를 사용하는 환자의 98.9%가 중환자실에 입원합니다.\n그래서 혈전 용해 치료(B)를 선택하면 중환자실 입원(A)이 함께 적용됩니다.\n중환자실을 빼려면 먼저 혈전 용해 치료(B)를 해제해 주세요.");
+        }
+
+        // 혈전 제거술(B) ↔ 수술비(A) 연동 안내
+        function showSurgLinkModal() {
+            showModal("수술비(A)는 함께 적용됩니다", "혈전 제거술(B)은 카테터로 시행하는 수술이라 수술비(A)가 함께 적용됩니다.\n수술비(A)를 빼려면 먼저 혈전 제거술(B)을 해제해 주세요.");
+        }
+
+        // 아이템 클릭(토글) 처리
+        function toggleItem(id, name, category, reductionApplies) {
+            let yearArr = claims[currentYear];
+            let index = yearArr.findIndex(item => item.id === id);
+
+            // 4기 항암약물치료가 선택돼 있으면 일반 항암약물치료는 해제할 수 없다 (4기를 해제하면 함께 해제)
+            if (id === 'c2' && index > -1 && yearArr.some(item => item.id === 'c5')) {
+                showModal("해제할 수 없습니다", "4기 항암약물치료를 선택하면 항암약물치료가 함께 적용됩니다.\n항암약물치료를 해제하려면 먼저 4기 항암약물치료를 해제해 주세요.");
+                return;
+            }
+
+            // 혈전 용해 치료(B)가 선택돼 있으면 중환자실 입원(A)은 해제할 수 없다 (혈전 용해 치료를 해제하면 함께 해제)
+            if (id === 'h2' && index > -1 && yearArr.some(item => item.id === 'h3')) {
+                showIcuLinkModal();
+                return;
+            }
+
+            if (id === 'h1' && index > -1 && yearArr[index].autoAddedBy === 'h4' && yearArr.some(item => item.id === 'h4')) {
+                showSurgLinkModal();
+                return;
+            }
+
+            if (index > -1) {
+                // 이미 있으면 제거 (차감 취소)
+                yearArr.splice(index, 1);
+
+                // 혈전 용해 치료(h3) 취소 시 자동 선택되었던 중환자실 입원(h2)도 함께 취소
+                if (id === 'h3') {
+                    let h2Idx = yearArr.findIndex(item => item.id === 'h2' && item.autoAddedBy === 'h3');
+                    if (h2Idx > -1) yearArr.splice(h2Idx, 1);
+                }
+
+                // 혈전 제거술(h4) 취소 시 자동 선택되었던 수술비(A)(h1)도 함께 취소
+                if (id === 'h4') {
+                    let h1Idx = yearArr.findIndex(item => item.id === 'h1' && item.autoAddedBy === 'h4');
+                    if (h1Idx > -1) yearArr.splice(h1Idx, 1);
+                }
+
+                // 4기 항암약물(c5) 취소 시 자동 선택되었던 일반 항암약물(c2)도 함께 취소
+                if (id === 'c5') {
+                    let c2Idx = yearArr.findIndex(item => item.id === 'c2' && item.autoAddedBy === 'c5');
+                    if (c2Idx > -1) yearArr.splice(c2Idx, 1);
+                }
+
+                // 암 수술비(c1, c8_1) 취소 시 남아있는 수술이 없다면 자동 선택되었던 비급여 수술(상급)(o3)도 함께 취소
+                if (id === 'c1' || id === 'c8_1') {
+                    let hasOtherCancerSurgery = yearArr.some(item => item.id === 'c1' || item.id === 'c8_1');
+                    if (!hasOtherCancerSurgery) {
+                        let o3Idx = yearArr.findIndex(item => item.id === 'o3' && item.autoAddedBy === 'cancer_surgery');
+                        if (o3Idx > -1) yearArr.splice(o3Idx, 1);
+                    }
+                }
+            } else {
+                // 없으면 추가
+                const added = addSingleItem(id, name, category, reductionApplies);
+                if (!added) return;
+
+                // 0) 혈전 용해 치료(h3) 선택 시 중환자실 입원(h2) 자동 선택 및 합산
+                if (id === 'h3') {
+                    addSingleItem('h2', '중환자실 입원 (A)', 'other', true, 'h3');
+                }
+
+                // 0-2) 혈전 제거술(h4)은 카테터 수술이므로 수술비(A)(h1) 자동 선택
+                if (id === 'h4') {
+                    addSingleItem('h1', '수술비 (A)', 'heart_surgery', true, 'h4');
+                }
+
+                // 1) 4기 항암약물(c5) 선택 시 일반 항암약물(c2) 자동 선택 및 합산
+                if (id === 'c5') {
+                    addSingleItem('c2', '항암 약물치료', 'drug', true, 'c5');
+                }
+
+                // 2) 암 수술비(c1, 유사암 c8_1) 선택 시 비급여 수술(상급)(o3) 자동 선택 및 합산
+                if (id === 'c1' || id === 'c8_1') {
+                    addSingleItem('o3', '질병 비급여 수술 (상급)', 'other', false, 'cancer_surgery');
+                }
+            }
+            
+            // 암추가보장(치료당) 재합산 + 1~9년차 변동 시 10년차 이상 레벨업 금액 재계산
+            refreshPerTx();
+
+            renderAll();
+        }
+
+        // 히스토리 항목 클릭 시 삭제 처리
+        function removeItem(year, id) {
+            let yearArr = claims[year];
+            let index = yearArr.findIndex(item => item.id === id);
+            if (id === 'c2' && yearArr.some(item => item.id === 'c5')) {
+                showModal("해제할 수 없습니다", "4기 항암약물치료를 선택하면 항암약물치료가 함께 적용됩니다.\n항암약물치료를 해제하려면 먼저 4기 항암약물치료를 해제해 주세요.");
+                return;
+            }
+            if (id === 'h2' && yearArr.some(item => item.id === 'h3')) {
+                showIcuLinkModal();
+                return;
+            }
+            if (id === 'h1' && index > -1 && yearArr[index].autoAddedBy === 'h4' && yearArr.some(item => item.id === 'h4')) {
+                showSurgLinkModal();
+                return;
+            }
+            if(index > -1) {
+                const removed = yearArr.splice(index, 1)[0];
+                // 그래프에서 치료당 막대를 지우면 그 연차의 해당 횟수를 0으로
+                if (removed.autoAddedBy === 'pertx') {
+                    if (removed.kind === 'oral') perTxMode[year] = 'inj';   // 주사제 외 막대를 지우면 기본(주사제)으로
+                    else perTxCounts[year][removed.kind] = 0;
+                }
+                
+                // 치료당 재합산 + 레벨업 조건 재계산
+                if (id === 'c5') {
+                    const c2i = yearArr.findIndex(item => item.id === 'c2' && item.autoAddedBy === 'c5');
+                    if (c2i > -1) yearArr.splice(c2i, 1);
+                }
+                if (id === 'h4') {
+                    const h1i = yearArr.findIndex(item => item.id === 'h1' && item.autoAddedBy === 'h4');
+                    if (h1i > -1) yearArr.splice(h1i, 1);
+                }
+                if (id === 'h3') {
+                    const h2i = yearArr.findIndex(item => item.id === 'h2' && item.autoAddedBy === 'h3');
+                    if (h2i > -1) yearArr.splice(h2i, 1);
+                }
+                refreshPerTx();
+                renderAll();
+            }
+        }
+
+        // 전체 렌더링 컨트롤러
+        // 현재 통장 잔고 막대 설명: 지급된 담보를 분류별로 묶어 합산 (화면 툴팁·인쇄물 공용)
+        const BAL_CATS = [['surgery','수술','#B5483A'],['drug','약물','#2F5D8C'],['radiation','방사선','#B8892A'],['pertx','암추가보장(치료당)','#8A3B6E'],['heart_surgery','심장수술','#5C4F86'],['heart_procedure','심장시술','#2A7A72'],['other','기타','#8A8F98']];
+        window.balanceBreakdown = function () {
+            const LIMIT = getLimit(), used = getTotalClaimed();
+            const cats = BAL_CATS.map(([k, label, color]) => {
+                const m = new Map(); let sum = 0;
+                for (let y = 1; y <= 20; y++) (claims[y] || []).forEach(it => { if (it.category === k && it.amount > 0) { sum += it.amount; m.set(it.name, (m.get(it.name) || 0) + it.amount); } });
+                return { k, label, color, sum, items: [...m].map(([name, v]) => ({ name, sum: v })) };
+            }).filter(c => c.sum > 0);
+            return { LIMIT, used, bal: Math.max(0, LIMIT - used), cats };
+        };
+        (function () {
+            const tip = document.createElement('div');
+            tip.id = 'balTip';
+            tip.style.cssText = 'position:fixed;z-index:9999;display:none;max-width:340px;max-height:70vh;overflow:auto;background:#0f172a;color:#fff;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none';
+            document.body.appendChild(tip);
+            const pc = document.getElementById('progressContainer');
+            const move = e => { let x = e.clientX + 14, y = e.clientY + 16; const w = tip.offsetWidth, h = tip.offsetHeight; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = Math.max(8, e.clientY - h - 12); tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+            pc.addEventListener('mouseenter', e => {
+                const b = balanceBreakdown(), f = n => Number(n).toLocaleString();
+                let h = `<div style="font-weight:900;font-size:13px;margin-bottom:4px">현재 통장 잔고 ${f(b.bal)}만 원 <span style="font-weight:600;color:#94a3b8">/ 한도 ${f(b.LIMIT)}만 원</span></div>`;
+                if (!b.cats.length) h += '<div style="color:#94a3b8">지급된 담보가 없습니다.</div>';
+                else {
+                    b.cats.forEach(c => { h += `<div style="margin-top:6px;font-weight:800"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${c.color};margin-right:5px"></span>${c.label} 합계 ${f(c.sum)}만 원</div>`; c.items.forEach(i => { h += `<div style="padding-left:14px;color:#cbd5e1">· ${i.name} ${f(i.sum)}만</div>`; }); });
+                    h += `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #334155;font-weight:900;color:#FFB37E">지급 보험금 합산 ${f(b.used)}만 원 (사용 ${(b.used / b.LIMIT * 100).toFixed(1)}%)</div>`;
+                }
+                tip.innerHTML = h; tip.style.display = 'block'; move(e);
+            });
+            pc.addEventListener('mousemove', move);
+            pc.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+        })();
+
+        function renderAll() {
+            const totalClaimed = getTotalClaimed();
+            const LIMIT = getLimit();
+            const currentBalance = Math.max(0, LIMIT - totalClaimed);
+            
+            // 1. 잔고 및 프로그레스 바 업데이트
+            const display = document.getElementById('balanceDisplay');
+            const bar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            // 이전에 추가된 사용 영역(회색/희미한 블록) 초기화
+            progressContainer.querySelectorAll('.used-block').forEach(el => el.remove());
+            
+            display.innerText = currentBalance.toLocaleString();
+            
+            const percentage = (currentBalance / LIMIT) * 100;
+            const usedPct = 100 - percentage;
+            bar.style.width = percentage + '%';
+            progressText.innerText = percentage >= 8 ? percentage.toFixed(1) + '%' : '';
+            const paidTotal = Math.round((LIMIT - currentBalance) * 10) / 10;
+            document.getElementById('balanceRatio').innerHTML =
+                `/ <b>${paidTotal.toLocaleString()}</b>만원 <span class="bal-pct">(${percentage.toFixed(1)}% / ${usedPct.toFixed(1)}%)</span>`;
+            
+            if(percentage > 50) {
+                bar.className = "bg-gradient-to-r from-hd-500 to-orange-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap";
+                display.className = "text-4xl md:text-5xl font-black text-hd-600 tracking-tight transition-colors";
+            } else if (percentage > 20) {
+                bar.className = "bg-gradient-to-r from-yellow-500 to-yellow-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap";
+                display.className = "text-4xl md:text-5xl font-black text-yellow-500 tracking-tight transition-colors";
+            } else {
+                bar.className = "bg-gradient-to-r from-red-500 to-red-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap";
+                display.className = "text-4xl md:text-5xl font-black text-red-500 tracking-tight transition-colors";
+            }
+            
+            // 사용한 항목들을 프로그레스 바 우측에 희미한 블록으로 스택하여 표시
+            let usedByCategory = { surgery: 0, drug: 0, radiation: 0, pertx: 0, heart_surgery: 0, heart_procedure: 0, other: 0 };
+            for(let y=1; y<=20; y++) {
+                claims[y].forEach(item => {
+                    if (usedByCategory[item.category] !== undefined) {
+                        usedByCategory[item.category] += item.amount;
+                    }
+                });
+            }
+
+            const categoryColors = {
+                surgery: 'cat-surgery',
+                drug: 'cat-drug',
+                radiation: 'cat-radiation',
+                pertx: 'cat-pertx pertx-stripe',
+                heart_surgery: 'cat-heart_surgery',
+                heart_procedure: 'cat-heart_procedure',
+                other: 'cat-other'
+            };
+
+            // 사용 영역: 항목별 색 블록을 한 묶음으로 두고 가운데에 '-사용비율' 표시
+            const usedTotal = Object.values(usedByCategory).reduce((a, b) => a + b, 0);
+            if (usedTotal <= 0) document.getElementById('usedInBar').classList.add('hidden');
+            if (usedTotal > 0) {
+                const wrap = document.createElement('div');
+                wrap.className = 'h-full flex relative used-block transition-all';
+                wrap.style.width = Math.min(100, (usedTotal / LIMIT) * 100) + '%';
+                for (const [cat, amt] of Object.entries(usedByCategory)) {
+                    if (amt > 0) {
+                        const block = document.createElement('div');
+                        block.className = `h-full ${categoryColors[cat]}`;
+                        block.style.width = (amt / usedTotal) * 100 + '%';
+                        wrap.appendChild(block);
+                    }
+                }
+                // 사용 영역이 넓으면 그 안에, 좁으면 남은 막대 끝(사용 영역 바로 옆)에 표시
+                const inBar = document.getElementById('usedInBar');
+                inBar.classList.toggle('hidden', !(usedPct < 14 && percentage >= 30));
+                inBar.textContent = '-' + usedPct.toFixed(1) + '%';
+                if (usedPct >= 14) {
+                    const lb = document.createElement('span');
+                    lb.className = 'absolute inset-0 flex items-center justify-center text-white text-sm font-black pointer-events-none';
+                    lb.style.textShadow = '0 1px 2px rgba(0,0,0,.6)';
+                    lb.textContent = '-' + usedPct.toFixed(1) + '%';
+                    wrap.appendChild(lb);
+                }
+                progressContainer.appendChild(wrap);
+            }
+
+            // 10년차 버튼 이름 동적 변경 (조건 충족 시 '레벨업', 잔고 90% 미만 시 일반 '10년 차')
+            const btn10 = document.getElementById('btn-yr-10');
+            if(btn10 && TERM === 10) {
+                yearLabels[10] = "10년 차";
+                btn10.innerText = yearLabels[10];
+                btn10.classList.remove('level-up-active', 'level-up-inactive');
+            } else if(btn10) {
+                if(checkLevelUp()) {
+                    yearLabels[10] = "10년 차(레벨업)";
+                    btn10.innerText = yearLabels[10];
+                    btn10.classList.add('level-up-active');
+                    btn10.classList.remove('level-up-inactive');
+                } else {
+                    yearLabels[10] = "10년 차(레벨업X)";
+                    btn10.innerText = yearLabels[10];
+                    btn10.classList.remove('level-up-active');
+                    btn10.classList.add('level-up-inactive');
+                }
+            }
+
+            // 2. 10년차 이상 레벨업 배너 표시 여부
+            const banner = document.getElementById('levelUpBanner');
+            if (currentYear >= 10 && checkLevelUp()) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // 3. 연차별 요약 텍스트 및 막대그래프 렌더링
+            renderSummary();
+
+            // 4. 하단 버튼 금액 업데이트 및 활성화 상태 렌더링
+            updateButtonPrices();
+            renderBottomButtons();
+            renderPerTxBox();
+            if (window.mRender) window.mRender();   // 휴대폰 앱 화면 갱신
+            if (window.renderNarrPC) window.renderNarrPC();   // PC 부연설명 갱신
+            for (let i = 1; i <= TERM; i++) { const yb = document.getElementById('btn-yr-' + i); if (yb) yb.classList.toggle('has-claim', (claims[i] || []).length > 0); }   // 보험금이 들어간 연차 = 질병 발병 표시(주황 박스)
+        }
+
+        function updateButtonPrices() {
+            const isLevelUp = currentYear >= 10 && checkLevelUp();
+            const isYear1 = currentYear === 1;
+
+            document.querySelectorAll('.btn-item').forEach(btn => {
+                const id = btn.id.replace('btn-', '');
+                if(!PLAN_DATA[currentPlan].items[id]) return;
+                
+                let base = PLAN_DATA[currentPlan].items[id].base;
+                const isReduction = btn.getAttribute('data-reduction') === 'true';
+                
+                let displayAmount = base; // 기본 금액을 먼저 할당
+                let note = '';
+                let noteColorClass = '';
+
+                // 조건에 따라 실제 화면에 표시될 금액(displayAmount) 계산
+                if (isYear1 && isReduction) {
+                    displayAmount = base * 0.5;
+                    note = `(50% 감액)`;
+                    noteColorClass = 'text-red-500';
+                } else if (isLevelUp) {
+                    displayAmount = base * 1.2;
+                    note = `(120% 상향)`;
+                    noteColorClass = 'text-blue-600';
+                }
+
+                const priceDisplay = btn.querySelector('.price-number');
+                if(priceDisplay) {
+                    if (base === 0) {
+                        btn.style.display = 'none';
+                    } else {
+                        btn.style.display = 'flex';
+                        // 변경: 기존 base가 아닌 조건부 계산된 displayAmount 출력
+                        priceDisplay.innerHTML = displayAmount < 100 ? displayAmount : displayAmount.toLocaleString();
+                    }
+                }
+                
+                const noteDisplay = btn.querySelector('.note-display');
+                if(noteDisplay) {
+                    if (note) {
+                        noteDisplay.innerHTML = note;
+                        noteDisplay.className = `note-display text-[10px] font-bold mt-0.5 ${noteColorClass}`;
+                    } else {
+                        noteDisplay.innerHTML = '';
+                        noteDisplay.className = `note-display hidden`;
+                    }
+                }
+            });
+        }
+
+        // 막대 높이 보정 (화면 그래프·출력물 공용): 금액이 달라도 비슷하면 막대가 똑같아 보이므로,
+        //  ① 담보 칸: 서로 다른 금액은 최대 담보 금액의 5% 이상 차이 나게 / ② 연차 막대: 서로 다른 총금액은 전체 높이의 10% 이상 차이 나게
+        window.barScale = function () {
+            const MIN_SEG = 1000, dispAmt = it => it.category === 'pertx' ? Math.max(it.amount, MIN_SEG) : it.amount;
+            let maxItem = 0; const av = [];
+            for (let y = 1; y <= 20; y++) (claims[y] || []).forEach(it => { const a = dispAmt(it); if (a > 0) { maxItem = Math.max(maxItem, a); if (!av.includes(a)) av.push(a); } });
+            av.sort((a, b) => a - b);
+            const adjA = new Map(); let prev = 0;
+            av.forEach(a => { const v = Math.max(a, prev + maxItem * 0.05); adjA.set(a, v); prev = v; });
+            const itemW = it => adjA.get(dispAmt(it)) || 0;
+            const D = {}, dv = []; let maxD = 0;
+            for (let y = 1; y <= 20; y++) { const d = (claims[y] || []).reduce((t, it) => t + itemW(it), 0); if (d > 0) { D[y] = d; maxD = Math.max(maxD, d); if (!dv.includes(d)) dv.push(d); } }
+            dv.sort((a, b) => a - b);
+            const adjH = new Map(); let ph = 0;
+            dv.forEach(d => { const h = Math.max(d / maxD * 100, ph + 10); adjH.set(d, h); ph = h; });
+            const sc = ph > 100 ? 100 / ph : 1;
+            return { itemW, yearD: y => D[y] || 0, yearH: y => (adjH.get(D[y]) || 0) * sc };
+        };
+
+        function renderSummary() {
+            const box = document.getElementById('yearlySummaryBox');
+            
+            // 막대그래프 비율을 구하기 위해 가장 높은 연도별 사용액 및 활성 연도 수 찾기
+            // 치료당(자홍) 조각은 금액이 작아도 마우스 오버·터치가 되도록 최소 1,000만 원 높이로 그린다
+            // (막대 위 금액·툴팁은 실제 금액 그대로)
+            const MIN_SEG = 1000;
+            const dispAmt = item => item.category === 'pertx' ? Math.max(item.amount, MIN_SEG) : item.amount;
+            let maxYearlySum = 0;
+            let activeYearsCount = 0;
+            for(let y=1; y<=20; y++) {
+                let s = claims[y].reduce((sum, item) => sum + item.amount, 0);
+                let d = claims[y].reduce((sum, item) => sum + dispAmt(item), 0);
+                if(s > 0) activeYearsCount++;
+                if(d > maxYearlySum) maxYearlySum = d;
+            }
+
+            const BS = barScale();
+
+            // 추가된 연도 개수에 따라 막대 너비와 간격을 유동적으로 조절 (처음엔 크게, 많아지면 좁게)
+            let barWidthClass = "w-[6.67rem] md:w-32";
+            let gapClass = "gap-6 md:gap-8";
+            if (activeYearsCount > 10) {
+                barWidthClass = "w-[3.33rem] md:w-16";
+                gapClass = "gap-2.5 md:gap-3";
+            } else if (activeYearsCount > 5) {
+                barWidthClass = "w-[4.67rem] md:w-[5.33rem]";
+                gapClass = "gap-4 md:gap-5";
+            }
+
+            let html = `<div class="flex overflow-x-auto ${gapClass} items-end justify-start pb-4 pt-10 h-80 scrollbar-hide relative px-4">`;
+            let hasAnyClaim = false;
+
+            // 개별 아이템 색상 매핑
+            const colors = {
+                surgery: 'cat-surgery', 
+                drug: 'cat-drug', 
+                radiation: 'cat-radiation', 
+                pertx: 'cat-pertx pertx-stripe', 
+                heart_surgery: 'cat-heart_surgery', 
+                heart_procedure: 'cat-heart_procedure', 
+                other: 'cat-other'
+            };
+
+            for(let y=1; y<=20; y++) {
+                let yearSum = claims[y].reduce((sum, item) => sum + item.amount, 0);
+                if(yearSum > 0) {
+                    hasAnyClaim = true;
+                    
+                    let barsHtml = '';
+                    
+                    // 각 아이템별로 개별 막대 생성 (미리 그려진 배경 칸 없이 실제 비율만큼만 높이 차지)
+                    claims[y].forEach(item => {
+                        let pct = (BS.itemW(item) / BS.yearD(y)) * BS.yearH(y);
+                        let safeName = item.name.replace(/'/g, "\\'");
+                        // 새로운 항목을 위로 쌓이게 하기 위해 prepending 방식으로 누적
+                        barsHtml = `<div class="w-full ${colors[item.category] || 'cat-other'} transition-all duration-300 cursor-pointer relative group border-b border-white/20 last:border-0 first:rounded-t-md shadow-sm" style="height: ${(pct * 0.84).toFixed(2)}%; flex-shrink: 0;" 
+                                onclick="handleBarClick(event, ${y}, '${item.id}', '${safeName}', ${item.amount})"
+                                onmouseenter="showTooltip(event, '${safeName}', ${item.amount})"
+                                onmouseleave="hideTooltip()"
+                                onmousemove="moveTooltip(event)">
+                                </div>` + barsHtml;
+                    });
+
+                    html += `
+                    <div class="flex flex-col items-center justify-end h-full flex-shrink-0">
+                        <div class="${barWidthClass} flex-1 flex flex-col justify-end items-center relative transition-all duration-300">
+                            <span class="text-xs md:text-sm font-black text-slate-700 mb-1.5 whitespace-nowrap">${yearSum.toLocaleString()}만</span>
+                            ${barsHtml}
+                        </div>
+                        <span class="text-xs font-bold text-slate-700 mt-2.5 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-sm">${yearLabels[y]}</span>
+                    </div>`;
+                }
+            }
+            html += '</div>';
+
+            if(hasAnyClaim) {
+                html = `
+                <div class="flex flex-wrap gap-4 md:gap-6 mb-4 justify-center text-sm md:text-base font-bold text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-surgery"></span>수술(A)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-drug"></span>약물</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-radiation"></span>방사선</span>
+                    <span class="flex items-center gap-2 text-fuchsia-700"><span class="w-4 h-4 md:w-5 md:h-5 cat-pertx pertx-stripe"></span>암추가(치료당)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-heart_surgery"></span>뇌/심(수술)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-heart_procedure"></span>뇌/심(시술 B)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-other"></span>기타</span>
+                </div>` + html;
+            } else {
+                html = `<div class="text-slate-400 text-sm py-12 text-center bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center shadow-inner mt-2">
+                    <svg class="w-10 h-10 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    아직 시뮬레이션 내역이 없습니다.<br>하단에서 보장을 추가해보세요.
+                </div>`;
+            }
+
+            box.innerHTML = html;
+        }
+
+        function showTooltip(e, name, amount) {
+            const tooltip = document.getElementById('chartTooltip');
+            const content = document.getElementById('tooltipContent');
+            content.innerHTML = `<span class="text-orange-300 font-bold">${name}</span><br><span class="text-white text-sm">${amount.toLocaleString()}만 원</span><br><span class="text-[10px] text-slate-300 font-normal mt-0.5 block">(한 번 더 탭/클릭 시 삭제)</span>`;
+            
+            tooltip.style.left = e.clientX + 'px';
+            tooltip.style.top = (e.clientY - 15) + 'px';
+            tooltip.classList.remove('hidden');
+        }
+
+        function moveTooltip(e) {
+            if (selectedBarForRemove) return; // 모바일 탭으로 고정된 경우 커서를 따라 움직이지 않음
+            const tooltip = document.getElementById('chartTooltip');
+            tooltip.style.left = e.clientX + 'px';
+            tooltip.style.top = (e.clientY - 15) + 'px';
+        }
+
+        function hideTooltip() {
+            if (!selectedBarForRemove) { // 모바일 환경에서 탭되어 고정된 상태가 아닐 때만 숨김
+                document.getElementById('chartTooltip').classList.add('hidden');
+            }
+        }
+
+        function handleBarClick(e, year, id, name, amount) {
+            // 모바일 터치 환경인지 확인
+            const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+            
+            if (isTouch) {
+                if (selectedBarForRemove === id) {
+                    // 두 번째 탭 시 삭제 처리
+                    removeItem(year, id);
+                    selectedBarForRemove = null;
+                    document.getElementById('chartTooltip').classList.add('hidden');
+                } else {
+                    // 첫 번째 탭 시 툴팁 고정 표시
+                    selectedBarForRemove = id;
+                    showTooltip(e, name, amount);
+                    
+                    // 빈 공간 터치 시 툴팁 해제 이벤트 등록
+                    document.addEventListener('touchstart', function closeTip(event) {
+                        if(!event.target.closest('.w-full')) {
+                            selectedBarForRemove = null;
+                            document.getElementById('chartTooltip').classList.add('hidden');
+                            document.removeEventListener('touchstart', closeTip);
+                        }
+                    }, {once: true});
+                }
+            } else {
+                // 데스크탑: 한 번 클릭으로 바로 삭제
+                removeItem(year, id);
+                document.getElementById('chartTooltip').classList.add('hidden');
+            }
+        }
+
+        function renderBottomButtons() {
+            document.querySelectorAll('.btn-item').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-red-400', 'ring-blue-400', 'ring-yellow-400', 'ring-purple-400', 'ring-teal-400', 'ring-slate-400', 'shadow-md');
+            });
+            // 현재 활성화된 연차의 아이템만 탭에서 활성 상태로 표시
+            claims[currentYear].forEach(item => {
+                const btn = document.getElementById(`btn-${item.id}`);
+                if(btn) {
+                    const category = btn.getAttribute('data-category');
+                    const ringColors = {
+                        surgery: 'ring-red-400',
+                        drug: 'ring-blue-400',
+                        radiation: 'ring-yellow-400',
+                        heart_surgery: 'ring-purple-400',
+                        heart_procedure: 'ring-teal-400',
+                        other: 'ring-slate-400'
+                    };
+                    btn.classList.add('ring-2', 'ring-offset-2', ringColors[category] || 'ring-hd-500', 'shadow-md');
+                }
+            });
+        }
+
+        function resetAll() {
+            for(let i=1; i<=20; i++) { claims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxMode[i] = 'inj'; }
+            setYear(1);
+        }
+
+        // ───────── 암추가보장 설명 툴팁 ─────────
+        const PT_TIPS = {
+            inj: '<b class="text-fuchsia-700">항암약물치료Ⅱ · 주사제</b><br>표적항암제·면역항암제를 <b>주사제</b>로 투여하면 보통 <b>3주에 한 번</b> 맞게 되어, 1년이면 <b>약 17회</b> 수준입니다. (입원 또는 통원 <b>치료당</b> 1회씩 지급)',
+            oral: '<b class="text-fuchsia-700">항암약물치료Ⅱ · 주사제 외</b><br><b>경구투여제</b>(먹는 항암제)를 사용하면 치료당이 아니라 <b>연간 1회</b>만 지급되어 <b>연 1회</b>로 계산합니다.',
+            rad: '<b class="text-fuchsia-700">항암방사선치료Ⅱ</b><br>방사선치료는 <b>주 5회씩</b> 받는 것이 표준이며, 약 6주 기준 <b>30회</b> 수준입니다. (치료당 1회씩 지급)',
+            sim: '<b class="text-fuchsia-700">유사암(기타피부암·갑상선암·제자리암·경계성종양)</b><br>유사암 항목에서 약물·방사선치료를 선택하면 자동으로 선택되며, 각각 일반 단가의 <b>20%</b>로 같은 횟수만큼 합산됩니다.'
+        };
+        const PT_LV_TIP = '<b class="text-blue-700">레벨업(10년 차 이후) — 치료당 1,000%</b><br>1~9년 차에 쓴 보장금액이 한도의 10% 이하라서 <b>레벨업이 적용되면</b>, 암추가보장(치료당)은 <b>지급금액의 10배(1,000%)</b>로 상향됩니다. (주요치료는 120%)<img src="levelup-table.webp" alt="LEVEL-UP 적용 이후 지급금액 예시" class="w-full mt-2 rounded-lg border border-slate-200"><div class="text-[11px] text-slate-500 mt-1">▲ LEVEL-UP 적용 이후 지급금액 예시</div>';
+        let ptTipPinned = false;
+        function ptTip(e, key, touch) {
+            if (touch) {   // 휴대폰: 탭하면 고정 표시, 다른 곳을 탭하면 닫힘
+                if (e.target.closest('input')) return;
+                ptTipPinned = true;
+            } else if (ptTipPinned) return;
+            const box = document.getElementById('ptTipBox');
+            // 레벨업(10년 차 이후) 상태에서는 (1,000%) 글자뿐 아니라 금액(200만 등) 근처에서도 레벨업 설명을 보여준다
+            const levelUpNow = currentYear >= 10 && checkLevelUp();
+            const lv = e.target.closest && (e.target.closest('.pt-lv') || (levelUpNow && e.target.closest('[data-ptprice]')));
+            const html = lv ? PT_LV_TIP : PT_TIPS[key];
+            if (box.getAttribute('data-k') !== (lv ? 'lv' : key)) { box.innerHTML = html; box.setAttribute('data-k', lv ? 'lv' : key); }
+            box.classList.remove('hidden');
+            const cx = e.clientX != null ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 20);
+            const cy = e.clientY != null ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 20);
+            const w = box.offsetWidth, h = box.offsetHeight;
+            let x = cx + 14, y = cy + 14;
+            if (x + w > window.innerWidth - 8) x = Math.max(8, window.innerWidth - w - 8);
+            if (y + h > window.innerHeight - 8) y = Math.max(8, cy - h - 14);
+            box.style.left = x + 'px'; box.style.top = y + 'px';
+        }
+        // 휴대폰: 설명 줄 밖을 탭하면 닫힘 (다른 설명 줄을 탭하면 그 설명으로 바뀜)
+        document.addEventListener('touchstart', function (ev) {
+            if (ptTipPinned && !ev.target.closest('[id^="ptrow-"]')) { ptTipPinned = false; ptTipHide(true); }
+        });
+        function ptTipHide(force) {
+            if (ptTipPinned && !force) return;
+            const box = document.getElementById('ptTipBox');
+            box.classList.add('hidden'); box.removeAttribute('data-k');
+        }
+
+        // ───────── 암추가보장(치료당) 특약 ─────────
+        // 약관: 주요치료통합보장 > 암추가보장
+        //  · 항암방사선치료Ⅱ: 치료당 1회 / 항암약물치료Ⅱ 주사제: 입원 또는 통원 치료당 1회 / 주사제 외: 연간 1회한
+        //  · 유사암(기타피부암·갑상선암·제자리암·경계성종양)은 각각 특약가입금액의 20%
+        //  · 레벨업(10년 차 이후) 시 치료당은 1,000% (예: 20만 → 2백만)
+        const PER_TX_UNIT = { '10억': 20, '5억': 10 };   // 만 원
+        const PER_TX_SIM_RATE = 0.2;
+        const PER_TX_KINDS = {
+            inj:  { label: '약물(주사제)',   full: '항암약물치료Ⅱ (주사제)',   when: '입원·통원 치료당', trig: ['c2', 'c5'], simTrig: ['c8_2'], cap: Infinity },
+            oral: { label: '약물(주사제 외)', full: '항암약물치료Ⅱ (주사제 외)', when: '연간 1회한',      trig: ['c2', 'c5'], simTrig: ['c8_2'], cap: 1 },
+            rad:  { label: '방사선',         full: '항암방사선치료Ⅱ',          when: '치료당',          trig: ['c3'],       simTrig: ['c8_3'], cap: Infinity }
+        };
+        let perTxOn = false;
+        const perTxMode = {};   // 연차별 약물 선택: 'inj'(주사제) | 'oral'(주사제 외) 중 하나
+        for (let i = 1; i <= 20; i++) perTxMode[i] = 'inj';
+        let perTxCounts = {};
+        const PER_TX_DEFAULT = { inj: 17, oral: 1, rad: 30 };   // 기본 연간 횟수(주사제·방사선은 수정 가능, 주사제 외는 연간 1회한 고정)
+        for (let i = 1; i <= 20; i++) perTxCounts[i] = { ...PER_TX_DEFAULT };
+
+        function fmtMan(v) { return (Math.round(v * 100) / 100).toLocaleString(); }
+
+        // 한 연차의 치료당 항목을 지우고 현재 선택·횟수 기준으로 다시 만든다
+        function syncPerTx(y) {
+            claims[y] = claims[y].filter(it => it.autoAddedBy !== 'pertx');
+            if (!perTxOn) return;
+            const arr = claims[y];
+            const unit = PER_TX_UNIT[currentPlan];
+            const levelUp = y >= 10 && checkLevelUp();
+            ['inj', 'oral', 'rad'].forEach(kind => {
+                const k = PER_TX_KINDS[kind];
+                // 약물은 주사제 / 주사제 외 중 하나만 선택. 주사제 외는 연간 1회한이라 입력 없이 1회
+                let n = Math.min(perTxCounts[y][kind] || 0, k.cap);
+                if (kind === 'inj' && perTxMode[y] !== 'inj') n = 0;
+                if (kind === 'oral') n = perTxMode[y] === 'oral' ? 1 : 0;
+                if (!n) return;
+                [[false, k.trig], [true, k.simTrig]].forEach(([sim, trig]) => {
+                    if (!arr.some(it => trig.includes(it.id))) return;
+                    const u = sim ? unit * PER_TX_SIM_RATE : unit;
+                    const baseAmount = u * n;
+                    let amount = baseAmount, note = '';
+                    if (y === 1 && !sim) { amount = baseAmount * 0.5; note = '1년 미만 50% 감액'; }
+                    else if (levelUp) { amount = baseAmount * 10; note = '레벨업 1,000% 적용'; }
+                    const total = getTotalClaimed();
+                    const LIM = getLimit(y);
+                    if (total >= LIM) return;
+                    if (total + amount > LIM) { amount = LIM - total; note += (note ? ', ' : '') + '잔고 부족으로 남은 전액 차감'; }
+                    arr.push({ id: 'pt_' + (sim ? 's_' : 'c_') + kind, name: (sim ? '유사암 ' : '') + '암추가 ' + k.label + ' ' + fmtMan(u) + '만×' + n + '회',
+                               baseAmount, amount, category: 'pertx', note, autoAddedBy: 'pertx', kind, sim, levelMult: 10 });
+                });
+            });
+        }
+        function refreshPerTx() {
+            for (let y = 1; y <= 20; y++) syncPerTx(y);   // 1~9년 차가 먼저 정리되어야 10년 차 레벨업 판단이 맞다
+            recalculateLevelUpYears();
+        }
+        function togglePerTx(on) {
+            perTxOn = !!on;
+            refreshPerTx();
+            renderAll();
+        }
+        function setPerTxMode(mode) {
+            if (!perTxOn) return;
+            perTxMode[currentYear] = mode;
+            refreshPerTx();
+            renderAll();
+        }
+        function setPerTxCount(kind, v) {
+            let n = parseInt(v, 10);
+            if (isNaN(n) || n < 0) n = 0;
+            if (n > 365) n = 365;
+            perTxCounts[currentYear][kind] = n;
+            refreshPerTx();
+            renderAll();
+        }
+        function renderPerTxBox() {
+            const unit = PER_TX_UNIT[currentPlan];
+            const y = currentYear;
+            const levelUp = y >= 10 && checkLevelUp();
+            const mult = y === 1 ? 0.5 : (levelUp ? 10 : 1);
+            const tag = y === 1 ? '<span class="text-red-500">(50% 감액)</span>' : (levelUp ? '<span class="pt-lv text-blue-600 whitespace-nowrap underline decoration-dotted">(1,000%)</span>' : '');
+            const simMult = levelUp ? 10 : 1;
+            ['inj', 'oral', 'rad'].forEach(kind => {
+                document.getElementById('ptp-' + kind).textContent = fmtMan(unit * mult);
+                document.getElementById('ptn-' + kind).innerHTML = tag;
+            });
+            document.getElementById('ptp-sim').textContent = fmtMan(unit * PER_TX_SIM_RATE * simMult);
+
+            // 자동 선택 표시: 암 보장 방사선 → 추가보장 방사선 / 유사암 약물·방사선 → 추가보장 유사암(기/갑)
+            const hasId = ids => claims[y].some(it => ids.includes(it.id));
+            const setAuto = (id, on) => {
+                const e = document.getElementById('ptchk-' + id);
+                e.textContent = on ? '✓' : '';
+                e.style.background = on ? '#E8651A' : '#fff';
+                e.style.borderColor = on ? '#E8651A' : '#D2C9BD';
+            };
+            const radOn = perTxOn && hasId(['c3']);
+            setAuto('rad', radOn);
+            document.getElementById('ptrow-rad').style.opacity = perTxOn && !radOn ? '.5' : '1';
+            const simMine = claims[y].filter(it => it.autoAddedBy === 'pertx' && it.sim);
+            const simOn = perTxOn && hasId(['c8_2', 'c8_3']);
+            setAuto('sim', simOn);
+            document.getElementById('ptrow-sim').style.opacity = perTxOn && !simOn ? '.5' : '1';
+            document.getElementById('ptsim-detail').innerHTML = (perTxOn && simMine.length)
+                ? simMine.map(it => it.name.replace('유사암 ', '').replace('암추가 ', '')).join(' + ') + ' = <b>' + fmtMan(simMine.reduce((a, it) => a + it.amount, 0)) + '만</b>'
+                : '유사암 약물·방사선 선택 시 자동 합산';
+
+            const chk = document.getElementById('perTxChk');
+            if (chk.checked !== perTxOn) chk.checked = perTxOn;
+            const body = document.getElementById('perTxBody');
+            body.style.opacity = perTxOn ? '1' : '.45';
+            const mode = perTxMode[y];
+            ['inj', 'oral'].forEach(k => {
+                const r = document.getElementById('ptmode-' + k);
+                r.checked = (mode === k); r.disabled = !perTxOn;
+                document.getElementById('ptrow-' + k).style.opacity = (perTxOn && mode !== k) ? '.5' : '1';
+            });
+            ['inj', 'rad'].forEach(kind => {
+                const el = document.getElementById('cnt-' + kind);
+                el.disabled = !perTxOn || (kind === 'inj' && mode !== 'inj');
+                if (document.activeElement !== el) el.value = perTxCounts[y][kind];
+            });
+            document.querySelectorAll('.pt-tag').forEach(t => { t.classList.toggle('hidden', !perTxOn); t.classList.toggle('block', perTxOn); });
+
+            // 이번 연차 합산 결과 / 안내
+            const sum = document.getElementById('perTxSum');
+            if (!perTxOn) { sum.innerHTML = '위의 체크박스를 눌러 특약에 가입하면 계산됩니다.'; return; }
+            const mine = claims[y].filter(it => it.autoAddedBy === 'pertx');
+            const tips = [];
+            const has = ids => claims[y].some(it => ids.includes(it.id));
+            const c = perTxCounts[y];
+            if ((c.inj || c.oral) && !has(['c2', 'c5', 'c8_2'])) tips.push('약물 횟수는 <b>항암 약물치료</b>를 선택해야 합산됩니다.');
+            if (c.rad && !has(['c3', 'c8_3'])) tips.push('방사선 횟수는 <b>항암 방사선치료</b>를 선택해야 합산됩니다.');
+            let h = mine.length
+                ? '이번 연차 치료당 합계: <span class="text-base font-black">' + fmtMan(mine.reduce((a, it) => a + it.amount, 0)) + '만 원</span><br><span class="text-[11px] font-medium text-slate-600">' + mine.map(it => it.name + ' = ' + fmtMan(it.amount) + '만' + (it.note ? ' (' + it.note + ')' : '')).join('<br>') + '</span>'
+                : '이번 연차 치료당 합산 없음';
+            if (tips.length) h += '<br><span class="text-[11px] text-red-500">' + tips.join('<br>') + '</span>';
+            sum.innerHTML = h;
+        }
+
+        // 모달 관련 함수
+        function showModal(title, message) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        // PC(768px 이상)에서는 연차 선택줄을 헤더 하단으로 옮겨 고정, 모바일에서는 원래 자리
+        (function () {
+            const block = document.getElementById('yearBlock');
+            const dock = document.getElementById('yearDock');
+            const home = block.parentNode, anchor = block.nextSibling;
+            const mq = window.matchMedia('(min-width: 768px)');
+            function place() {
+                if (mq.matches) { if (block.parentNode !== dock) { dock.appendChild(block); block.classList.add('ydock'); block.classList.remove('pt-2', 'pb-2', 'mt-4'); } }
+                else if (block.parentNode !== home) { home.insertBefore(block, anchor); block.classList.remove('ydock'); block.classList.add('pt-2', 'pb-2', 'mt-4'); }
+            }
+            if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+            window.__placeYearBlock = place;
+        })();
+
+        // 초기화
+        window.onload = function() {
+            if (SHOW_TERM10) { const t10 = document.getElementById('termBtn-10'); if (t10) { t10.hidden = false; t10.style.display = ''; } }
+            window.__placeYearBlock();
+            new Image().src = 'levelup-table.webp';   // 설명 툴팁 이미지 미리 받아 두기
+            initYearSelector();
+            setYear(1);
+        };
+    </script>
+    <script>
+    /* ═══════ 연도별 합산 '부연설명' — 선택한 담보를 치료 흐름(폐암 표준치료 / 뇌·심장 응급치료)으로 풀어 쓴다 ═══════
+       · 금액은 화면의 실제 계산값(claims)을 그대로 쓴다(감액·레벨업·잔고부족 반영)
+       · 근거: 폐암 가이드(data/lung.json) 표준치료 정리, 뇌졸중 drip-and-ship·혈전용해 후 집중관찰 문헌, 대한심장학회 합의문 */
+    (function () {
+        const fmt = v => (Math.round(v * 100) / 100).toLocaleString();
+        const CANCER = ['c1', 'c2', 'c3', 'c4', 'c5', 'pt_c_inj', 'pt_c_oral', 'pt_c_rad'];
+        const SIM = ['c8_1', 'c8_2', 'c8_3', 'pt_s_inj', 'pt_s_oral', 'pt_s_rad'];
+        const HEART = ['h1', 'h2', 'h3', 'h4'];
+
+        function money(it, label) {
+            if (!it) return null;
+            return { label: label || it.name, amount: it.amount, note: it.note || '' };
+        }
+        function ptCount(it) { const m = /×(\d+)회/.exec(it ? it.name : ''); return m ? +m[1] : 0; }
+
+        /* 그 해에 실제로 선택한 질병마다 따로 표시 — 뇌·심장은 암 발병 연차에 묻지 않고 '뇌·심장질환 N년차'로 따로 센다 (부연설명 제목·그래프 카드 제목 공통) */
+        function onsetParts(y) {
+            let fc = 0, fm = 0, fs = 0, fh = 0;
+            for (let k = 1; k <= 20; k++) {
+                const a = claims[k] || [];
+                if (!fc && a.some(i => CANCER.includes(i.id))) fc = k;
+                if (!fm && a.some(i => i.id === 'c5')) fm = k;
+                if (!fs && a.some(i => SIM.includes(i.id))) fs = k;
+                if (!fh && a.some(i => HEART.includes(i.id))) fh = k;
+            }
+            const ya = claims[y] || [], parts = [];
+            if (ya.some(i => CANCER.includes(i.id)) && fc) {
+                const n = y - fc + 1;
+                if (fm && y >= fm) parts.push(fm === fc ? `4기 전이암 발병 ${n}년차` : `4기 재발암 발병 ${y - fm + 1}년차`);
+                else parts.push(`암발병 ${n}년차, 원발암`);
+            }
+            if (ya.some(i => SIM.includes(i.id)) && fs) parts.push(`유사암 발병 ${y - fs + 1}년차`);
+            if (ya.some(i => HEART.includes(i.id)) && fh) parts.push(`뇌·심장질환 발병 ${y - fh + 1}년차`);
+            return parts;
+        }
+        window.onsetLabel = y => onsetParts(y).join(' · ');
+
+        function build() {
+            const out = [];
+            let firstCancer = 0, firstHeart = 0;
+            for (let y = 1; y <= 20; y++) {
+                const a = claims[y] || [];
+                if (!firstCancer && a.some(i => CANCER.includes(i.id))) firstCancer = y;
+                if (!firstHeart && a.some(i => HEART.includes(i.id))) firstHeart = y;
+            }
+            // 암 발병 구분: 처음부터 4기(c5)면 '4기 전이암', 원발암 뒤에 4기가 나오면 '4기 재발암'(그 해가 재발 1년차)
+            let firstMeta = 0, firstSim = 0;
+            for (let y = 1; y <= 20; y++) {
+                const a = claims[y] || [];
+                if (!firstMeta && a.some(i => i.id === 'c5')) firstMeta = y;
+                if (!firstSim && a.some(i => SIM.includes(i.id))) firstSim = y;
+            }
+            const baseYear = y => y === 1 ? '1년 미만' : y + '년차';
+            function yearTitle(y) {
+                const parts = onsetParts(y);
+                let s = '가입 후 ' + baseYear(y);
+                if (parts.length) s += '(' + parts.join(' · ') + ')';
+                return s;
+            }
+            const unit = PER_TX_UNIT[currentPlan];
+            for (let y = 1; y <= 20; y++) {
+                const a = claims[y] || [];
+                if (!a.length) continue;
+                const g = id => a.find(i => i.id === id);
+                const used = new Set();
+                const take = (id, label) => { const it = g(id); if (it) used.add(id); return money(it, label); };
+                const steps = [];
+                const label = yearTitle(y);
+
+                // ── 암 (폐암 표준치료 흐름)
+                if (a.some(i => CANCER.includes(i.id))) {
+                    const first = y === firstCancer;
+                    const drug = g('c2') || g('c5'), inj = g('pt_c_inj'), oral = g('pt_c_oral');
+                    if (first) {
+                        /* 암추가보장(치료당) 주사제: 선항암 4회 + 후항암 나머지로 나눠 보여 준다(금액은 실제 합산을 비율로 나눔) */
+                        let injPre = null, injPost = null, injN = 0, injPreN = 0, injPostN = 0;
+                        if (inj) {
+                            injN = ptCount(inj) || 1; injPreN = Math.min(4, injN); injPostN = injN - injPreN;
+                            const u = inj.baseAmount / injN;
+                            const mk = (c, tg) => ({ label: `암추가 약물(주사제) ${tg} · ${fmt(u)}만×${c}회`, amount: inj.amount * c / injN, note: inj.note || '' });
+                            injPre = mk(injPreN, '선항암'); if (injPostN > 0) injPost = mk(injPostN, '후항암');
+                            used.add('pt_c_inj');
+                        }
+                        if (drug || inj || oral || g('c3')) {
+                            const m = [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), injPre, take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad')].filter(Boolean);
+                            let t = '암 진단 후 수술 전에 암 크기를 줄이고 눈에 보이지 않는 미세전이를 없애기 위해 <b>선항암 치료</b>를 시작합니다(3주에 1번, 3~4회). 기본 세포독성 항암제는 산정특례(본인 5%) 급여이고, 면역항암제(키트루다·옵디보)를 함께 쓰면 회당 300만~400만 원 수준을 <b>전액 본인부담</b>합니다.';
+                            if (drug) t += ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
+                            if (g('c5')) t += ' 4기(전이)로 진단되어 <b>4기 항암약물치료</b> 보험금이 함께 지급되며, 일반 항암 약물치료도 자동 포함됩니다.';
+                            if (inj) t += ` 표적·면역항암 <b>주사제</b>를 3주에 1번씩 맞는 것으로 보면, 선항암 <b>${injPreN}회</b>${injPostN > 0 ? ` + 후항암 <b>${injPostN}회</b> = 합계 <b>${injN}회</b>` : ''}이고, 암추가보장(치료당)은 회당 ${fmt(inj.baseAmount / injN)}만 원입니다. 선항암 ${injPreN}회분이 이 단계에 표시됩니다${injPostN > 0 ? '(나머지는 후항암 단계)' : ''}.`;
+                            if (oral) t += ' 주사가 아닌 <b>경구 표적항암제(주사제 외)</b>로 치료하면 치료당 담보는 <b>연간 1회</b>만 지급되며, 후항암 단계에 표시합니다.';
+                            if (g('c3')) t += ` 수술 전 종양을 줄이기 위해 항암과 방사선을 함께 시행(동시 항암방사선)하며, 건강보험이 되지 않는 <b>비급여 양성자·중입자 치료</b>를 받으면 항암 방사선치료 보험금(연 1회)${g('pt_c_rad') ? `과 치료당 방사선 ${ptCount(g('pt_c_rad'))}회분(주 5회 기준 약 6주)` : ''}이 지급됩니다.`;
+                            steps.push({ tag: '선항암', title: '수술 전 항암 치료' + (g('c3') ? ' · 방사선' : ''), text: t, money: m });
+                        }
+                        if (g('c1')) {
+                            steps.push({ tag: '수술', title: '다빈치 로봇수술 (폐엽절제술)', text: '암이 있는 폐엽과 주변 림프절을 정밀하게 절제하는 <b>다빈치 로봇수술</b>을 1회 시행합니다(입원 5~10일). 기본 수술비는 급여지만 로봇 사용료 1,000만~1,300만 원은 <b>비급여</b>여서 총 1,200만~1,500만 원 수준이 듭니다. 수술은 보통 1회이므로 <b>암 수술비(회당)</b>와 상급종합병원의 <b>질병 비급여 수술비</b>가 지급됩니다.', money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급) · 회당')].filter(Boolean) });
+                        }
+                        if (g('c4')) steps.push({ tag: '입원', title: '수술 후 중환자실', text: '큰 수술 직후 상태를 지켜보기 위해 종합병원 <b>중환자실</b>에 입원하면 중환자실 보험금(연 1회)이 지급됩니다.', money: [take('c4', '종합병원 중환자실 · 연 1회')] });
+                        if (drug || inj || oral) {
+                            steps.push({ tag: '후항암', title: '수술 후 보조 항암 (재발 방지)', text: '수술 후 떼어낸 조직을 검사해 맞는 약을 고르고, 숨어 있는 암세포를 없애기 위해 <b>후항암</b>을 이어갑니다. 기본 세포독성 항암제 4회(급여) 후 ' + (oral ? '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(월 600만~680만 원, 비급여).' : '<b>PD-L1 양성</b>이면 면역항암제(티센트릭·키트루다)를 <b>3주에 1번, 1년간 16~17회</b> 맞습니다(1년 5,000만~9,500만 원, 비급여).') + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 위 금액에 포함됩니다.' + (injPost ? ` 암추가보장(치료당)은 후항암 주사제 <b>${injPostN}회</b>분이 지급됩니다(선항암 ${injPreN}회 + 후항암 ${injPostN}회 = 합계 ${injN}회).` : '') + (oral && g('pt_c_oral') ? ' 암추가보장(치료당)은 주사제 외라 <b>연간 1회</b>만 지급됩니다.' : ''), money: [injPost, take('pt_c_oral', '암추가 약물(주사제 외) · 연 1회')].filter(Boolean) });
+                        }
+                    } else {
+                        if (drug || inj || oral) {
+                            const isOral = !!oral && !inj;
+                            const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + (isOral
+                                ? '이번 연차는 <b>경구 표적항암제(타그리소 등)</b>를 매일 복용하는 경우로, 수술 후 3년간 이어집니다(월 600만~680만 원, 비급여). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다. (주사제였다면: 면역항암제를 3주에 1번, 1년 16~17회 맞으며 회수만큼 치료당 지급)'
+                                : '이번 연차는 <b>면역·표적항암 주사제</b>를 3주에 1번씩 맞는 경우로, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다. (경구약이었다면: 타그리소를 매일 3년 복용하며 치료당은 연 1회)') + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
+                            steps.push({ tag: '후항암', title: '후항암 치료 (계속)', text: t, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), take('pt_c_inj'), take('pt_c_oral')].filter(Boolean) });
+                        }
+                        if (g('c1') || g('c3') || g('c4')) {
+                            steps.push({ tag: '추가 치료', title: '재발·전이로 추가 치료', text: '재발·전이로 ' + [g('c1') ? '수술' : '', g('c3') ? '방사선(비급여 양성자·중입자 등)' : '', g('c4') ? '중환자실 입원' : ''].filter(Boolean).join(', ') + '을(를) 다시 받는 경우입니다.' + (g('c1') ? ' 수술비는 회당 지급되고 상급종합병원 질병 비급여 수술비가 함께 지급됩니다.' : ''), money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급)'), take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad'), take('c4', '종합병원 중환자실')].filter(Boolean) });
+                        }
+                    }
+                }
+                // ── 유사암
+                if (a.some(i => SIM.includes(i.id))) {
+                    steps.push({ tag: '유사암', title: '유사암(갑상선암·기타피부암 등)', text: '갑상선암·기타피부암·제자리암·경계성종양 같은 유사암 치료입니다. 수술은 회당, 약물·방사선은 각 연 1회 지급되며, 암추가보장(치료당)은 일반암 단가의 <b>20%</b>로 같은 횟수만큼 지급됩니다.', money: [take('c8_1', '유사암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급)'), take('c8_2', '유사암 약물치료'), take('c8_3', '유사암 방사선치료'), take('pt_s_inj'), take('pt_s_oral'), take('pt_s_rad')].filter(Boolean) });
+                }
+                // ── 뇌·심장 (응급 이송 → 혈전용해 → 전원·혈전제거 → 중환자실 → 수술)
+                if (a.some(i => HEART.includes(i.id))) {
+                    const lys = g('h3'), ext = g('h4'), op = g('h1'), icu = g('h2');
+                    let intro = '뇌졸중·심근경색으로 <b>응급 이송</b>되면, 도착한 병원에서 바로 시술·수술이 가능한지에 따라 치료 경로가 달라집니다.';
+                    if (firstCancer && y >= firstCancer) steps.push({ tag: '암환자 참고', title: '암 환자는 뇌·심장질환 위험이 더 높습니다', text: '암 진단 뒤에는 암 자체의 <b>혈액 과응고·염증</b>과 수술·항암치료의 영향으로 혈전이 생기기 쉬워, 같은 나이의 암이 없는 사람보다 뇌졸중·심근경색 위험이 높다고 보고됩니다. 위험은 <b>진단 직후 첫 3~6개월에 가장 높고</b> 1년쯤 지나며 줄어드는 경향입니다. ① 미국 SEER-Medicare 대규모 연구(2017): 암 환자의 진단 6개월 내 뇌졸중·심근경색 발생 4.7%로 암이 없는 사람(2.2%)의 약 2.2배였고, 폐암은 8.3% 대 2.4%로 가장 높았습니다. ② 국내 건강보험 빅데이터(삼성서울병원, 2026): 유방암 수술 환자는 진단 1년 안에 허혈성 뇌졸중 위험이 암이 없는 여성보다 59% 높았고 3개월 이내가 가장 높았습니다. ③ 대만 폐암 코호트: 폐암 환자의 뇌졸중 위험이 약 1.5배(HR 1.47)였습니다. 암 환자에게 뇌·심장 보장(2대질병)이 함께 필요한 이유입니다.', money: [] });
+                    steps.push({ tag: '응급', title: '응급 이송과 치료 경로', text: intro + (lys && ext ? '' : ' 혈전용해는 증상 발생 4.5시간 이내, 혈관 안 시술은 가능한 한 빨리 시행합니다.'), money: [] });
+                    if (lys) steps.push({ tag: '혈전용해', title: '혈전 용해 치료', text: '막힌 혈관을 약으로 녹이는 <b>혈전용해제</b>를 투여합니다. 투여 후에는 뇌출혈 등 출혈 위험이 있어 보통 24시간 <b>중환자실(집중치료실)</b>에서 지켜보며, 혈전용해 환자의 <b>98.9%</b>가 중환자실에 입원합니다. 그래서 혈전 용해 치료 보험금과 함께 <b>중환자실 입원(A)</b> 보험금이 지급됩니다.', money: [take('h3', '혈전 용해 치료 (B) · 연 1회'), take('h2', '중환자실 입원 (A) · 연 1회')].filter(Boolean) });
+                    if (lys && ext) steps.push({ tag: '전원·제거', title: '혈전 용해 후 혈전 제거', text: '두 가지 경우가 있습니다. ① 첫 병원에서 혈전용해제를 투여하고 <b>시술 가능한 큰 병원으로 이송</b>한 뒤, 좋아지지 않으면 카테터로 <b>혈전을 직접 빼내는 혈전제거술</b>을 추가로 합니다(drip-and-ship). ② 한 병원에서 혈전용해 후 중환자실에서 경과를 보다가 호전이 없거나, 카테터 검사와 동시에 용해·제거를 함께 시행합니다. 심근경색도 2시간 안에 관상동맥 시술이 어려우면 혈전용해제를 먼저 쓰고 시술 병원으로 옮기는 방식이 쓰입니다.', money: [take('h4', '특정 혈전 제거술 (B) · 연 1회')] });
+                    else if (ext) steps.push({ tag: '혈전제거', title: '특정 혈전 제거술', text: '시술 가능한 병원에서 카테터로 막힌 혈관의 <b>혈전을 직접 빼내는 혈전제거술</b>을 시행하면 특정 혈전 제거술 보험금이 지급되고, 카테터 수술이라 <b>수술비(A)</b>도 함께 적용됩니다.', money: [take('h4', '특정 혈전 제거술 (B) · 연 1회')] });
+                    if (icu && !lys) steps.push({ tag: '입원', title: '중환자실 입원', text: '상태가 위중해 종합병원 이상 <b>중환자실</b>에 입원하면 중환자실 입원(A) 보험금이 연 1회 지급됩니다.', money: [take('h2', '중환자실 입원 (A) · 연 1회')] });
+                    if (op) steps.push({ tag: '수술', title: '뇌·심장 수술 (A)', text: '급여·비급여를 가리지 않고 <b>카테터(혈관 내) 수술</b>이든 <b>개두·개흉 수술</b>이든 수술할 때마다 수술비(A)가 회당 지급됩니다. 비급여 수술을 받아 <b>질병 비급여 수술비(상급)</b>를 따로 선택하면 함께 지급됩니다.', money: [take('h1', '수술비 (A) · 회당'), take('o3', '질병 비급여 수술(상급) · 회당')].filter(Boolean) });
+                }
+                // ── 그 밖에 선택한 항목
+                const rest = a.filter(i => !used.has(i.id));
+                if (rest.length) steps.push({ tag: '기타', title: '그 밖의 보장', text: '급여 특정중증치료·질병 비급여 수술 등 함께 선택한 보장입니다.', money: rest.map(i => money(i)) });
+                out.push({ y, label, total: a.reduce((s, i) => s + i.amount, 0), steps });
+            }
+            return out;
+        }
+        window.buildNarrative = build;
+
+        const NOTE = '※ 폐암 표준치료와 뇌·심장 응급치료 흐름을 바탕으로 한 교육용 예시이며, 암 환자의 뇌·심장 위험 수치는 연구마다 대상·기간이 달라 참고용이고, 실제 치료와 보험금 지급은 진단·약관·심사 기준에 따릅니다.';
+        window.NARR_NOTE = NOTE;
+        function moneyHtml(m) {
+            return `<li><span>${m.label}</span><b>${fmt(m.amount)}만 원</b>${m.note ? `<em>${m.note}</em>` : ''}</li>`;
+        }
+        window.narrativeHtml = function () {
+            const n = build();
+            if (!n.length) return '<div class="nv-empty">선택한 담보가 없습니다. 담보를 선택하면 연차별 설명이 나옵니다.</div>';
+            return n.map(c => `<div class="nv-card"><div class="nv-h"><b>${c.label}</b><span>합계 ${fmt(c.total)}만 원</span></div>` +
+                c.steps.map((s, k) => `<div class="nv-step"><div class="nv-t"><i>${k + 1}</i><em>${s.tag}</em>${s.title}</div><p>${s.text}</p>${s.money.length ? '<ul>' + s.money.map(moneyHtml).join('') + '</ul>' : ''}</div>`).join('') +
+                '</div>').join('') + `<div class="nv-note">${NOTE}</div>`;
+        };
+        // 캔버스용(결과 그림): 줄바꿈 처리된 텍스트 배치
+        window.narrativeLayout = function (c, F0, W, K) {
+            K = K || 1;
+            const F = (w, sz) => F0(w, Math.round(sz * K));
+            const strip = h => h.replace(/<[^>]+>/g, '');
+            const wrap = (t, font, maxW) => { c.font = font; const lines = []; let cur = ''; for (const ch of t) { const tr = cur + ch; if (c.measureText(tr).width > maxW && cur) { const sp = cur.lastIndexOf(' '); if (sp > cur.length - 8 && sp > 0) { lines.push(cur.slice(0, sp)); cur = cur.slice(sp + 1) + ch; } else { lines.push(cur); cur = ch; } } else cur = tr; } if (cur) lines.push(cur); return lines; };
+            const ops = []; let h = 0;
+            const add = (kind, text, font, color, lh, extra) => { ops.push({ kind, text, font, color, y: h, ...extra }); h += lh * K; };
+            add('title', '연도별 부연설명', F(900, 32), '#1A2744', 56);
+            build().forEach(card => {
+                add('card', card.label, F(900, 22), '#ffffff', 52, { right: `합계 ${fmt(card.total)}만 원` });
+                card.steps.forEach((s, k) => {
+                    add('step', `${k + 1}. [${s.tag}] ${s.title}`, F(800, 22), '#C94F0A', 36);
+                    wrap(strip(s.text), F(500, 20), W - 30 * K).forEach(l => add('text', l, F(500, 20), '#334155', 31, { indent: 14 * K }));
+                    s.money.forEach(m => add('money', `· ${m.label}  ${fmt(m.amount)}만 원${m.note ? ' (' + m.note + ')' : ''}`, F(800, 20), '#e65c00', 31, { indent: 14 * K }));
+                    h += 8 * K;
+                });
+                h += 14 * K;
+            });
+            wrap(NOTE, F(600, 17), W).forEach(l => add('text', l, F(600, 17), '#94a3b8', 26, { note: true }));
+            return { ops, height: h + 10 * K, K };
+        };
+        // PC: 기본으로 부연설명을 펼쳐 두고, 버튼을 누르면 가림(상태 기억)
+        let pcOn = true; try { pcOn = localStorage.getItem('sim_narr_on') !== '0'; } catch (e) {}
+        window.renderNarrPC = function () {
+            const box = document.getElementById('narrativeBox'), b = document.getElementById('narrBtn');
+            if (!box || !b) return;
+            box.classList.toggle('hidden', !pcOn); b.classList.toggle('on', pcOn);
+            b.textContent = pcOn ? '부연설명 가리기' : '부연설명 보기';
+            if (pcOn) box.innerHTML = '<h3 class="nv-tt">연도별 부연설명 <small>선택한 담보를 치료 흐름 순서로 풀어 쓴 설명입니다</small></h3>' + narrativeHtml();
+        };
+        window.toggleNarrPC = function () { pcOn = !pcOn; try { localStorage.setItem('sim_narr_on', pcOn ? '1' : '0'); } catch (e) {} renderNarrPC(); };
+        window.narrativeDraw = function (c, L, X, Y, W) {
+            const K = L.K || 1;
+            L.ops.forEach(o => {
+                if (o.kind === 'card') { c.fillStyle = '#1A2744'; c.fillRect(X, Y + o.y, W, 42 * K); }
+                c.font = o.font; c.fillStyle = o.color;
+                c.fillText(o.text, X + (o.indent || 0) + (o.kind === 'card' ? 16 : 0), Y + o.y + (o.kind === 'card' ? 29 : 24) * K);
+                if (o.right) { c.save(); c.textAlign = 'right'; c.fillStyle = '#FFB27A'; c.fillText(o.right, X + W - 16, Y + o.y + 29 * K); c.restore(); }
+            });
+        };
+    })();
+    </script>
+    <script>
+    /* ═══════ 휴대폰 전용 앱 화면 — 계산·상태는 위의 기존 함수를 그대로 호출한다 ═══════ */
+    (function () {
+        // 휴대폰(폭 768px 미만)에서는 자동으로 앱 화면, PC는 기존 화면.
+        // 주소 끝 ?m=1 → 항상 앱 화면 / ?m=0 → 항상 기존 화면 (확인용)
+        const FORCE_ON = /[?&]m=1\b/.test(location.search), FORCE_OFF = /[?&]m=0\b/.test(location.search);
+        const mq = window.matchMedia('(max-width: 767px)');
+        function applyMode() {
+            const on = FORCE_ON || (!FORCE_OFF && mq.matches);
+            document.documentElement.classList.toggle('mapp', on);
+            if (!on && window.mCloseSheet) window.mCloseSheet();
+        }
+        applyMode();
+        if (mq.addEventListener) mq.addEventListener('change', applyMode); else mq.addListener(applyMode);
+
+        // 탭별 항목 (id, 이름, 지급조건, 기존 toggleItem 인자)
+        const ITEMS = {
+            cancer: [
+                { sec: '암 보장', note: '기타피부암·갑상선암 제외 / 전액본인부담(비급여 포함)' },
+                { id: 'c1', name: '암 수술비', cond: '회당', red: true, cat: 'surgery', tname: '암 수술비' },
+                { id: 'c2', name: '항암 약물치료', cond: '연 1회', red: true, cat: 'drug', tname: '항암 약물치료' },
+                { id: 'c5', name: '항암 약물치료 (4기)', cond: '연 1회 · 항암 약물 자동 포함', red: true, cat: 'drug', tname: '항암 약물치료 (4기)', hot: true },
+                { id: 'c3', name: '항암 방사선치료', cond: '연 1회', red: true, cat: 'radiation', tname: '항암 방사선치료' },
+                { id: 'c4', name: '종합병원 중환자실', cond: '연 1회', red: true, cat: 'other', tname: '종합병원 중환자실' }
+            ],
+            sim: [
+                { sec: '유사암(기/갑)', note: '전액본인부담(비급여 포함)' },
+                { id: 'c8_1', name: '암 수술비', cond: '회당', red: false, cat: 'surgery', tname: '암 수술비 (소액암)' },
+                { id: 'c8_2', name: '항암 약물치료', cond: '각 연 1회', red: false, cat: 'drug', tname: '항암 약물치료 (소액암)' },
+                { id: 'c8_3', name: '항암 방사선치료', cond: '각 연 1회', red: false, cat: 'radiation', tname: '항암 방사선치료 (소액암)' },
+                { sec: '기타 질병', note: '감액 없음' },
+                { id: 'o1', name: '급여 특정중증(4종)', cond: '', red: false, cat: 'other', tname: '급여 특정중증치료(4종)' },
+                { id: 'o2', name: '비급여 수술(종합)', cond: '회당', red: false, cat: 'other', tname: '질병 비급여 수술 (종합)' },
+                { id: 'o3', name: '비급여 수술(상급)', cond: '회당 · 암 수술 시 자동', red: false, cat: 'other', tname: '질병 비급여 수술 (상급)' }
+            ],
+            heart: [
+                { sec: 'A 뇌/심장 수술·입원', note: '신체를 절개하는 수술 등' },
+                { id: 'h1', name: '수술비 (A)', cond: '회당', red: true, cat: 'heart_surgery', tname: '수술비 (A)' },
+                { id: 'h2', name: '중환자실 입원 (A)', cond: '연 1회 · 종합병원 이상', red: true, cat: 'other', tname: '중환자실 입원 (A)' },
+                { sec: 'B 뇌/심장 혈전 시술', note: '막힌 혈관 뚫는 치료' },
+                { id: 'h3', name: '혈전 용해 치료 (B)', cond: '연 1회 · 중환자실 자동 포함', red: true, cat: 'heart_procedure', tname: '혈전 용해 치료 (B)' },
+                { id: 'h4', name: '특정 혈전 제거술 (B)', cond: '연 1회', red: true, cat: 'heart_procedure', tname: '급여 특정 혈전 제거술 (B)' }
+            ]
+        };
+        const TAB_IDS = {
+            cancer: ['c1', 'c2', 'c3', 'c4', 'c5'],
+            sim: ['c8_1', 'c8_2', 'c8_3', 'o1', 'o2', 'o3'],
+            heart: ['h1', 'h2', 'h3', 'h4']
+        };
+        let tab = 'cancer', sheet = null;
+        const $ = id => document.getElementById(id);
+        const fmt = v => (Math.round(v * 100) / 100).toLocaleString();
+        const yClaims = () => claims[currentYear] || [];
+        const has = id => yClaims().some(it => it.id === id);
+        const lvNow = () => currentYear >= 10 && checkLevelUp();
+
+        function priceOf(it) {
+            const base = PLAN_DATA[currentPlan].items[it.id].base;
+            if (currentYear === 1 && it.red) return { v: base * 0.5, t: '(50% 감액)', c: 'dn' };
+            if (lvNow()) return { v: base * 1.2, t: '(120% 상향)', c: 'up' };
+            return { v: base, t: '', c: '' };
+        }
+
+        function rowHtml(it) {
+            const on = has(it.id), p = priceOf(it);
+            return `<div class="m-row${on ? ' on' : ''}" data-id="${it.id}">
+                <span class="m-chk">${on ? '✓' : ''}</span>
+                <div class="m-name"><b${it.hot ? ' style="color:#dc2626"' : ''}>${it.name}</b>${it.cond ? `<span class="${/회당/.test(it.cond) ? 'red' : ''}">(${it.cond})</span>` : ''}</div>
+                <div class="m-price"><b>${p.v < 100 ? fmt(p.v) : fmt(p.v)}</b><small>만</small>${p.t ? `<i class="${p.c}">${p.t}</i>` : ''}</div>
+                <button type="button" class="m-info" data-info="${it.id}" aria-label="설명">i</button>
+            </div>`;
+        }
+
+        function pertxHtml() {
+            const unit = PER_TX_UNIT[currentPlan], y = currentYear, lv = lvNow();
+            const mult = y === 1 ? 0.5 : (lv ? 10 : 1);
+            const tag = y === 1 ? '<i class="dn">(50% 감액)</i>' : (lv ? '<i class="up">(1,000%)</i>' : '');
+            const mode = perTxMode[y], c = perTxCounts[y];
+            const drugOn = has('c2') || has('c5'), radOn = has('c3'), simOn = has('c8_2') || has('c8_3');
+            const dis = perTxOn ? '' : ' dim';
+            const price = `<div class="m-price"><b>${fmt(unit * mult)}</b><small>만</small>${tag}</div>`;
+            const step = k => `<div class="m-step"><button type="button" data-step="${k}" data-d="-1">−</button><input type="number" inputmode="numeric" data-cnt="${k}" value="${c[k]}"${perTxOn ? '' : ' disabled'}><button type="button" data-step="${k}" data-d="1">+</button></div>`;
+            let h = `<label class="m-switch"><div><b>암추가보장 특약 가입</b><small>체크하면 항암 약물·방사선 선택과 함께 횟수만큼 합산</small></div>
+                <span class="m-tg"><input type="checkbox" id="mPtChk"${perTxOn ? ' checked' : ''}><span></span></span></label>`;
+            h += `<div class="m-sec">항암약물치료Ⅱ <small>주사제 / 주사제 외 중 하나 선택${drugOn ? '' : ' · 암 탭에서 항암 약물 선택 시 합산'}</small></div>`;
+            h += `<div class="m-row pt${mode === 'inj' && perTxOn ? ' on' : ''}${dis}" data-mode="inj">
+                <span class="m-chk rd">${mode === 'inj' ? '●' : ''}</span>
+                <div class="m-name"><b>주사제</b><span>(입원·통원 치료당)</span></div>${mode === 'inj' ? step('inj') : ''}${price}
+                <button type="button" class="m-info" data-info="pt_inj" aria-label="설명">i</button></div>`;
+            h += `<div class="m-row pt${mode === 'oral' && perTxOn ? ' on' : ''}${dis}" data-mode="oral">
+                <span class="m-chk rd">${mode === 'oral' ? '●' : ''}</span>
+                <div class="m-name"><b>주사제 외</b><span>(연간 1회한 · 연 1회)</span></div>${price}
+                <button type="button" class="m-info" data-info="pt_oral" aria-label="설명">i</button></div>`;
+            h += `<div class="m-sec">항암방사선치료Ⅱ <small>${radOn ? '암 방사선 선택됨 → 자동 합산' : '암 탭에서 방사선 선택 시 자동 합산'}</small></div>`;
+            h += `<div class="m-row pt${radOn && perTxOn ? ' on' : ''}${dis}" data-tip="pt_rad">
+                <span class="m-chk">${radOn && perTxOn ? '✓' : ''}</span>
+                <div class="m-name"><b>방사선</b><span>(치료당)</span></div>${step('rad')}${price}
+                <button type="button" class="m-info" data-info="pt_rad" aria-label="설명">i</button></div>`;
+            h += `<div class="m-sec">유사암(기/갑) <small>각각 20% · 유사암 약물·방사선 선택 시 자동</small></div>`;
+            h += `<div class="m-row pt${simOn && perTxOn ? ' on' : ''}${dis}" data-tip="pt_sim">
+                <span class="m-chk">${simOn && perTxOn ? '✓' : ''}</span>
+                <div class="m-name"><b>유사암 치료당</b><span>(같은 횟수 × 20% 단가)</span></div>
+                <div class="m-price"><b>${fmt(unit * PER_TX_SIM_RATE * (lv ? 10 : 1))}</b><small>만</small></div>
+                <button type="button" class="m-info" data-info="pt_sim" aria-label="설명">i</button></div>`;
+            const mine = yClaims().filter(it => it.autoAddedBy === 'pertx');
+            if (!perTxOn) h += `<div class="m-pt-sum">위의 스위치를 켜면 계산됩니다.</div>`;
+            else h += `<div class="m-pt-sum">${mine.length ? `이번 연차 치료당 합계 <b>${fmt(mine.reduce((a, it) => a + it.amount, 0))}만</b><br>` + mine.map(it => it.name + ' = ' + fmt(it.amount) + '만').join('<br>') : '이번 연차 치료당 합산 없음 — 암 탭에서 항암 약물·방사선을 선택하세요.'}</div>`;
+            return h;
+        }
+
+        function bodyHtml() {
+            if (tab === 'pertx') return pertxHtml();
+            let h = '';
+            ITEMS[tab].forEach(it => {
+                if (it.sec) h += `<div class="m-sec">${it.sec}${it.note ? ` <small>${it.note}</small>` : ''}</div>`;
+                else h += rowHtml(it);
+            });
+            return h + `<div class="m-hint">한 번 누르면 설명 · 한 번 더 누르면 선택/취소</div>`;
+        }
+
+        function render() {
+            const total = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - total);
+            const pct = bal / LIM * 100;
+            $('mBal').textContent = bal.toLocaleString();
+            $('mRatio').innerHTML = `/ <b>${(Math.round((LIM - bal) * 10) / 10).toLocaleString()}</b>만원 <span class="bal-pct">(${pct.toFixed(1)}% / ${(100 - pct).toFixed(1)}%)</span>`;
+            $('mBarFill').style.width = pct + '%';
+            document.querySelectorAll('#mPlanRow button').forEach(b => b.classList.toggle('on', b.dataset.plan === currentPlan));
+            $('mPlanTag').textContent = `${currentPlan} · ${TERM}년${perTxOn ? ' · 암추가' : ''}`;
+            const lvEl = $('mLv');
+            lvEl.classList.toggle('on', lvNow());
+            lvEl.textContent = lvNow() ? '▲ 레벨업 적용 중 — 일반 보장 120%, 치료당 1,000%' + (LIM > INITIAL_BALANCE ? ', 통장 한도 ' + (LIM / 10000).toLocaleString() + '억' : '') : '';
+
+            // 연차 칩
+            let yh = '';
+            for (let i = 1; i <= TERM; i++) {
+                const n = (claims[i] || []).length;
+                const lbl = i === 1 ? '1년 미만<span class="s">(50%)</span>' : (i === 10 && TERM === 20 ? `10년${checkLevelUp() ? '▲' : ''}` : `${i}년`);
+                yh += `<button type="button" data-y="${i}" class="${i === currentYear ? 'on' : ''}${n ? ' has' : ''}">${lbl}</button>`;
+            }
+            const yBox = $('mYears'), sx = yBox.scrollLeft;
+            yBox.innerHTML = yh; yBox.scrollLeft = sx;
+
+            // 탭 배지
+            document.querySelectorAll('#mTabs button').forEach(b => {
+                const t = b.getAttribute('data-tab');
+                const n = t === 'pertx' ? yClaims().filter(it => it.autoAddedBy === 'pertx').length : yClaims().filter(it => TAB_IDS[t].includes(it.id)).length;
+                b.classList.toggle('on', t === tab);
+                const bd = b.querySelector('b'); bd.textContent = n; bd.classList.toggle('n', n > 0);
+            });
+
+            // 본문 (입력 중인 횟수 칸은 다시 그리지 않음)
+            const ae = document.activeElement;
+            if (!(ae && ae.matches && ae.matches('#mBody input[data-cnt]'))) {
+                const b = $('mBody'), st = b.scrollTop; b.innerHTML = bodyHtml(); b.scrollTop = st;
+                if (armed) { const ar = b.querySelector(`[data-id="${armed}"], [data-tip="${armed}"], [data-mode="${armed.replace('pt_', '')}"]`); if (ar) ar.classList.add('armed'); else disarm(); }
+            }
+            const ys = yClaims().reduce((a, it) => a + it.amount, 0);
+            $('mSumLbl').textContent = `${yearLabels[currentYear].replace(/\(.*\)/, '')} 합계`;
+            $('mSum').textContent = fmt(ys) + '만';
+            if (sheet === 'chart') fillChart();
+        }
+        window.mRender = render;
+
+        function centerYear() {
+            const b = document.querySelector('#mYears button.on');
+            if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+
+        // ── 이벤트 ──
+        $('mYears').addEventListener('click', e => {
+            const b = e.target.closest('button[data-y]'); if (!b) return;
+            disarm(); setYear(+b.getAttribute('data-y')); centerYear();
+        });
+        $('mTabs').addEventListener('click', e => {
+            const b = e.target.closest('button[data-tab]'); if (!b) return;
+            disarm(); tab = b.getAttribute('data-tab'); $('mBody').scrollTop = 0; render();
+        });
+        // 좌우로 밀어서 탭 이동 (암 ↔ 암추가 ↔ 유사암·기타 ↔ 뇌·심장). 세로 스크롤·가로 스크롤 영역(연차 칩 등)과는 구분
+        (function () {
+            const body = $('mBody'), ORDER = ['cancer', 'pertx', 'sim', 'heart'];
+            let x0 = 0, y0 = 0, t0 = 0, ok = false;
+            body.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('input,select,textarea')) { ok = false; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true; }, { passive: true });
+            body.addEventListener('touchend', e => {
+                if (!ok) return; ok = false;
+                const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+                if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - t0 > 700) return;
+                const i = ORDER.indexOf(tab), n = i + (dx < 0 ? 1 : -1);
+                if (i < 0 || n < 0 || n >= ORDER.length) return;
+                disarm(); tab = ORDER[n]; body.scrollTop = 0; render();
+                const tb = document.querySelector('#mTabs button.on'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ inline: 'center', block: 'nearest' });
+            }, { passive: true });
+        })();
+        $('mBody').addEventListener('click', e => {
+            const info = e.target.closest('[data-info]');
+            if (info) { e.stopPropagation(); showInfo(info.getAttribute('data-info')); return; }
+            const st = e.target.closest('[data-step]');
+            if (st) {
+                if (!perTxOn) return;
+                const k = st.getAttribute('data-step');
+                setPerTxCount(k, Math.max(0, (perTxCounts[currentYear][k] || 0) + (+st.getAttribute('data-d'))));
+                return;
+            }
+            if (e.target.closest('.m-step') || e.target.closest('.m-switch')) return;
+            /* 그래프 막대처럼: 한 번 누르면 설명, 같은 줄을 한 번 더 누르면 선택/취소 */
+            const m = e.target.closest('[data-mode]');
+            if (m) {
+                const key = 'pt_' + m.getAttribute('data-mode');
+                if (armed === key || !perTxOn) { disarm(); setPerTxMode(m.getAttribute('data-mode')); }
+                else arm(key, m);
+                return;
+            }
+            const t = e.target.closest('[data-tip]');
+            if (t) { const key = t.getAttribute('data-tip'); if (armed === key) disarm(); else arm(key, t); return; }
+            const r = e.target.closest('.m-row[data-id]');
+            if (r) {
+                const id = r.getAttribute('data-id');
+                if (armed !== id) { arm(id, r); return; }
+                disarm();
+                const it = [].concat(...Object.values(ITEMS)).find(x => x.id === id);
+                toggleItem(id, it.tname, it.cat, it.red);
+            }
+        });
+        $('mBody').addEventListener('scroll', () => disarm(), { passive: true });
+        document.addEventListener('click', e => { if (armed && !e.target.closest('#mBody .m-row') && !e.target.closest('#mTip')) disarm(); }, true);
+        $('mBody').addEventListener('change', e => {
+            if (e.target.id === 'mPtChk') togglePerTx(e.target.checked);
+        });
+        $('mBody').addEventListener('input', e => {
+            const k = e.target.getAttribute && e.target.getAttribute('data-cnt');
+            if (k) setPerTxCount(k, e.target.value);
+        });
+        $('mBody').addEventListener('focusout', e => { if (e.target.getAttribute && e.target.getAttribute('data-cnt')) setTimeout(render, 0); });
+
+        // ── 바텀시트 ──
+        function openSheet(kind, title, html) {
+            sheet = kind;
+            $('mSheetTitle').textContent = title;
+            $('mSheetBody').innerHTML = html;
+            $('mSheetBg').classList.add('on'); $('mSheet').classList.add('on');
+        }
+        function fillChart() {
+            const src = $('yearlySummaryBox');
+            $('mSheetBody').innerHTML = `<button type="button" class="nv-btn" style="width:100%;padding:7px;margin-bottom:4px;font-size:13px" onclick="mOpenSheet('narr')">부연설명 필요</button><div class="m-opt-t" style="margin:2px 0 4px;font-size:12px">연도별 보장금액 합산 · 현재 잔고 ${Math.max(0, getLimit() - getTotalClaimed()).toLocaleString()}만</div>` + src.innerHTML +
+                '<div class="m-hint">막대를 한 번 누르면 내용, 한 번 더 누르면 삭제</div>';
+        }
+        window.mOpenSheet = function (kind) {
+            if (kind === 'chart') { openSheet('chart', '연도별 보장금액 합산 내역', ''); fillChart(); return; }
+            if (kind === 'narr') { openSheet('narr', '연도별 부연설명', `<button type="button" class="nv-btn on" style="width:100%;padding:10px;margin-bottom:12px;font-size:14px" onclick="mOpenSheet('chart')">그래프로 돌아가기</button>` + narrativeHtml()); return; }
+            if (kind === 'info') {
+                const ex = $('exemptTitle').parentNode.innerHTML;
+                const lv = TERM === 20 ? $('levelUpGuide').innerHTML : '<p><b>10년 갱신형</b>은 레벨업(120%·치료당 1,000%)이 없습니다.</p>';
+                openSheet('info', 'ⓘ 보장 제한·레벨업 설명', `<div style="margin-bottom:14px">${ex}</div><div>${lv}</div>`);
+                return;
+            }
+            if (kind === 'set') {
+                const seg = (cur, opts) => '<div class="m-seg">' + opts.map(o => `<button type="button" data-set="${o[0]}" data-v="${o[1]}" class="${cur === o[1] ? 'on' : ''}">${o[2]}<small>${o[3]}</small></button>`).join('') + '</div>';
+                openSheet('set', '시뮬레이션 설정',
+                    '<div class="m-opt-t">통장 한도</div>' + seg(currentPlan, [['plan', '10억', '프리미엄 10억', '치료당 20만'], ['plan', '5억', '표준형 5억', '치료당 10만']]) +
+                    (SHOW_TERM10 ? ('<div class="m-opt-t">갱신 기간</div>' + seg(String(TERM), [['term', '10', '10년 갱신', '1~10년 · 레벨업 없음'], ['term', '20', '20년 갱신', '1~20년 · 레벨업 있음']])) : '') +
+                    `<label class="m-switch"><div><b>암추가보장 특약 가입</b><small>치료당 담보 (주사제·방사선 횟수 합산)</small></div><span class="m-tg"><input type="checkbox" id="mSetPt"${perTxOn ? ' checked' : ''}><span></span></span></label>` +
+                    '<div class="m-hint">한도를 바꾸면 입력한 내용이 초기화됩니다.</div>');
+            }
+        };
+        window.mCloseSheet = function () { sheet = null; $('mSheetBg').classList.remove('on'); $('mSheet').classList.remove('on'); };
+        $('mSheetBody').addEventListener('click', e => {
+            const b = e.target.closest('[data-set]'); if (!b) return;
+            const k = b.getAttribute('data-set'), v = b.getAttribute('data-v');
+            if (k === 'plan') changePlan(v); else changeTerm(+v);
+            mOpenSheet('set'); centerYear();
+        });
+        $('mSheetBody').addEventListener('change', e => {
+            if (e.target.id === 'mSetPt') { togglePerTx(e.target.checked); mOpenSheet('set'); }
+        });
+        // ── 한 번 탭 설명 말풍선 ──
+        let armed = null;
+        const tip = document.createElement('div'); tip.id = 'mTip'; document.body.appendChild(tip);
+        function arm(key, row) {
+            armed = key;
+            document.querySelectorAll('#mBody .m-row.armed').forEach(x => x.classList.remove('armed'));
+            row.classList.add('armed');
+            const c = infoContent(key, true);
+            const isOn = row.classList.contains('on');
+            let act;
+            if (key === 'pt_rad') act = '암 탭의 항암 방사선치료를 선택하면 자동 선택됩니다.';
+            else if (key === 'pt_sim') act = '유사암 탭의 약물·방사선을 선택하면 자동 선택됩니다.';
+            else if (key.indexOf('pt_') === 0) act = isOn ? '현재 선택됨' : '한 번 더 누르면 이것으로 선택';
+            else act = isOn ? '한 번 더 누르면 선택 취소' : '한 번 더 누르면 선택';
+            tip.innerHTML = `<b class="t">${c.title}</b><div class="d">${c.html}</div><div class="a">${act}</div>`;
+            tip.classList.add('on');
+            const r = row.getBoundingClientRect(), vh = window.innerHeight;
+            const h = Math.min(tip.offsetHeight, vh * 0.45);
+            let top = r.top - h - 8;
+            if (top < 70) top = Math.min(r.bottom + 8, vh - h - 8);
+            tip.style.top = Math.max(8, top) + 'px';
+        }
+        function disarm() {
+            armed = null; tip.classList.remove('on');
+            document.querySelectorAll('#mBody .m-row.armed').forEach(x => x.classList.remove('armed'));
+        }
+        window.mDisarm = disarm;
+        function infoContent(key, short) {
+            let title = '설명', html = '';
+            if (key.indexOf('pt_') === 0) {
+                const k = key.slice(3);
+                html = PT_TIPS[k];
+                if (lvNow() && k !== 'sim') html = short ? html + '<p style="margin-top:6px;color:#2563eb;font-weight:800">▲ 레벨업 적용 중 — 치료당 지급금액의 10배(1,000%)</p>' : PT_LV_TIP + '<hr style="margin:12px 0;border-color:#f1f5f9">' + html;
+                title = '암추가보장(치료당)';
+                html = html.replace(/^<b[^>]*>[^<]*<\/b><br>/, '');
+            } else {
+                const it = [].concat(...Object.values(ITEMS)).find(x => x.id === key);
+                title = it.name;
+                html = PLAN_DATA[currentPlan].items[key].desc;
+                if (key === 'c5') html += '<p style="margin-top:6px"><b>4기 항암약물치료</b>를 선택하면 항암 약물치료가 함께 적용되며, 4기를 해제하기 전에는 항암 약물치료를 해제할 수 없습니다.</p>';
+                if (key === 'h3') html += '<p style="margin-top:6px">혈전용해제 사용 환자의 <b>98.9%</b>가 중환자실에 입원하므로, 선택하면 <b>중환자실 입원(A)</b>이 함께 적용됩니다.</p>';
+                if (lvNow()) html += '<p style="margin-top:6px;color:#2563eb;font-weight:800">▲ 레벨업 적용 중 — 약정금액의 120%로 지급됩니다.</p>';
+            }
+            return { title, html };
+        }
+        function showInfo(key) {
+            disarm();
+            const c = infoContent(key, false);
+            openSheet('info1', c.title, c.html);
+        }
+        window.mReset = function () {
+            if (getTotalClaimed() > 0 && !confirm('모든 연차의 입력 내용을 초기화할까요?')) return;
+            resetAll(); centerYear();
+        };
+        // 그래프 시트 안의 막대 삭제가 끝나면 시트도 갱신 (renderAll → render → fillChart)
+    })();
+    </script>
+    <script>
+    /* ═══════ 휴대폰: 결과 보내기 — 결과를 그림(PNG)으로 만들어 공유창(카카오톡 등) 또는 사진 저장 ═══════ */
+    (function () {
+        const COL = { surgery: '#B5483A', drug: '#2F5D8C', radiation: '#B8892A', pertx: '#8A3B6E', heart_surgery: '#5C4F86', heart_procedure: '#2A7A72', other: '#8A8F98' };
+        const fmt = v => (Math.round(v * 100) / 100).toLocaleString();
+        function rr(c, x, y, w, h, r) { r = Math.min(r, 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+        function fitText(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+
+        // 연차별 구역 배치 계산 (카드 폭 CW 기준, 두 칸 배치)
+        function layout(CW) {
+            const IN = 14, BAR_W = 52, BOX_X = IN + BAR_W + 32, BOX_W = CW - BOX_X - IN, BOX_H = 50, GAP = 4, MIN_SEG = 28;
+            const years = [];
+            let maxSum = 0; const BS = barScale();
+            for (let y = 1; y <= 20; y++) { const s = (claims[y] || []).reduce((a, it) => a + it.amount, 0); if (s > 0) { years.push(y); maxSum = Math.max(maxSum, s); } }
+            return years.map(y => {
+                const items = claims[y].slice();
+                const sum = items.reduce((a, it) => a + it.amount, 0);
+                const want = 150 + 230 * (BS.yearH(y) / 100);   // 화면 그래프와 같은 격차 보정
+                const segs = items.map(it => Math.max(MIN_SEG, want * BS.itemW(it) / BS.yearD(y)));
+                const barH = segs.reduce((a, b) => a + b, 0);
+                let yy = barH; const seg = items.map((it, i) => { yy -= segs[i]; return { it, top: yy, h: segs[i] }; });
+                const order = seg.slice().sort((a, b) => a.top - b.top);
+                let cur = -1e9; order.forEach((s, k) => { let by = s.top + s.h / 2 - BOX_H / 2; if (by < cur) by = cur; s.by = by; s.rank = k; cur = by + BOX_H + GAP; });
+                const boxesBottom = Math.max(...order.map(s => s.by + BOX_H));
+                const minTop = Math.min(0, ...order.map(s => s.by));
+                const bodyH = Math.max(barH, boxesBottom) - minTop;
+                return { y, sum, seg, barH, minTop, bodyH, IN, BAR_W, BOX_X, BOX_W, BOX_H };
+            });
+        }
+
+        function drawCard(c, F, s, X, Y, CW, RH, CARD_HEAD) {
+            const INK = '#1A2744', GR = '#6B7078', LN = '#D2C9BD', WARN = '#C0392B';
+            c.fillStyle = INK; c.fillRect(X, Y, CW, 4);
+            c.fillStyle = INK; c.font = F(800, 27); const yl = yearLabels[s.y].replace(/\(.*\)/, ''); c.fillText(yl, X + s.IN, Y + 38);
+            const ylw = c.measureText(yl).width;
+            // 그 해에 지급된 합계: 오른쪽 끝에 크게, 바로 왼쪽에 작은 이름표
+            const sl = `${fmt(s.sum)}만 원`; c.font = F(800, 26); const slw = c.measureText(sl).width;
+            c.fillStyle = INK; c.fillText(sl, X + CW - s.IN - slw, Y + 38);
+            c.font = F(600, 16); c.fillStyle = GR; const cap = '지급 합계'; c.fillText(cap, X + CW - s.IN - slw - 10 - c.measureText(cap).width, Y + 37);
+            if (s.y === 1) { c.fillStyle = WARN; c.font = F(700, 17); c.fillText('50% 감액', X + s.IN + ylw + 10, Y + 36); }
+            if (s.y >= 10 && checkLevelUp()) { c.fillStyle = INK; c.font = F(700, 17); c.fillText('▲ 레벨업', X + s.IN + ylw + 10, Y + 36); }
+            const on = window.onsetLabel ? onsetLabel(s.y) : '';   // 부연설명 제목과 같은 발병 연차 표시(암발병 N년차·4기 전이암/재발암·뇌·심장질환 …)
+            if (on) { c.fillStyle = GR; c.font = F(600, 17); c.fillText(fitText(c, on, CW - s.IN * 2), X + s.IN, Y + 64); }
+            const top0 = Y + CARD_HEAD - s.minTop + Math.max(0, RH - CARD_HEAD - 14 - s.bodyH), BX = X + s.IN, n = s.seg.length, step = Math.min(7, 32 / Math.max(1, n - 1));
+            s.seg.forEach(g => {
+                const col = COL[g.it.category] || '#8A8F98';
+                c.fillStyle = col; c.fillRect(BX, top0 + g.top, s.BAR_W, g.h - 2);
+                if (g.it.category === 'pertx') {
+                    c.save(); c.beginPath(); c.rect(BX, top0 + g.top, s.BAR_W, g.h - 2); c.clip();
+                    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 5;
+                    for (let x = -g.h; x < s.BAR_W + g.h; x += 14) { c.beginPath(); c.moveTo(BX + x, top0 + g.top + g.h); c.lineTo(BX + x + g.h, top0 + g.top); c.stroke(); }
+                    c.restore();
+                }
+                const sy = top0 + g.top + g.h / 2, by = top0 + g.by + s.BOX_H / 2, ex = BX + s.BAR_W, mx = ex + 8 + (n - 1 - g.rank) * step, bx = X + s.BOX_X;
+                c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(ex, sy); c.lineTo(mx, sy); c.lineTo(mx, by); c.lineTo(bx, by); c.stroke();
+                const byy = top0 + g.by;
+                c.fillStyle = '#fff'; c.fillRect(bx, byy, s.BOX_W, s.BOX_H);
+                c.strokeStyle = LN; c.lineWidth = 1.5; c.strokeRect(bx, byy, s.BOX_W, s.BOX_H);
+                c.fillStyle = col; c.fillRect(bx, byy, 8, s.BOX_H);
+                c.fillStyle = INK; c.font = F(700, 20); c.fillText(fitText(c, g.it.name, s.BOX_W - 26), bx + 18, byy + 21);
+                c.fillStyle = INK; c.font = F(800, 21); const am = `${fmt(g.it.amount)}만 원`; c.fillText(am, bx + 18, byy + 43);
+                if (g.it.note) { const aw = c.measureText(am).width; c.fillStyle = /감액|부족/.test(g.it.note) ? WARN : INK; c.font = F(600, 15); c.fillText(fitText(c, '(' + g.it.note + ')', s.BOX_W - aw - 34), bx + 26 + aw, byy + 42); }
+            });
+        }
+
+        /* ═══ A4 가로 출력 쪽 (PC 인쇄 · 휴대폰 보내기/사진 저장 공통) ═══
+           한 장짜리 긴 그림 대신 A4 가로 용지 한 장 크기(2339×1654, 200dpi)의 그림 여러 장으로 만든다:
+           그래프(연차 카드) 쪽 → 부연설명 쪽(휴대폰 보내기에만. PC 인쇄는 부연설명을 글자로 따로 인쇄) */
+        const PG = { W: 2339, H: 1654 };      // 그래프 쪽: A4 가로
+        const PGP = { W: 1654, H: 2339 };     // 부연설명 쪽: A4 세로
+        const FNT = (w, sz) => `${w} ${sz}px 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif`;
+        const loadFonts = async () => { try { await document.fonts.ready; await Promise.all([400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 20px 'Pretendard Variable'`))); } catch (e) {} };
+        const todayStr = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+        const NOTE_TXT = '※ 교육용 시뮬레이션 결과이며, 실제 보험금 지급은 약관 및 심사 기준에 따릅니다.';
+        function pageCanvas(bg, dim) { dim = dim || PG; const cv = document.createElement('canvas'); cv.width = dim.W; cv.height = dim.H; const c = cv.getContext('2d'); c.fillStyle = bg || '#ffffff'; c.fillRect(0, 0, dim.W, dim.H); c.__dim = dim; return { cv, c }; }
+        function drawFoot(c, no, total, label) {
+            const D = c.__dim || PG;
+            c.fillStyle = '#8A8F98'; c.font = FNT(600, D.W < D.H ? 17 : 20); c.fillText(NOTE_TXT, 50, D.H - 26);
+            c.fillStyle = '#46506A'; c.font = FNT(700, 22); const t = `${label ? label + '  ·  ' : ''}${no} / ${total}`; c.fillText(t, D.W - 50 - c.measureText(t).width, D.H - 26);
+        }
+        function drawMiniHead(c, title) {
+            const D = c.__dim || PG;
+            c.fillStyle = '#1A2744'; c.fillRect(0, 0, D.W, 8);
+            c.fillStyle = '#1A2744'; c.font = FNT(800, 36); c.fillText(title, 50, 58);
+            c.fillStyle = '#6B7078'; c.font = FNT(600, D.W < D.H ? 19 : 22); const t = `${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당)' : ''}  |  ${todayStr()}`; c.fillText(t, D.W - 50 - c.measureText(t).width, 56);
+            c.fillStyle = '#D2C9BD'; c.fillRect(50, 76, D.W - 100, 1);
+        }
+        // 첫 쪽 머리: 제목, 잔고/지급보험금(비율), 잔고 막대, 가입 후 경과 기간 띠
+        function drawReportHead(c) {
+            const W = PG.W, PAD = 50, F = FNT, INK = '#1A2744', GR = '#6B7078', WARN = '#C0392B', LN = '#D2C9BD';
+            c.fillStyle = INK; c.fillRect(0, 0, W, 8);
+            c.fillStyle = INK; c.font = F(800, 44); c.fillText('2610 주요치료통합보장 특약 보험금시뮬레이션', PAD, 68);
+            c.fillStyle = GR; c.font = F(600, 24);
+            c.fillText(`${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 106);
+            const used = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - used), pct = bal / LIM * 100;
+            // 화면 상단과 같은 표기: 80,950만원 / 19,050만원 (81.0% / 19.0%) — 오른쪽 끝부터 거꾸로 배치
+            let rx = W - PAD;
+            const put = (t, font, color, gap) => { c.font = font; c.fillStyle = color; rx -= c.measureText(t).width; c.fillText(t, rx, 90); rx -= (gap || 0); };
+            put(`(${pct.toFixed(1)}% / ${(100 - pct).toFixed(1)}%)`, F(600, 30), GR, 16);
+            put('만원', F(500, 32), WARN, 2); put(Math.round(used * 10) / 10 === used ? used.toLocaleString() : fmt(used), F(800, 62), WARN, 18);
+            put('/', F(400, 44), GR, 18);
+            put('만원', F(500, 32), INK, 2); put(bal.toLocaleString(), F(800, 62), INK, 0);
+            c.fillStyle = LN; c.fillRect(PAD, 124, W - PAD * 2, 1);
+            // 현재 통장 잔고 막대: 화면과 같이 잔여(주황) + 지급(분류별 색) 블록, 90% 눈금
+            const BX = PAD, BY = 158, BW = W - PAD * 2, BH = 30, bd = balanceBreakdown(), uw = BW * (100 - pct) / 100;
+            c.fillStyle = '#E4DDD4'; c.fillRect(BX, BY, BW, BH);
+            c.fillStyle = '#E8651A'; c.fillRect(BX, BY, BW * pct / 100, BH);
+            let ux = BX + BW - uw; const small = [];
+            bd.cats.forEach(ct => {
+                const w = uw * ct.sum / (bd.used || 1);
+                c.fillStyle = ct.color; c.fillRect(ux, BY, w, BH);
+                if (ct.k === 'pertx') { c.save(); c.beginPath(); c.rect(ux, BY, w, BH); c.clip(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 4; for (let x = -BH; x < w + BH; x += 11) { c.beginPath(); c.moveTo(ux + x, BY + BH); c.lineTo(ux + x + BH, BY); c.stroke(); } c.restore(); }
+                c.font = F(700, 17); const t = `${ct.label} ${fmt(ct.sum)}만`;
+                if (c.measureText(t).width + 12 <= w) { c.fillStyle = '#fff'; c.fillText(t, ux + (w - c.measureText(t).width) / 2, BY + 21); }
+                else small.push(ct);
+                ux += w;
+            });
+            c.fillStyle = INK; c.fillRect(BX + BW * .9 - 1, BY - 6, 2, BH + 12);
+            c.font = F(700, 16); c.fillStyle = INK; c.fillText('90%', BX + BW * .9 + 6, BY + BH + 20);
+            if (pct >= 14) { c.font = F(800, 18); c.fillStyle = '#fff'; c.fillText(pct.toFixed(1) + '%', BX + 14, BY + 21); }
+            c.font = F(600, 17); c.fillStyle = GR;
+            c.fillText(`한도 ${fmt(LIM)}만 원`, BX, BY - 10);
+            const sumT = `지급 ${fmt(used)}만 원`; c.fillStyle = INK; c.fillText(sumT, BX + BW - c.measureText(sumT).width, BY - 10);
+            let lx = BX; const ly = BY + BH + 24;
+            if (!bd.cats.length) { c.fillStyle = '#8A8F98'; c.fillText('지급된 담보 없음', lx, ly); }
+            else if (small.length) small.forEach(ct => { const t = `${ct.label} ${fmt(ct.sum)}만`; c.fillStyle = ct.color; c.fillRect(lx, ly - 13, 13, 13); lx += 19; c.fillStyle = '#46506A'; c.fillText(t, lx, ly); lx += c.measureText(t).width + 22; });
+            else { c.fillStyle = '#8A8F98'; c.fillText('막대 안 숫자 = 분류별 지급 보험금 합계', lx, ly); }
+            c.fillStyle = INK; c.font = F(800, 24); const st = `가입 후 경과 기간 (1~${TERM}년 차)`, stw = c.measureText(st).width; c.fillText(st, PAD, 250);
+            c.fillStyle = GR; c.font = F(600, 21); c.fillText('칸 안의 금액 = 그 해에 지급된 합계', PAD + stw + 24, 250);
+            const cg = 8, cw = (W - PAD * 2 - cg * (TERM - 1)) / TERM;
+            for (let i = 1; i <= TERM; i++) {
+                const x = PAD + (i - 1) * (cw + cg), yy = 266, ys = (claims[i] || []).reduce((a, it) => a + it.amount, 0), on = ys > 0;
+                const lvc = i === 10 && TERM === 20;
+                if (on) { c.fillStyle = INK; c.fillRect(x, yy, cw, 82); } else { c.strokeStyle = lvc ? WARN : LN; c.lineWidth = 2; c.strokeRect(x + 1, yy + 1, cw - 2, 80); }
+                c.fillStyle = on ? '#fff' : '#6B7078'; c.font = F(700, 20);
+                const lb = i === 1 ? '1년 미만' : `${i}년 차${lvc ? (checkLevelUp() ? '▲' : '') : ''}`;
+                c.fillText(lb, x + (cw - c.measureText(lb).width) / 2, yy + 34);
+                c.font = F(800, 19); const am = on ? `${fmt(ys)}만` : '-';
+                c.fillText(am, x + (cw - c.measureText(am).width) / 2, yy + 64);
+            }
+        }
+        // 그래프 쪽 구성: 연차 수에 따라 카드 크기·배치를 조절한다
+        //  1~2개: 가로 2칸 큼직하게 / 3개: 3칸 / 4개: 4칸 / 5~8개: 4×2(한 쪽) / 9개 이상: 쪽당 6개(3×2) 또는 8개(4×2)로 나눔(예: 20개 = 8+8+4)
+        function reportPlan() {
+            const PAD = 46, GAP = 16, HEADH = 80, CARD_PAD = 14, HEAD1 = 372, HEAD2 = 108, FOOT = 60, CWMIN = 420, CWMAX = 760, SMAX = 2.4;
+            const L0 = layout(560);   // 카드 높이(bodyH)는 폭과 무관
+            const N = L0.length;
+            let counts = [], cap = 8;
+            if (N <= 8) counts = [N];
+            else { const P = Math.ceil(N / 8); cap = N <= 6 * P ? 6 : 8; for (let r = N; r > 0; r -= cap) counts.push(Math.min(cap, r)); }
+            const gridFor = cnt => cnt <= 2 ? [2, 1] : cnt === 3 ? [3, 1] : cnt === 4 ? [4, 1] : (cap === 6 ? [3, 2] : [4, 2]);
+            const pages = []; let idx = 0;
+            (counts.length ? counts : [0]).forEach((cnt, pi) => {
+                const cards = L0.slice(idx, idx + cnt); idx += cnt;
+                const head = pi === 0 ? HEAD1 : HEAD2;
+                const [cols, rows] = gridFor(cnt);
+                const availW = PG.W - PAD * 2, availH = PG.H - head - FOOT;
+                const cellW = (availW - GAP * (cols - 1)) / cols, cellH = (availH - GAP * (rows - 1)) / rows;
+                const RH0 = cards.length ? Math.max(...cards.map(x => HEADH + x.bodyH + CARD_PAD)) : 100;
+                const sc = Math.min(cellH / RH0, cellW / CWMIN, SMAX);
+                const CWd = Math.min(cellW / sc, CWMAX);
+                pages.push({ years: cards.map(x => x.y), head, cols, rows, cellW, cellH, GAP, PAD, HEADH, CARD_PAD, sc, CWd });
+            });
+            return { pages, HEADH, CARD_PAD };
+        }
+        function drawReportPage(c, rp, pg, idx, total) {
+            if (idx === 0) drawReportHead(c); else drawMiniHead(c, '2610 주요치료통합보장 특약 보험금시뮬레이션 (계속)');
+            if (!pg.years.length) { c.fillStyle = '#94a3b8'; c.font = FNT(700, 28); c.fillText('선택한 담보가 없습니다.', pg.PAD, pg.head + 60); }
+            const L = layout(pg.CWd).filter(x => pg.years.includes(x.y));
+            // 줄별 높이(그 줄에서 가장 큰 카드 기준)
+            const rowsArr = []; for (let r = 0; r < pg.rows; r++) { const rc = L.slice(r * pg.cols, (r + 1) * pg.cols); if (rc.length) rowsArr.push(rc); }
+            let Y = pg.head;
+            rowsArr.forEach((rc, ri) => {
+                const RH0 = Math.max(...rc.map(x => pg.HEADH + x.bodyH + pg.CARD_PAD));
+                const offX = (pg.cols - rc.length) * (pg.cellW + pg.GAP) / 2;   // 덜 찬 줄은 가운데로
+                rc.forEach((sct, ci) => {
+                    const cx = pg.PAD + offX + ci * (pg.cellW + pg.GAP) + (pg.cellW - pg.CWd * pg.sc) / 2;
+                    c.save(); c.translate(cx, Y); c.scale(pg.sc, pg.sc);
+                    drawCard(c, FNT, sct, 0, 0, pg.CWd, RH0, pg.HEADH);
+                    c.restore();
+                });
+                Y += RH0 * pg.sc + pg.GAP;
+            });
+            drawFoot(c, idx + 1, total, '그래프');
+        }
+        // 그래프 쪽만(PC 인쇄용): 캔버스 배열
+        async function makeReportPages() {
+            await loadFonts();
+            const rp = reportPlan(), out = [];
+            rp.pages.forEach((pg, i) => { const { cv, c } = pageCanvas(); drawReportPage(c, rp, pg, i, rp.pages.length); out.push(cv); });
+            return out;
+        }
+        function narrativePlan() {
+            if (!window.narrativeLayout) return [];
+            const PAD = 56, GAPC = 0, TOP = 118, BOT = 70, K = 1.12;
+            const colW = PGP.W - PAD * 2;
+            const NL = narrativeLayout(document.createElement('canvas').getContext('2d'), FNT, colW, K);
+            const ops = NL.ops.filter(o => o.kind !== 'title');
+            if (!ops.length || !(window.buildNarrative && buildNarrative().length)) return [];
+            const blocks = []; let cur = null, parent = null;
+            ops.forEach(o => {
+                if (o.kind === 'card') { cur = { ops: [o], card: true, hasStep: false, y0: o.y }; parent = o; blocks.push(cur); }
+                else if (o.kind === 'step') {
+                    if (cur && cur.card && !cur.hasStep) { cur.hasStep = true; cur.ops.push(o); }
+                    else { cur = { ops: [o], parent, y0: o.y }; blocks.push(cur); }
+                } else if (o.note) { if (!(cur && cur.isNote)) { cur = { ops: [o], isNote: true, y0: o.y }; blocks.push(cur); } else cur.ops.push(o); }
+                else cur.ops.push(o);
+            });
+            blocks.forEach((b, i) => { b.y1 = i + 1 < blocks.length ? blocks[i + 1].y0 : NL.height - 10 * K; b.h = b.y1 - b.y0; });
+            const pages = []; let pg = { items: [] }, col = 0, y = TOP; const limit = PGP.H - BOT, headH = 52 * K;
+            const next = () => { pages.push(pg); pg = { items: [] }; col = 0; y = TOP; };   // 세로 쪽은 1단 — 넘치면 다음 쪽
+            blocks.forEach(b => {
+                if (y > TOP && y + b.h > limit) next();
+                let cont = null;
+                if (y === TOP && b.parent && pages.length > 0) { cont = b.parent; }
+                if (cont && y + headH + b.h > limit && y > TOP) next();
+                pg.items.push({ b, col, y, cont });
+                y += (cont ? headH : 0) + b.h;
+            });
+            if (pg.items.length) pages.push(pg);
+            return { pages, colW, PAD, GAPC, K };
+        }
+        function drawNarrativePage(c, plan, pg, no, total) {
+            drawMiniHead(c, '연도별 부연설명');
+            pg.items.forEach(it => {
+                const X = plan.PAD + it.col * (plan.colW + plan.GAPC); let Y = it.y;
+                if (it.cont) { narrativeDraw(c, { K: plan.K, ops: [{ ...it.cont, text: it.cont.text + ' (계속)', y: 0 }] }, X, Y, plan.colW); Y += 52 * plan.K; }
+                const b = it.b;
+                narrativeDraw(c, { K: plan.K, ops: b.ops.map(o => ({ ...o, y: o.y - b.y0 })) }, X, Y, plan.colW);
+            });
+            drawFoot(c, no, total, '부연설명');
+        }
+        // 그래프 쪽 + 부연설명 쪽 전체(휴대폰 보내기·사진 저장용): [{blob,url}] 배열
+        async function makePages() {
+            await loadFonts();
+            const rp = reportPlan(), np = narrativePlan(), nr = rp.pages.length, nn = np.pages ? np.pages.length : 0, total = nr + nn, out = [];
+            const toBlob = cv => new Promise(res => cv.toBlob(b => res({ blob: b, url: URL.createObjectURL(b), w: cv.width, h: cv.height }), 'image/jpeg', 0.93));
+            for (let i = 0; i < nr; i++) { const { cv, c } = pageCanvas(); drawReportPage(c, rp, rp.pages[i], i, total); out.push(await toBlob(cv)); cv.width = cv.height = 1; }
+            for (let i = 0; i < nn; i++) { const { cv, c } = pageCanvas('#ffffff', PGP); drawNarrativePage(c, np, np.pages[i], nr + i + 1, total); out.push(await toBlob(cv)); cv.width = cv.height = 1; }
+            out.counts = { report: nr, narr: nn };
+            return out;
+        }
+        // A4 가로 쪽 그림(JPEG)들을 PDF 파일 하나로 묶는다(외부 라이브러리 없이 직접 작성)
+        async function makePdf(pages) {
+            const enc = new TextEncoder(), parts = [], off = [];
+            let len = 0;
+            const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+            const n = pages.length;
+            push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));   // %PDF-1.4 + 바이너리 표시
+            const obj = (id, body) => { off[id] = len; push(`${id} 0 obj\n`); body(); push('\nendobj\n'); };
+            const kids = pages.map((_, i) => `${3 + 3 * i} 0 R`).join(' ');
+            obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+            obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${kids}] >>`));
+            for (let i = 0; i < n; i++) {
+                const pid = 3 + 3 * i, cid = pid + 1, iid = pid + 2;
+                const bytes = new Uint8Array(await pages[i].blob.arrayBuffer());
+                const PW = +(pages[i].w * 72 / 200).toFixed(2), PH = +(pages[i].h * 72 / 200).toFixed(2);   // 200dpi 그림 → 포인트(그래프 가로, 부연설명 세로)
+                const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+                obj(pid, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`));
+                obj(cid, () => push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+                obj(iid, () => { push(`<< /Type /XObject /Subtype /Image /Width ${pages[i].w} /Height ${pages[i].h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); push(bytes); push('\nendstream'); });
+            }
+            const xref = len, total = 3 + 3 * n;
+            let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+            for (let id = 1; id < total; id++) x += String(off[id]).padStart(10, '0') + ' 00000 n \n';
+            push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+            return new Blob(parts, { type: 'application/pdf' });
+        }
+        window.__mMakePdf = async () => makePdf(await makePages());   // 확인용
+
+        // 인쇄 부연설명 쪽 나누기: 번호 항목(1, 2, 3…)은 쪼개지 않고, 연차 카드가 다음 쪽으로 이어지면 그 쪽 맨 위에 '○년 차 (계속)' 줄을 붙인다.
+        // 같은 글자 크기·같은 폭(A4 세로, 여백 12mm → 186mm)으로 펼쳐 높이를 재고, 쪽마다 따로 묶는다.
+        function paginateNarr(nar) {
+            const cards = [...nar.querySelectorAll(':scope > .nv-card')];
+            if (!cards.length) return;
+            const title = nar.querySelector(':scope > .nv-tt'), note = nar.querySelector(':scope > .nv-note');
+            const probe = document.createElement('div'); probe.className = 'nv-pm';
+            probe.style.cssText = 'position:absolute;left:-10000px;top:0;width:186mm;visibility:hidden';
+            document.body.appendChild(probe);
+            [title, ...cards, note].filter(Boolean).forEach(n => probe.appendChild(n));
+            const hgt = el => el.getBoundingClientRect().height;
+            const CAP = 273 / 25.4 * 96 - 14, GAP = 4 / 25.4 * 96;   // 쪽 높이(여백 제외)에서 여유 30px, 카드 사이 4mm
+            const pages = []; let page, y;
+            const newPage = () => { page = document.createElement('div'); page.className = 'nv-page'; pages.push(page); y = 0; };
+            newPage();
+            if (title) { page.appendChild(title); y += hgt(title) + 14; }
+            cards.forEach(card => {
+                const head = card.querySelector('.nv-h'), steps = [...card.querySelectorAll('.nv-step')], hh = hgt(head), label = head.querySelector('b').textContent;
+                let box = null;
+                const open = cont => {
+                    box = document.createElement('div'); box.className = 'nv-card';
+                    const hd = head.cloneNode(true);
+                    if (cont) hd.innerHTML = `<b>${label} (계속)</b>`;
+                    box.appendChild(hd); page.appendChild(box); y += hh;
+                };
+                steps.forEach(st => {
+                    const sh = hgt(st);
+                    if (!box) { if (y > 0 && y + hh + sh > CAP) newPage(); open(false); }
+                    else if (y + sh > CAP) { newPage(); open(true); }
+                    box.appendChild(st); y += sh;
+                });
+                y += GAP; box = null;
+            });
+            if (note) { if (y - GAP + hgt(note) > CAP) newPage(); page.appendChild(note); }
+            nar.innerHTML = '';
+            pages.forEach((pg, i) => { if (i < pages.length - 1) pg.style.breakAfter = 'page'; nar.appendChild(pg); });
+            probe.remove();
+        }
+        // 인쇄: 그래프 쪽(A4 가로 그림)을 인쇄 전용 영역에 넣고, 부연설명은 글자로 이어서 인쇄
+        window.printReport = async function () {
+            if (getTotalClaimed() <= 0) { showModal('인쇄할 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
+            try {
+                const cvs = await makeReportPages();
+                let area = document.getElementById('PRINTAREA');
+                if (!area) { area = document.createElement('div'); area.id = 'PRINTAREA'; document.body.appendChild(area); }
+                area.innerHTML = '';
+                const imgs = cvs.map(cv => { const im = new Image(); im.alt = '시뮬레이션 결과'; area.appendChild(im); return im; });
+                const nar = document.createElement('div'); nar.id = 'PRINT_NARR'; area.appendChild(nar);
+                nar.innerHTML = '<h3 class="nv-tt">연도별 부연설명</h3>' + narrativeHtml();   // 출력에는 항상 부연설명 포함
+                try { paginateNarr(nar); } catch (e) { /* 실패하면 브라우저가 알아서 쪽을 나눈다 */ }
+                await Promise.all(imgs.map((im, i) => new Promise(res => { im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(res, res); }; im.onerror = res; im.src = cvs[i].toDataURL('image/png'); })));
+                cvs.forEach(cv => { cv.width = cv.height = 1; });
+                // 그림을 만드는 동안 시간이 지나면 브라우저(특히 사파리·아이패드)는 '버튼을 누른 직후가 아닌' print() 를 조용히 막는다.
+                // 누른 지 오래됐으면 [인쇄하기] 버튼을 한 번 더 보여 주고, 그 버튼 클릭에서 print() 를 부른다.
+                const fresh = !(navigator.userActivation) || navigator.userActivation.isActive;
+                if (fresh) { setTimeout(() => { try { window.print(); } catch (e) { askPrint(); } }, 50); }
+                else askPrint();
+            } catch (e) {
+                showModal('인쇄를 시작하지 못했습니다', '화면을 새로고침한 뒤 다시 눌러 주세요. 계속 안 되면 [결과 보내기]로 PDF를 만들어 인쇄해 주세요. (' + (e && e.message ? e.message : e) + ')');
+            }
+        };
+        function askPrint() {
+            let bar = document.getElementById('PRINT_GO');
+            if (!bar) {
+                bar = document.createElement('div'); bar.id = 'PRINT_GO';
+                bar.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483000;background:#1A2744;color:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center;font-family:inherit;max-width:90vw';
+                bar.innerHTML = '<div style="font-weight:900;font-size:16px;margin-bottom:6px">인쇄할 준비가 되었습니다</div><div style="font-size:13px;color:#cbd5e1;margin-bottom:12px">아래 버튼을 눌러 인쇄 창을 여세요.</div><button type="button" id="PRINT_GO_B" style="background:#ff6600;color:#fff;border:0;border-radius:999px;padding:10px 26px;font-size:15px;font-weight:900;cursor:pointer">인쇄하기</button> <button type="button" id="PRINT_GO_X" style="background:transparent;color:#cbd5e1;border:1px solid #475569;border-radius:999px;padding:10px 16px;font-size:13px;cursor:pointer">닫기</button>';
+                document.body.appendChild(bar);
+                bar.querySelector('#PRINT_GO_B').onclick = () => { bar.style.display = 'none'; try { window.print(); } catch (e) { showModal('인쇄 창을 열지 못했습니다', '브라우저 메뉴의 인쇄(Ctrl+P)를 이용해 주세요.'); } };
+                bar.querySelector('#PRINT_GO_X').onclick = () => { bar.style.display = 'none'; };
+            }
+            bar.style.display = 'block';
+        }
+        window.__mMakeReport = async () => (await makeReportPages())[0].toDataURL('image/png');   // 확인용
+        window.__mMakePages = makePages;   // 확인용
+        window.__mMakeReportAll = async () => (await makeReportPages()).map(cv => cv.toDataURL('image/jpeg', 0.85));   // 확인용
+        window.__mMakeImage = async () => (await makePages())[0];   // 확인용
+
+        let last = null;
+        window.mShareResult = async function () {
+            if (getTotalClaimed() <= 0) { showModal('보낼 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
+            if (window.mDisarm) window.mDisarm();
+            document.getElementById('mSheetTitle').textContent = '결과 보내기';
+            document.getElementById('mSheetBody').innerHTML = '<div class="m-hint" style="padding:22px 6px">A4 출력용 PDF를 만드는 중입니다…</div>';
+            document.getElementById('mSheetBg').classList.add('on'); document.getElementById('mSheet').classList.add('on');
+            const pages = await makePages();
+            const pdfBlob = await makePdf(pages);
+            const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+            const pdf = new File([pdfBlob], `2610_simulation_${stamp}.pdf`, { type: 'application/pdf' });
+            const imgs = pages.map((r, i) => new File([r.blob], `2610_simulation_${stamp}_${i + 1}of${pages.length}.jpg`, { type: 'image/jpeg' }));
+            last = { pdf, imgs, pages, pdfUrl: URL.createObjectURL(pdfBlob) };
+            const okFiles = fl => { try { return !navigator.canShare || navigator.canShare({ files: fl }); } catch (e) { return false; } };   // canShare 가 없는 일부 갤럭시 브라우저도 시도해 본다
+            const canShare = !!navigator.share && (okFiles([pdf]) || okFiles(imgs));
+            const cnt = pages.counts, mb = (pdfBlob.size / 1048576).toFixed(1);
+            document.getElementById('mSheetBody').innerHTML =
+                `<div class="m-hint" style="text-align:left;line-height:1.6;margin-bottom:8px"><b>PDF 1개</b> · A4 ${pages.length}쪽 (그래프 가로 ${cnt.report}쪽 + 부연설명 세로 ${cnt.narr}쪽) · ${mb}MB<br>PC 출력물과 같은 모양이며 그대로 A4에 인쇄할 수 있는 고해상도입니다.</div>` +
+                `<div class="m-seg" style="margin-bottom:8px">` +
+                (canShare ? `<button type="button" class="on" id="mShareGo">카톡으로 보내기<small>PDF 파일 · 공유창에서 카카오톡 선택</small></button>` : '') +
+                `<button type="button" id="mSaveGo"${canShare ? '' : ' class="on"'}>PDF로 저장<small>내 휴대폰·파일 앱에 저장</small></button></div>` +
+                `<div class="m-hint" style="text-align:left;line-height:1.6">${canShare ? '· 공유창에 카카오톡이 보이지 않으면 [PDF로 저장] 후 카카오톡에서 파일로 보내 주세요.<br>' : '· '}사진이 필요하면 <button type="button" id="mSaveImgs" style="border:0;background:none;color:#2563eb;font-weight:800;text-decoration:underline;padding:0;font-family:inherit;font-size:inherit">사진(JPG) ${pages.length}장으로 저장</button>을 누르세요.</div>` +
+                pages.map((r, i) => `<div style="margin-top:12px"><div style="font-size:12px;font-weight:800;color:#64748b;margin-bottom:4px">${i + 1} / ${pages.length}쪽 · ${i < cnt.report ? '그래프' : '부연설명'}</div><img src="${r.url}" alt="시뮬레이션 결과 ${i + 1}쪽" style="width:100%;border-radius:8px;border:1px solid #e2e8f0"></div>`).join('');
+            const save = async files => { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); await new Promise(r => setTimeout(r, 600)); URL.revokeObjectURL(a.href); a.remove(); } };
+            const go = document.getElementById('mShareGo');
+            if (go) go.onclick = async () => {
+                // 파일만 보낸다(제목·문구를 함께 보내면 일부 갤럭시 카카오톡이 파일을 버림). 실패하면 사진(JPG)으로 한 번 더, 그래도 안 되면 PDF 저장
+                const tryShare = async files => { try { await navigator.share({ files }); return 'ok'; } catch (e) { return e && e.name === 'AbortError' ? 'abort' : 'fail'; } };
+                let r = 'fail';
+                if (okFiles([last.pdf])) r = await tryShare([last.pdf]);
+                if (r === 'fail' && okFiles(last.imgs)) r = await tryShare(last.imgs);
+                if (r === 'fail') { await save([last.pdf]); showModal('공유창을 열 수 없어 PDF로 저장했습니다', '내 파일(다운로드)에 저장된 PDF를 카카오톡 채팅창의 [+] → [파일]로 보내 주세요.'); }
+            };
+            document.getElementById('mSaveGo').onclick = () => save([last.pdf]);
+            document.getElementById('mSaveImgs').onclick = () => save(last.imgs);
+        };
+    })();
+    </script>
+<!-- 매뉴얼 보기: 시뮬레이터 상태는 그대로 두고 그 위에 전체 화면으로 연다 -->
+<div id="manOv" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#0f1524"></div>
+<script>
+(function(){
+  var ov=document.getElementById('manOv');
+  window.openManual=function(){
+    if(ov.style.display==='block')return;
+    ov.innerHTML='';
+    var f=document.createElement('iframe');
+    f.title='2610 주요치료통합보장 시뮬레이터 매뉴얼'; f.setAttribute('allow','fullscreen');
+    f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#0f1524';
+    f.src='../../deck.html?d=manual2610&embed=1';
+    ov.appendChild(f); ov.style.display='block';
+  };
+  function close(){ov.style.display='none';ov.innerHTML='';}
+  window.addEventListener('message',function(e){ if(e.data&&e.data.deckClose&&ov.style.display==='block')close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.style.display==='block')close(); });
+})();
+</script>
+</body>
+</html>
