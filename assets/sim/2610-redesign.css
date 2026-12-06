@@ -53,7 +53,7 @@ main > section:first-child > .p-5{padding:18px 0 14px!important}
 main > section:first-child .text-slate-500{color:var(--ink2);font-weight:700}
 #balanceDisplay{color:var(--ink)!important;font-weight:800;letter-spacing:-2px}
 #balanceDisplay + span{color:var(--ink)!important;font-weight:400;margin-left:2px}
-#balanceRatio{color:var(--ink2);font-size:22px!important;font-weight:600;margin-left:16px!important}
+#balanceRatio{color:var(--ink2);font-size:30px!important;font-weight:500;margin-left:14px!important}
 #balanceRatio b{color:var(--warn);font-weight:800;font-variant-numeric:tabular-nums}
 #progressContainer{position:relative;height:14px!important;background:var(--line)!important;border-radius:0!important;overflow:visible!important}
 #progressContainer::after{content:'90%';position:absolute;left:90%;top:-5px;bottom:-5px;width:0;border-left:2px solid var(--ink);color:var(--ink);font-size:11px;font-weight:700;line-height:1;padding-left:4px;padding-top:30px;white-space:nowrap}
@@ -256,3 +256,30 @@ body button:focus-visible,body a:focus-visible,body input:focus-visible,.btn-ite
 
 /* ── 인쇄: 종이 색 바탕을 깔지 않는다 ── */
 @media print{html body{background:#fff!important}}
+
+/* ═══════ 분류별 색(막대그래프·잔고 막대·범례·인쇄 그림이 같은 색을 쓴다) ═══════ */
+.cat-surgery{background:#B5483A}.cat-drug{background:#2F5D8C}.cat-radiation{background:#B8892A}
+.cat-pertx{background-color:#8A3B6E}.cat-heart_surgery{background:#5C4F86}.cat-heart_procedure{background:#2A7A72}.cat-other{background:#8A8F98}
+.bal-pct{font-size:.62em;font-weight:600;color:var(--gray);white-space:nowrap}
+.m-bal-ratio .bal-pct{font-size:13px}
+.used-block span{display:none!important}
+
+/* ── 연도별 보장금액 막대그래프 ── */
+#yearlySummaryBox{background:transparent!important}
+#yearlySummaryBox [class*="cat-"]{border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #fff!important;transition:filter .15s}
+#yearlySummaryBox [class*="cat-"]:hover{filter:brightness(1.18)}
+#yearlySummaryBox .w-4,#yearlySummaryBox .md\:w-5{border-bottom:0!important;flex:0 0 auto}
+#yearlySummaryBox > .flex-wrap{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;justify-content:flex-start!important;padding:0 0 12px!important;gap:10px 22px!important;color:var(--ink)!important}
+#yearlySummaryBox [class*="text-fuchsia"]{color:var(--ink)!important}
+#yearlySummaryBox span.bg-white{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding:6px 0 0!important;font-weight:800!important;color:var(--ink)!important;text-align:center;align-self:stretch}
+#yearlySummaryBox .text-slate-700{color:var(--ink)!important}
+#yearlySummaryBox .font-black{font-weight:800;font-variant-numeric:tabular-nums}
+#yearlySummaryBox .h-80{padding-top:2.5rem}
+#yearlySummaryBox .text-slate-400{background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* ── 모바일 그래프 시트 ── */
+#mSheetBody .flex-wrap{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important}
+#mSheetBody [class*="text-fuchsia"]{color:var(--ink)!important}
+#mSheetBody span.bg-white{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding:6px 0 0!important;font-weight:800!important;color:var(--ink)!important}
+#mSheetBody [class*="cat-"]{border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #fff!important}
+#mSheetBody .w-4,#mSheetBody .md\:w-5{border-bottom:0!important}

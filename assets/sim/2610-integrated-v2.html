@@ -1151,7 +1151,7 @@
 
         // 전체 렌더링 컨트롤러
         // 현재 통장 잔고 막대 설명: 지급된 담보를 분류별로 묶어 합산 (화면 툴팁·인쇄물 공용)
-        const BAL_CATS = [['surgery','수술','#ef4444'],['drug','약물','#3b82f6'],['radiation','방사선','#facc15'],['pertx','암추가보장(치료당)','#c026d3'],['heart_surgery','심장수술','#a855f7'],['heart_procedure','심장시술','#14b8a6'],['other','기타','#94a3b8']];
+        const BAL_CATS = [['surgery','수술','#B5483A'],['drug','약물','#2F5D8C'],['radiation','방사선','#B8892A'],['pertx','암추가보장(치료당)','#8A3B6E'],['heart_surgery','심장수술','#5C4F86'],['heart_procedure','심장시술','#2A7A72'],['other','기타','#8A8F98']];
         window.balanceBreakdown = function () {
             const LIMIT = getLimit(), used = getTotalClaimed();
             const cats = BAL_CATS.map(([k, label, color]) => {
@@ -1204,7 +1204,7 @@
             progressText.innerText = percentage >= 8 ? percentage.toFixed(1) + '%' : '';
             const paidTotal = Math.round((LIMIT - currentBalance) * 10) / 10;
             document.getElementById('balanceRatio').innerHTML =
-                `/ 지급보험금 합계 <b>${paidTotal.toLocaleString()}</b>만원`;
+                `/ <b>${paidTotal.toLocaleString()}</b>만원 <span class="bal-pct">(${percentage.toFixed(1)}% / ${usedPct.toFixed(1)}%)</span>`;
             
             if(percentage > 50) {
                 bar.className = "bg-gradient-to-r from-hd-500 to-orange-400 h-8 progress-bar-fill flex items-center justify-end px-2 whitespace-nowrap";
@@ -1228,13 +1228,13 @@
             }
 
             const categoryColors = {
-                surgery: 'bg-red-500/50',
-                drug: 'bg-blue-500/50',
-                radiation: 'bg-yellow-400/50',
-                pertx: 'bg-fuchsia-600/80 pertx-stripe',
-                heart_surgery: 'bg-purple-500/50',
-                heart_procedure: 'bg-teal-500/50',
-                other: 'bg-slate-400/50'
+                surgery: 'cat-surgery',
+                drug: 'cat-drug',
+                radiation: 'cat-radiation',
+                pertx: 'cat-pertx pertx-stripe',
+                heart_surgery: 'cat-heart_surgery',
+                heart_procedure: 'cat-heart_procedure',
+                other: 'cat-other'
             };
 
             // 사용 영역: 항목별 색 블록을 한 묶음으로 두고 가운데에 '-사용비율' 표시
@@ -1410,13 +1410,13 @@
 
             // 개별 아이템 색상 매핑
             const colors = {
-                surgery: 'bg-red-500 hover:bg-red-400', 
-                drug: 'bg-blue-500 hover:bg-blue-400', 
-                radiation: 'bg-yellow-400 hover:bg-yellow-300', 
-                pertx: 'bg-fuchsia-600 hover:bg-fuchsia-500 pertx-stripe', 
-                heart_surgery: 'bg-purple-500 hover:bg-purple-400', 
-                heart_procedure: 'bg-teal-500 hover:bg-teal-400', 
-                other: 'bg-slate-400 hover:bg-slate-300'
+                surgery: 'cat-surgery', 
+                drug: 'cat-drug', 
+                radiation: 'cat-radiation', 
+                pertx: 'cat-pertx pertx-stripe', 
+                heart_surgery: 'cat-heart_surgery', 
+                heart_procedure: 'cat-heart_procedure', 
+                other: 'cat-other'
             };
 
             for(let y=1; y<=20; y++) {
@@ -1431,7 +1431,7 @@
                         let pct = (BS.itemW(item) / BS.yearD(y)) * BS.yearH(y);
                         let safeName = item.name.replace(/'/g, "\\'");
                         // 새로운 항목을 위로 쌓이게 하기 위해 prepending 방식으로 누적
-                        barsHtml = `<div class="w-full ${colors[item.category] || 'bg-slate-400'} transition-all duration-300 cursor-pointer relative group border-b border-white/20 last:border-0 first:rounded-t-md shadow-sm" style="height: ${(pct * 0.84).toFixed(2)}%; flex-shrink: 0;" 
+                        barsHtml = `<div class="w-full ${colors[item.category] || 'cat-other'} transition-all duration-300 cursor-pointer relative group border-b border-white/20 last:border-0 first:rounded-t-md shadow-sm" style="height: ${(pct * 0.84).toFixed(2)}%; flex-shrink: 0;" 
                                 onclick="handleBarClick(event, ${y}, '${item.id}', '${safeName}', ${item.amount})"
                                 onmouseenter="showTooltip(event, '${safeName}', ${item.amount})"
                                 onmouseleave="hideTooltip()"
@@ -1454,13 +1454,13 @@
             if(hasAnyClaim) {
                 html = `
                 <div class="flex flex-wrap gap-4 md:gap-6 mb-4 justify-center text-sm md:text-base font-bold text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-red-500 rounded shadow-inner"></span>수술(A)</span>
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-blue-500 rounded shadow-inner"></span>약물</span>
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-yellow-400 rounded shadow-inner"></span>방사선</span>
-                    <span class="flex items-center gap-2 text-fuchsia-700"><span class="w-4 h-4 md:w-5 md:h-5 bg-fuchsia-600 pertx-stripe rounded shadow-inner"></span>암추가(치료당)</span>
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-purple-500 rounded shadow-inner"></span>뇌/심(수술)</span>
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-teal-500 rounded shadow-inner"></span>뇌/심(시술 B)</span>
-                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 bg-slate-400 rounded shadow-inner"></span>기타</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-surgery"></span>수술(A)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-drug"></span>약물</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-radiation"></span>방사선</span>
+                    <span class="flex items-center gap-2 text-fuchsia-700"><span class="w-4 h-4 md:w-5 md:h-5 cat-pertx pertx-stripe"></span>암추가(치료당)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-heart_surgery"></span>뇌/심(수술)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-heart_procedure"></span>뇌/심(시술 B)</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 md:w-5 md:h-5 cat-other"></span>기타</span>
                 </div>` + html;
             } else {
                 html = `<div class="text-slate-400 text-sm py-12 text-center bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center shadow-inner mt-2">
@@ -1684,8 +1684,8 @@
             const setAuto = (id, on) => {
                 const e = document.getElementById('ptchk-' + id);
                 e.textContent = on ? '✓' : '';
-                e.style.background = on ? '#c026d3' : '#fff';
-                e.style.borderColor = on ? '#c026d3' : '#f0abfc';
+                e.style.background = on ? '#E8651A' : '#fff';
+                e.style.borderColor = on ? '#E8651A' : '#D2C9BD';
             };
             const radOn = perTxOn && hasId(['c3']);
             setAuto('rad', radOn);
@@ -1967,7 +1967,7 @@
         window.narrativeDraw = function (c, L, X, Y, W) {
             const K = L.K || 1;
             L.ops.forEach(o => {
-                if (o.kind === 'card') { c.fillStyle = '#1A2744'; c.beginPath(); c.roundRect ? c.roundRect(X, Y + o.y, W, 42 * K, 10) : c.rect(X, Y + o.y, W, 42 * K); c.fill(); }
+                if (o.kind === 'card') { c.fillStyle = '#1A2744'; c.fillRect(X, Y + o.y, W, 42 * K); }
                 c.font = o.font; c.fillStyle = o.color;
                 c.fillText(o.text, X + (o.indent || 0) + (o.kind === 'card' ? 16 : 0), Y + o.y + (o.kind === 'card' ? 29 : 24) * K);
                 if (o.right) { c.save(); c.textAlign = 'right'; c.fillStyle = '#FFB27A'; c.fillText(o.right, X + W - 16, Y + o.y + 29 * K); c.restore(); }
@@ -2099,7 +2099,7 @@
             const total = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - total);
             const pct = bal / LIM * 100;
             $('mBal').textContent = bal.toLocaleString();
-            $('mRatio').innerHTML = `/ 지급보험금 합계 <b>${(Math.round((LIM - bal) * 10) / 10).toLocaleString()}</b>만원`;
+            $('mRatio').innerHTML = `/ <b>${(Math.round((LIM - bal) * 10) / 10).toLocaleString()}</b>만원 <span class="bal-pct">(${pct.toFixed(1)}% / ${(100 - pct).toFixed(1)}%)</span>`;
             $('mBarFill').style.width = pct + '%';
             document.querySelectorAll('#mPlanRow button').forEach(b => b.classList.toggle('on', b.dataset.plan === currentPlan));
             $('mPlanTag').textContent = `${currentPlan} · ${TERM}년${perTxOn ? ' · 암추가' : ''}`;
@@ -2308,9 +2308,9 @@
     <script>
     /* ═══════ 휴대폰: 결과 보내기 — 결과를 그림(PNG)으로 만들어 공유창(카카오톡 등) 또는 사진 저장 ═══════ */
     (function () {
-        const COL = { surgery: '#ef4444', drug: '#3b82f6', radiation: '#facc15', pertx: '#c026d3', heart_surgery: '#a855f7', heart_procedure: '#14b8a6', other: '#94a3b8' };
+        const COL = { surgery: '#B5483A', drug: '#2F5D8C', radiation: '#B8892A', pertx: '#8A3B6E', heart_surgery: '#5C4F86', heart_procedure: '#2A7A72', other: '#8A8F98' };
         const fmt = v => (Math.round(v * 100) / 100).toLocaleString();
-        function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+        function rr(c, x, y, w, h, r) { r = Math.min(r, 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
         function fitText(c, t, maxW) { if (c.measureText(t).width <= maxW) return t; while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
 
         // 연차별 구역 배치 계산 (카드 폭 CW 기준, 두 칸 배치)
@@ -2336,17 +2336,21 @@
         }
 
         function drawCard(c, F, s, X, Y, CW, RH, CARD_HEAD) {
-            c.fillStyle = '#fff'; rr(c, X, Y, CW, RH, 18); c.fill();
-            c.fillStyle = '#1A2744'; c.font = F(900, 27); const yl = yearLabels[s.y].replace(/\(.*\)/, ''); c.fillText(yl, X + s.IN, Y + 34);
-            c.fillStyle = '#e65c00'; c.font = F(900, 25); const sl = `${fmt(s.sum)}만 원`; c.fillText(sl, X + CW - s.IN - c.measureText(sl).width, Y + 34);
-            c.font = F(900, 27); const ylw = c.measureText(yl).width;
-            if (s.y === 1) { c.fillStyle = '#ef4444'; c.font = F(800, 17); c.fillText('50% 감액', X + s.IN + ylw + 8, Y + 32); }
-            if (s.y >= 10 && checkLevelUp()) { c.fillStyle = '#2563eb'; c.font = F(800, 17); c.fillText('▲ 레벨업', X + s.IN + ylw + 8, Y + 32); }
+            const INK = '#1A2744', GR = '#6B7078', LN = '#D2C9BD', WARN = '#C0392B';
+            c.fillStyle = INK; c.fillRect(X, Y, CW, 4);
+            c.fillStyle = INK; c.font = F(800, 27); const yl = yearLabels[s.y].replace(/\(.*\)/, ''); c.fillText(yl, X + s.IN, Y + 38);
+            const ylw = c.measureText(yl).width;
+            // 그 해에 지급된 합계: 오른쪽 끝에 크게, 바로 왼쪽에 작은 이름표
+            const sl = `${fmt(s.sum)}만 원`; c.font = F(800, 26); const slw = c.measureText(sl).width;
+            c.fillStyle = INK; c.fillText(sl, X + CW - s.IN - slw, Y + 38);
+            c.font = F(600, 16); c.fillStyle = GR; const cap = '지급 합계'; c.fillText(cap, X + CW - s.IN - slw - 10 - c.measureText(cap).width, Y + 37);
+            if (s.y === 1) { c.fillStyle = WARN; c.font = F(700, 17); c.fillText('50% 감액', X + s.IN + ylw + 10, Y + 36); }
+            if (s.y >= 10 && checkLevelUp()) { c.fillStyle = INK; c.font = F(700, 17); c.fillText('▲ 레벨업', X + s.IN + ylw + 10, Y + 36); }
             const on = window.onsetLabel ? onsetLabel(s.y) : '';   // 부연설명 제목과 같은 발병 연차 표시(암발병 N년차·4기 전이암/재발암·뇌·심장질환 …)
-            if (on) { c.fillStyle = '#b45309'; c.font = F(800, 17); c.fillText(fitText(c, on, CW - s.IN * 2), X + s.IN, Y + 60); }
+            if (on) { c.fillStyle = GR; c.font = F(600, 17); c.fillText(fitText(c, on, CW - s.IN * 2), X + s.IN, Y + 64); }
             const top0 = Y + CARD_HEAD - s.minTop + Math.max(0, RH - CARD_HEAD - 14 - s.bodyH), BX = X + s.IN, n = s.seg.length, step = Math.min(7, 32 / Math.max(1, n - 1));
             s.seg.forEach(g => {
-                const col = COL[g.it.category] || '#94a3b8';
+                const col = COL[g.it.category] || '#8A8F98';
                 c.fillStyle = col; c.fillRect(BX, top0 + g.top, s.BAR_W, g.h - 2);
                 if (g.it.category === 'pertx') {
                     c.save(); c.beginPath(); c.rect(BX, top0 + g.top, s.BAR_W, g.h - 2); c.clip();
@@ -2355,15 +2359,14 @@
                     c.restore();
                 }
                 const sy = top0 + g.top + g.h / 2, by = top0 + g.by + s.BOX_H / 2, ex = BX + s.BAR_W, mx = ex + 8 + (n - 1 - g.rank) * step, bx = X + s.BOX_X;
-                c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ex + 3, sy); c.lineTo(mx, sy); c.lineTo(mx, by); c.lineTo(bx, by); c.stroke();
-                c.fillStyle = col; c.beginPath(); c.arc(ex + 3, sy, 4, 0, Math.PI * 2); c.fill();
+                c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(ex, sy); c.lineTo(mx, sy); c.lineTo(mx, by); c.lineTo(bx, by); c.stroke();
                 const byy = top0 + g.by;
-                c.fillStyle = '#fff'; rr(c, bx, byy, s.BOX_W, s.BOX_H, 10); c.fill();
-                c.strokeStyle = col; c.lineWidth = 2.5; rr(c, bx, byy, s.BOX_W, s.BOX_H, 10); c.stroke();
-                c.fillStyle = col; rr(c, bx, byy, 9, s.BOX_H, 5); c.fill();
-                c.fillStyle = '#1e293b'; c.font = F(800, 20); c.fillText(fitText(c, g.it.name, s.BOX_W - 26), bx + 17, byy + 21);
-                c.fillStyle = '#e65c00'; c.font = F(900, 21); const am = `${fmt(g.it.amount)}만 원`; c.fillText(am, bx + 17, byy + 43);
-                if (g.it.note) { const aw = c.measureText(am).width; c.fillStyle = /감액|부족/.test(g.it.note) ? '#ef4444' : '#2563eb'; c.font = F(700, 15); c.fillText(fitText(c, '(' + g.it.note + ')', s.BOX_W - aw - 34), bx + 24 + aw, byy + 42); }
+                c.fillStyle = '#fff'; c.fillRect(bx, byy, s.BOX_W, s.BOX_H);
+                c.strokeStyle = LN; c.lineWidth = 1.5; c.strokeRect(bx, byy, s.BOX_W, s.BOX_H);
+                c.fillStyle = col; c.fillRect(bx, byy, 8, s.BOX_H);
+                c.fillStyle = INK; c.font = F(700, 20); c.fillText(fitText(c, g.it.name, s.BOX_W - 26), bx + 18, byy + 21);
+                c.fillStyle = INK; c.font = F(800, 21); const am = `${fmt(g.it.amount)}만 원`; c.fillText(am, bx + 18, byy + 43);
+                if (g.it.note) { const aw = c.measureText(am).width; c.fillStyle = /감액|부족/.test(g.it.note) ? WARN : INK; c.font = F(600, 15); c.fillText(fitText(c, '(' + g.it.note + ')', s.BOX_W - aw - 34), bx + 26 + aw, byy + 42); }
             });
         }
 
@@ -2372,66 +2375,74 @@
            그래프(연차 카드) 쪽 → 부연설명 쪽(휴대폰 보내기에만. PC 인쇄는 부연설명을 글자로 따로 인쇄) */
         const PG = { W: 2339, H: 1654 };      // 그래프 쪽: A4 가로
         const PGP = { W: 1654, H: 2339 };     // 부연설명 쪽: A4 세로
-        const FNT = (w, sz) => `${w} ${sz}px 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif`;
+        const FNT = (w, sz) => `${w} ${sz}px 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif`;
+        const loadFonts = async () => { try { await document.fonts.ready; await Promise.all([400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 20px 'Pretendard Variable'`))); } catch (e) {} };
         const todayStr = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
         const NOTE_TXT = '※ 교육용 시뮬레이션 결과이며, 실제 보험금 지급은 약관 및 심사 기준에 따릅니다.';
-        function pageCanvas(bg, dim) { dim = dim || PG; const cv = document.createElement('canvas'); cv.width = dim.W; cv.height = dim.H; const c = cv.getContext('2d'); c.fillStyle = bg || '#f8fafc'; c.fillRect(0, 0, dim.W, dim.H); c.__dim = dim; return { cv, c }; }
+        function pageCanvas(bg, dim) { dim = dim || PG; const cv = document.createElement('canvas'); cv.width = dim.W; cv.height = dim.H; const c = cv.getContext('2d'); c.fillStyle = bg || '#ffffff'; c.fillRect(0, 0, dim.W, dim.H); c.__dim = dim; return { cv, c }; }
         function drawFoot(c, no, total, label) {
             const D = c.__dim || PG;
-            c.fillStyle = '#94a3b8'; c.font = FNT(700, D.W < D.H ? 17 : 20); c.fillText(NOTE_TXT, 50, D.H - 26);
-            c.fillStyle = '#64748b'; c.font = FNT(800, 22); const t = `${label ? label + '  ·  ' : ''}${no} / ${total}`; c.fillText(t, D.W - 50 - c.measureText(t).width, D.H - 26);
+            c.fillStyle = '#8A8F98'; c.font = FNT(600, D.W < D.H ? 17 : 20); c.fillText(NOTE_TXT, 50, D.H - 26);
+            c.fillStyle = '#46506A'; c.font = FNT(700, 22); const t = `${label ? label + '  ·  ' : ''}${no} / ${total}`; c.fillText(t, D.W - 50 - c.measureText(t).width, D.H - 26);
         }
         function drawMiniHead(c, title) {
             const D = c.__dim || PG;
-            c.fillStyle = '#1A2744'; c.fillRect(0, 0, D.W, 86);
-            c.fillStyle = '#fff'; c.font = FNT(900, 36); c.fillText(title, 50, 56);
-            c.fillStyle = '#FFB37E'; c.font = FNT(700, D.W < D.H ? 19 : 22); const t = `${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당)' : ''}  |  ${todayStr()}`; c.fillText(t, D.W - 50 - c.measureText(t).width, 54);
+            c.fillStyle = '#1A2744'; c.fillRect(0, 0, D.W, 8);
+            c.fillStyle = '#1A2744'; c.font = FNT(800, 36); c.fillText(title, 50, 58);
+            c.fillStyle = '#6B7078'; c.font = FNT(600, D.W < D.H ? 19 : 22); const t = `${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당)' : ''}  |  ${todayStr()}`; c.fillText(t, D.W - 50 - c.measureText(t).width, 56);
+            c.fillStyle = '#D2C9BD'; c.fillRect(50, 76, D.W - 100, 1);
         }
-        // 첫 쪽 머리: 제목, 잔고, 잔고 막대, 가입 후 경과 기간 띠
+        // 첫 쪽 머리: 제목, 잔고/지급보험금(비율), 잔고 막대, 가입 후 경과 기간 띠
         function drawReportHead(c) {
-            const W = PG.W, PAD = 50, F = FNT;
-            c.fillStyle = '#1A2744'; c.fillRect(0, 0, W, 120);
-            c.fillStyle = '#fff'; c.font = F(900, 44); c.fillText('2610 주요치료통합보장 특약 보험금시뮬레이션', PAD, 64);
-            c.fillStyle = '#FFB37E'; c.font = F(700, 24);
-            c.fillText(`${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 101);
+            const W = PG.W, PAD = 50, F = FNT, INK = '#1A2744', GR = '#6B7078', WARN = '#C0392B', LN = '#D2C9BD';
+            c.fillStyle = INK; c.fillRect(0, 0, W, 8);
+            c.fillStyle = INK; c.font = F(800, 44); c.fillText('2610 주요치료통합보장 특약 보험금시뮬레이션', PAD, 68);
+            c.fillStyle = GR; c.font = F(600, 24);
+            c.fillText(`${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 106);
             const used = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - used), pct = bal / LIM * 100;
-            c.font = F(900, 50); const bs = `잔고 ${bal.toLocaleString()}만원`; c.fillStyle = '#fff'; c.fillText(bs, W - PAD - c.measureText(bs).width, 64);
-            c.font = F(700, 23); const us = `총 사용 ${fmt(used)}만 원 · 잔여 ${pct.toFixed(1)}% / 사용 ${(100 - pct).toFixed(1)}%`;
-            c.fillStyle = '#cbd5e1'; c.fillText(us, W - PAD - c.measureText(us).width, 101);
-            // 현재 통장 잔고 막대: 화면과 같이 잔여(주황) + 사용(분류별 색) 블록, 설명은 들어가면 막대 안에, 아니면 위·아래 작은 글씨
+            // 화면 상단과 같은 표기: 80,950만원 / 19,050만원 (81.0% / 19.0%) — 오른쪽 끝부터 거꾸로 배치
+            let rx = W - PAD;
+            const put = (t, font, color, gap) => { c.font = font; c.fillStyle = color; rx -= c.measureText(t).width; c.fillText(t, rx, 90); rx -= (gap || 0); };
+            put(`(${pct.toFixed(1)}% / ${(100 - pct).toFixed(1)}%)`, F(600, 30), GR, 16);
+            put('만원', F(500, 32), WARN, 2); put(Math.round(used * 10) / 10 === used ? used.toLocaleString() : fmt(used), F(800, 62), WARN, 18);
+            put('/', F(400, 44), GR, 18);
+            put('만원', F(500, 32), INK, 2); put(bal.toLocaleString(), F(800, 62), INK, 0);
+            c.fillStyle = LN; c.fillRect(PAD, 124, W - PAD * 2, 1);
+            // 현재 통장 잔고 막대: 화면과 같이 잔여(주황) + 지급(분류별 색) 블록, 90% 눈금
             const BX = PAD, BY = 158, BW = W - PAD * 2, BH = 30, bd = balanceBreakdown(), uw = BW * (100 - pct) / 100;
-            c.fillStyle = '#334155'; rr(c, BX, BY, BW, BH, 15); c.fill();
-            c.save(); rr(c, BX, BY, BW, BH, 15); c.clip();
-            c.fillStyle = '#ff6600'; c.fillRect(BX, BY, BW * pct / 100, BH);
+            c.fillStyle = '#E4DDD4'; c.fillRect(BX, BY, BW, BH);
+            c.fillStyle = '#E8651A'; c.fillRect(BX, BY, BW * pct / 100, BH);
             let ux = BX + BW - uw; const small = [];
             bd.cats.forEach(ct => {
                 const w = uw * ct.sum / (bd.used || 1);
-                c.globalAlpha = .85; c.fillStyle = ct.color; c.fillRect(ux, BY, w, BH); c.globalAlpha = 1;
-                c.font = F(800, 17); const t = `${ct.label} ${fmt(ct.sum)}만`;
-                if (c.measureText(t).width + 12 <= w) { c.fillStyle = ct.k === 'radiation' ? '#422006' : '#fff'; c.fillText(t, ux + (w - c.measureText(t).width) / 2, BY + 21); }
+                c.fillStyle = ct.color; c.fillRect(ux, BY, w, BH);
+                if (ct.k === 'pertx') { c.save(); c.beginPath(); c.rect(ux, BY, w, BH); c.clip(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 4; for (let x = -BH; x < w + BH; x += 11) { c.beginPath(); c.moveTo(ux + x, BY + BH); c.lineTo(ux + x + BH, BY); c.stroke(); } c.restore(); }
+                c.font = F(700, 17); const t = `${ct.label} ${fmt(ct.sum)}만`;
+                if (c.measureText(t).width + 12 <= w) { c.fillStyle = '#fff'; c.fillText(t, ux + (w - c.measureText(t).width) / 2, BY + 21); }
                 else small.push(ct);
                 ux += w;
             });
-            c.restore();
-            if (pct >= 14) { c.font = F(900, 18); c.fillStyle = '#fff'; c.fillText(pct.toFixed(1) + '%', BX + 14, BY + 21); }
-            c.font = F(700, 17); c.fillStyle = '#64748b';
-            c.fillText(`잔여 ${fmt(bal)}만 원 / 한도 ${fmt(LIM)}만 원`, BX, BY - 8);
-            const sumT = `지급 보험금 합산 ${fmt(used)}만 원`; c.fillStyle = '#475569'; c.fillText(sumT, BX + BW - c.measureText(sumT).width, BY - 8);
+            c.fillStyle = INK; c.fillRect(BX + BW * .9 - 1, BY - 6, 2, BH + 12);
+            c.font = F(700, 16); c.fillStyle = INK; c.fillText('90%', BX + BW * .9 + 6, BY + BH + 20);
+            if (pct >= 14) { c.font = F(800, 18); c.fillStyle = '#fff'; c.fillText(pct.toFixed(1) + '%', BX + 14, BY + 21); }
+            c.font = F(600, 17); c.fillStyle = GR;
+            c.fillText(`한도 ${fmt(LIM)}만 원`, BX, BY - 10);
+            const sumT = `지급 ${fmt(used)}만 원`; c.fillStyle = INK; c.fillText(sumT, BX + BW - c.measureText(sumT).width, BY - 10);
             let lx = BX; const ly = BY + BH + 24;
-            if (!bd.cats.length) { c.fillStyle = '#94a3b8'; c.fillText('지급된 담보 없음', lx, ly); }
-            else if (small.length) small.forEach(ct => { const t = `${ct.label} ${fmt(ct.sum)}만`; c.fillStyle = ct.color; c.fillRect(lx, ly - 13, 13, 13); lx += 19; c.fillStyle = '#475569'; c.fillText(t, lx, ly); lx += c.measureText(t).width + 22; });
-            else { c.fillStyle = '#94a3b8'; c.fillText('막대 안 숫자 = 분류별 지급 보험금 합산', lx, ly); }
-            c.fillStyle = '#334155'; c.font = F(900, 24); c.fillText(`가입 후 경과 기간 (1~${TERM}년 차)  ·  색이 칠해진 연차 = 담보를 선택한 연차`, PAD, 250);
+            if (!bd.cats.length) { c.fillStyle = '#8A8F98'; c.fillText('지급된 담보 없음', lx, ly); }
+            else if (small.length) small.forEach(ct => { const t = `${ct.label} ${fmt(ct.sum)}만`; c.fillStyle = ct.color; c.fillRect(lx, ly - 13, 13, 13); lx += 19; c.fillStyle = '#46506A'; c.fillText(t, lx, ly); lx += c.measureText(t).width + 22; });
+            else { c.fillStyle = '#8A8F98'; c.fillText('막대 안 숫자 = 분류별 지급 보험금 합계', lx, ly); }
+            c.fillStyle = INK; c.font = F(800, 24); const st = `가입 후 경과 기간 (1~${TERM}년 차)`, stw = c.measureText(st).width; c.fillText(st, PAD, 250);
+            c.fillStyle = GR; c.font = F(600, 21); c.fillText('칸 안의 금액 = 그 해에 지급된 합계', PAD + stw + 24, 250);
             const cg = 8, cw = (W - PAD * 2 - cg * (TERM - 1)) / TERM;
             for (let i = 1; i <= TERM; i++) {
                 const x = PAD + (i - 1) * (cw + cg), yy = 266, ys = (claims[i] || []).reduce((a, it) => a + it.amount, 0), on = ys > 0;
                 const lvc = i === 10 && TERM === 20;
-                c.fillStyle = on ? '#ff6600' : '#fff'; rr(c, x, yy, cw, 82, 12); c.fill();
-                c.strokeStyle = on ? '#ff6600' : (lvc ? '#fca5a5' : '#cbd5e1'); c.lineWidth = 2; rr(c, x, yy, cw, 82, 12); c.stroke();
-                c.fillStyle = on ? '#fff' : '#64748b'; c.font = F(800, 20);
+                if (on) { c.fillStyle = INK; c.fillRect(x, yy, cw, 82); } else { c.strokeStyle = lvc ? WARN : LN; c.lineWidth = 2; c.strokeRect(x + 1, yy + 1, cw - 2, 80); }
+                c.fillStyle = on ? '#fff' : '#6B7078'; c.font = F(700, 20);
                 const lb = i === 1 ? '1년 미만' : `${i}년 차${lvc ? (checkLevelUp() ? '▲' : '') : ''}`;
                 c.fillText(lb, x + (cw - c.measureText(lb).width) / 2, yy + 34);
-                c.font = F(900, 19); const am = on ? `${fmt(ys)}만` : '-';
+                c.font = F(800, 19); const am = on ? `${fmt(ys)}만` : '-';
                 c.fillText(am, x + (cw - c.measureText(am).width) / 2, yy + 64);
             }
         }
@@ -2481,7 +2492,7 @@
         }
         // 그래프 쪽만(PC 인쇄용): 캔버스 배열
         async function makeReportPages() {
-            try { await document.fonts.ready; } catch (e) {}
+            await loadFonts();
             const rp = reportPlan(), out = [];
             rp.pages.forEach((pg, i) => { const { cv, c } = pageCanvas(); drawReportPage(c, rp, pg, i, rp.pages.length); out.push(cv); });
             return out;
@@ -2528,7 +2539,7 @@
         }
         // 그래프 쪽 + 부연설명 쪽 전체(휴대폰 보내기·사진 저장용): [{blob,url}] 배열
         async function makePages() {
-            try { await document.fonts.ready; } catch (e) {}
+            await loadFonts();
             const rp = reportPlan(), np = narrativePlan(), nr = rp.pages.length, nn = np.pages ? np.pages.length : 0, total = nr + nn, out = [];
             const toBlob = cv => new Promise(res => cv.toBlob(b => res({ blob: b, url: URL.createObjectURL(b), w: cv.width, h: cv.height }), 'image/jpeg', 0.93));
             for (let i = 0; i < nr; i++) { const { cv, c } = pageCanvas(); drawReportPage(c, rp, rp.pages[i], i, total); out.push(await toBlob(cv)); cv.width = cv.height = 1; }
