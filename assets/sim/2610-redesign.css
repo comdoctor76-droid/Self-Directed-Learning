@@ -283,3 +283,60 @@ body button:focus-visible,body a:focus-visible,body input:focus-visible,.btn-ite
 #mSheetBody span.bg-white{background:transparent!important;border:0!important;border-top:2px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;padding:6px 0 0!important;font-weight:800!important;color:var(--ink)!important}
 #mSheetBody [class*="cat-"]{border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #fff!important}
 #mSheetBody .w-4,#mSheetBody .md\:w-5{border-bottom:0!important}
+
+/* ═══════ 모바일: 한 화면에 한 탭이 다 들어오도록 여백 압축(담보명 크기는 그대로) ═══════ */
+.m-top{padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}
+.m-icon{height:30px}
+.m-icon.m-set{padding:0 9px;font-size:12.5px}
+.m-planrow button{padding:4px 7px}
+.m-bal{padding:6px 12px 8px}
+.m-bal-row{flex-wrap:nowrap;white-space:nowrap;gap:3px;align-items:baseline}
+.m-bal-amt{font-size:clamp(22px,7.2vw,29px);letter-spacing:-1px}
+.m-bal-unit{font-size:clamp(12px,3.6vw,14px)}
+.m-bal-ratio{display:inline;width:auto;margin:0 0 0 4px;font-size:clamp(11.5px,3.5vw,14px);white-space:nowrap}
+.m-bal-ratio .bal-pct{font-size:.86em}
+.m-bar{height:8px;margin-top:6px}
+.m-bar::after{top:-3px;bottom:-3px}
+.m-lv{margin-top:3px}
+.m-years{padding:0 12px}
+.m-years button{padding:6px 11px 5px;font-size:12.5px}
+.m-tabs button{padding:8px 2px 6px;font-size:13.5px}
+.m-body{padding:0 12px 6px}
+.m-sec{margin:8px 0 1px;font-size:12px}
+.m-sec:first-child{margin-top:6px}
+.m-row{padding:7px 4px 7px 12px}
+.m-name{line-height:1.25}
+.m-name span{font-size:10.5px}
+.m-price{line-height:1.1}
+.m-price b{font-size:16px}
+.m-price small,.m-price i{font-size:10px}
+.m-chk{width:20px;height:20px}
+.m-info{width:24px;height:24px}
+.m-switch{padding:7px 0;margin-bottom:2px}
+.m-switch b{font-size:14px}
+.m-switch small{font-size:10.5px;margin-top:1px}
+.m-tg{width:44px;height:25px}
+.m-tg span::after{width:19px;height:19px;top:3px}
+.m-tg input:checked + span::after{transform:translateX(19px)}
+.m-step{border-radius:0}
+.m-step button{width:28px;height:28px}
+.m-step input{width:32px;height:28px;font-size:14px}
+.m-pt-sum{padding:6px 0;margin-top:2px;line-height:1.45;font-size:11.5px}
+.m-pt-sum b{font-size:14px}
+.m-hint{margin-top:6px;font-size:10.5px}
+.m-foot{padding:6px 12px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.m-sum{margin-bottom:5px;font-size:12px}
+.m-sum b{font-size:17px}
+.m-foot-btns button{padding:7px 2px;font-size:13px}
+
+/* ═══════ 인쇄: 연차 카드가 한 쪽에 안 들어가면 넘겨 이어 찍는다. 단, 글자·번호 항목은 쪼개지 않는다 ═══════ */
+@media print{
+  #PRINT_NARR .nv-card{break-inside:auto!important;page-break-inside:auto!important;margin-bottom:6mm}
+  #PRINT_NARR .nv-h{break-after:avoid;page-break-after:avoid;break-inside:avoid}
+  #PRINT_NARR .nv-step{break-inside:avoid;page-break-inside:avoid}
+  #PRINT_NARR .nv-step p{orphans:3;widows:3}
+  #PRINT_NARR .nv-step li{break-inside:avoid;page-break-inside:avoid}
+  #PRINT_NARR .nv-t{break-after:avoid;page-break-after:avoid}
+  #PRINT_NARR .nv-tt{break-after:avoid}
+  #PRINT_NARR .nv-note{break-inside:avoid}
+}
