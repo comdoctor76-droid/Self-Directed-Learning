@@ -72,7 +72,8 @@ body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,s
 body:has(#extApp.on) #PENBAR,body:has(#extApp.on) #PEN_CV{display:none!important}
 @media(max-width:520px){.ea-b span{display:none}.ea-t{font-size:14px}}
 .hero-qr{position:absolute;top:64px;bottom:40px;right:40px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px}
-.hero-qr img{flex:1 1 auto;min-height:0;width:auto;aspect-ratio:1/1;max-width:240px;background:#fff;padding:10px;display:block}
+/* QR은 정사각형 고정 크기 — 히어로 높이가 바뀌어도 늘어나지 않게 flex 확장·자동 높이를 쓰지 않는다 */
+.hero-qr img{flex:0 0 auto;box-sizing:border-box;width:240px;height:240px;min-width:240px;min-height:240px;max-width:none;object-fit:contain;aspect-ratio:1/1;background:#fff;padding:10px;display:block}
 .qr-cap{flex:0 0 auto;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.6)}
 
 /* 목록 — 카드 대신 번호 매긴 목차. 그룹 이름은 왼쪽 좁은 열 */
