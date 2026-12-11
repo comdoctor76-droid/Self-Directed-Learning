@@ -102,7 +102,7 @@ html.short .nav{width:32px;height:46px;font-size:20px}
 (function(){
 'use strict';
 /* ── 자료 ─────────────────────────────────────────────── */
-var DIR='assets/toon/day2/', TOTAL=13;   /* 테스트판: Part 0 (1~13쪽). 전체 123쪽 반영 시 123 */
+var DIR='assets/toon/day2/', TOTAL=123;
 var PARTS=[
   {p:1,  t:'Part 0. 왜 성과보다 성장인가?'},
   {p:14, t:'Part 1. 아는 사람을 가망고객으로'},
@@ -124,9 +124,9 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 
 /* ── 보기 방식 ────────────────────────────────────────────
-   page(기본) : 가로 한 장 = 한 쪽. 넘긴 쪽은 왼쪽 여백에 일부만 남는다.
-   fold(?m=fold): 가로 한 장을 반으로 나눠 두 쪽 펼침으로. 가운데가 책처럼 접힌다. */
-var MODE=/[?&]m=fold\b/.test(location.search)?'fold':'page';
+   fold(기본)  : 가로 한 장을 반으로 나눠 두 쪽 펼침으로. 가운데가 책처럼 접힌다.
+   page(?m=page): 가로 한 장 = 한 쪽. 넘긴 쪽은 왼쪽 여백에 일부만 남는다. */
+var MODE=/[?&]m=page\b/.test(location.search)?'page':'fold';
 var FOLD=MODE==='fold';
 /* 펼침(spread) 번호: page 모드 0=표지, 1~TOTAL=만화 쪽
                     fold 모드 0=표지, 1=표지 안쪽+속지, 2~TOTAL+1=만화 1~TOTAL 쪽 */
