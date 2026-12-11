@@ -11,11 +11,14 @@
 /* ═══════════════════════════════════════════════════════════════
    toon-day2.html — 전임강사용 2일차 '활동' 만화 뷰어 (책장 넘기기)
    · 쪽 이미지: assets/toon/day2/p-001.webp …  (PDF 16:9 가로 → 1680px WebP)
-   · 한 쪽씩 보여 주고, 넘길 때 왼쪽 책등을 축으로 종이가 넘어간다 (CSS 3D)
+   · 넘김: 오른쪽 아래 모서리가 들리며 대각선으로 접혀 왼쪽으로 넘어간다 (캔버스로 그림)
+       - 접히는 선 = 원래 모서리와 끌려온 모서리를 잇는 선분의 수직이등분선
+       - 접혀 넘어온 뒷면은 종이색 + 앞 그림이 희미하게 비침 + 접힘 음영
+   · 손가락: 따라 움직이고 멈추면 그 자리에 머문다. 휙 넘기면 빠르게, 놓으면 남은 만큼 천천히
    · 휴대폰을 세로로 들고 있으면 화면 전체를 90° 돌려 가로로 꽉 차게 보여 준다
    · 메인 목록에서는 숨김 — 링크로만 들어온다 (#p=53 처럼 쪽 지정 가능)
    ═══════════════════════════════════════════════════════════════ */
-:root{--bg:#14161c;--bar:#1b1e26;--line:rgba(255,255,255,.12);--tx:#e9ecf2;--mut:#9aa3b2;--or:#ff7a1a;--paper:#f6f1e7}
+:root{--bg:#14161c;--bar:#1b1e26;--line:rgba(255,255,255,.12);--tx:#e9ecf2;--mut:#9aa3b2;--or:#ff7a1a}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer}
@@ -36,23 +39,9 @@ html.rot #app{transform-origin:0 0;transform:rotate(90deg)}   /* 폭·높이·�
 .tb.on{border-color:var(--or);color:var(--or)}
 @media(max-width:640px){.top h1 small,.tb .lb{display:none}.top a.back span{display:none}}
 
-/* 무대 */
-.stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.book{position:relative;perspective:2600px;perspective-origin:50% 50%}
-.pg{position:absolute;inset:0;background:var(--paper);overflow:hidden;border-radius:3px}
-.pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;pointer-events:none}
-.pg .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9ae98;font-size:14px;font-weight:700}
-.under{box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.under .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 60%);opacity:0}
-/* 넘어가는 종이 한 장 — 왼쪽 가장자리(책등)를 축으로 돈다 */
-.leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform;z-index:3}
-.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;overflow:hidden;background:var(--paper)}
-.leaf .front{box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.leaf .front .gl{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,0) 35%,rgba(255,255,255,.18) 70%,rgba(0,0,0,0))}
-.leaf .back{transform:rotateY(180deg);background:linear-gradient(90deg,#efe8d9,#e2d9c6 70%,#d6ccb6)}
-.leaf .back img{opacity:.10;transform:scaleX(-1)}   /* 종이 뒷면에 앞 그림이 살짝 비친다 */
-.leaf .back .gl{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%)}
-.leaf.idle{display:none}
+/* 무대 — 캔버스 한 장에 책을 그린다 */
+.stage{flex:1 1 auto;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;left:0;top:0;display:block}
 
 /* 좌우 넘김 버튼 */
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border-radius:12px;border:1px solid var(--line);background:rgba(20,22,28,.55);color:#fff;font-size:26px;font-weight:300;display:flex;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(4px)}
@@ -68,7 +57,7 @@ html.rot #app{transform-origin:0 0;transform:rotate(90deg)}   /* 폭·높이·�
 .bar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
 
 /* 목차 */
-#toc{position:absolute;right:10px;top:56px;z-index:20;width:min(360px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:#22262f;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none}
+#toc{position:absolute;right:10px;top:6px;z-index:20;width:min(360px,calc(100% - 20px));max-height:calc(100% - 12px);overflow:auto;background:#22262f;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none}
 #toc.on{display:block}
 #toc button{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;border:0;background:none;color:var(--tx);padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;line-height:1.4}
 #toc button:hover,#toc button.cur{background:rgba(255,122,26,.14)}
@@ -101,17 +90,11 @@ html.short .nav{width:32px;height:46px;font-size:20px}
     <button class="tb" id="fsBtn" type="button" aria-label="전체화면" title="전체화면">⛶</button>
   </div>
   <div class="stage" id="stage">
-    <div class="book" id="book">
-      <div class="pg under" id="under"><img alt=""><div class="shade"></div></div>
-      <div class="leaf idle" id="leaf">
-        <div class="face front"><img alt=""><div class="gl"></div></div>
-        <div class="face back"><img alt=""><div class="gl"></div></div>
-      </div>
-    </div>
+    <canvas id="cv"></canvas>
     <button class="nav" id="prev" type="button" aria-label="이전 쪽">‹</button>
     <button class="nav" id="next" type="button" aria-label="다음 쪽">›</button>
     <div id="toc" role="menu"></div>
-    <div id="hint">← → 넘기기 · 화면을 밀거나 좌우를 누르세요</div>
+    <div id="hint">손가락으로 밀어서 넘기세요 · ← → 키</div>
   </div>
   <div class="foot"><b id="part"></b><div class="bar"><i id="barI"></i></div></div>
 </div>
@@ -136,20 +119,28 @@ function src(n){return DIR+'p-'+('00'+n).slice(-3)+'.webp';}
 function partOf(n){var r=PARTS[0];PARTS.forEach(function(x){if(x.p<=n)r=x;});return r;}
 
 var $=function(id){return document.getElementById(id);};
-var html=document.documentElement, app=$('app'), stage=$('stage'), book=$('book'), under=$('under'), leaf=$('leaf');
-var uImg=under.querySelector('img'), uShade=under.querySelector('.shade');
-var fImg=leaf.querySelector('.front img'), bImg=leaf.querySelector('.back img'), fGl=leaf.querySelector('.front .gl');
+var html=document.documentElement, app=$('app'), stage=$('stage'), cv=$('cv'), ctx=cv.getContext('2d');
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 
-/* ── 이미지 미리 불러오기 (현재 앞뒤 3장) ───────────────── */
+/* ── 넘김 속도 (ms) ─────────────────────────────────────── */
+var T_BTN=1900;     /* 버튼·키·탭으로 한 장 넘길 때 (이전보다 약 3배 느리게) */
+var T_FLICK=650;    /* 손가락으로 휙 넘겼을 때 남은 부분 */
+var T_RELEASE=1100; /* 손가락을 천천히 끌다 놓았을 때 남은 부분(전체 기준) */
+
+/* ── 이미지 ─────────────────────────────────────────────── */
 var cache={};
-function pre(n){if(n<1||n>TOTAL||cache[n])return;var im=new Image();im.decoding='async';im.src=src(n);cache[n]=im;}
-function preAround(n){for(var d=-1;d<=3;d++)pre(n+d);}
-function setImg(img,n){var s=src(n);if(img.getAttribute('src')!==s)img.setAttribute('src',s);}
+function img(n){
+  if(n<1||n>TOTAL)return null;
+  if(!cache[n]){var im=new Image();im.decoding='async';im.onload=function(){if(!anim&&!drag)draw();};im.src=src(n);cache[n]=im;}
+  return cache[n];
+}
+function preAround(n){for(var d=-1;d<=3;d++)img(n+d);}
 
 /* ── 상태 ─────────────────────────────────────────────── */
-var cur=1, busy=false;
+var cur=1;
+var turn=null;   /* 넘기는 중: {pg:넘어가는 쪽, under:아래 쪽, dir:+1/-1, P:{x,y}} */
+var anim=null, drag=null;
 function fromHash(){var m=/p=(\d+)/.exec(location.hash);return m?+m[1]:0;}
 cur=fromHash()||+(store.get('toonDay2.p')||1)||1;
 cur=Math.max(1,Math.min(TOTAL,cur));
@@ -163,87 +154,202 @@ function ui(){
   store.set('toonDay2.p',cur);
   [].forEach.call($('toc').children,function(b){b.classList.toggle('cur',+b.getAttribute('data-p')===partOf(cur).p);});
 }
-function show(n){cur=n;setImg(uImg,n);leaf.classList.add('idle');uShade.style.opacity=0;preAround(n);ui();}
 
-/* ── 책장 넘기기 ─────────────────────────────────────────
-   앞으로: 종이(앞면=현재 쪽)가 0° → -180° 로 넘어가며 아래의 다음 쪽이 드러난다
-   뒤로  : 종이(앞면=이전 쪽)가 -180° → 0° 로 덮이며 돌아온다                         */
-var DUR=RM?0:620;
-function setAngle(a){   /* a: 0(덮임) ~ -180(넘어감) */
-  leaf.style.transform='rotateY('+a+'deg)';
-  var k=Math.min(1,Math.abs(a)/180);
-  uShade.style.opacity=(1-k)*0.9;             /* 아래 쪽은 종이가 걷힐수록 밝아진다 */
-  fGl.style.opacity=Math.sin(k*Math.PI)*1.2;  /* 종이가 서 있을 때 굽힘 음영 */
+/* ── 배치: 책(한 쪽) 위치·크기 ───────────────────────────── */
+var B={x:0,y:0,w:100,h:56}, DPR=1, SW=0, SH=0;
+var RATIO=1680/945;
+
+/* ── 그리기 ───────────────────────────────────────────────
+   쪽 좌표: (0,0)=왼쪽 위(책등 위), (W,H)=오른쪽 아래 모서리.
+   넘길 때 오른쪽 아래 모서리 C=(W,H)가 P로 끌려온다.
+   접힘선 = 선분 CP 의 수직이등분선. C 쪽(접혀 넘어간 부분)은 P 쪽으로 반사되어 보인다. */
+function paper(x,y,w,h){ctx.fillStyle='#f7f3ea';ctx.fillRect(x,y,w,h);}
+function pageImg(n,alpha){
+  var im=img(n); paper(0,0,B.w,B.h);
+  if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(im,0,0,B.w,B.h);ctx.globalAlpha=1;}
+  else if(alpha==null){ctx.fillStyle='#b9ae98';ctx.font='600 14px sans-serif';ctx.textAlign='center';ctx.fillText('불러오는 중…',B.w/2,B.h/2);}
 }
-function prepare(dir){   /* dir=+1 다음, -1 이전 */
-  if(dir>0){setImg(fImg,cur);setImg(bImg,cur);setImg(uImg,cur+1);}
-  else{setImg(fImg,cur-1);setImg(bImg,cur-1);setImg(uImg,cur);}
-  leaf.classList.remove('idle');
-  leaf.style.transition='none';
-  setAngle(dir>0?0:-180);
+function halfPlane(M,n,side,L){   /* 직선(점 M, 법선 n)의 한쪽(side=+1: n 방향) 큰 다각형 경로 */
+  var t={x:-n.y,y:n.x}, s=side*L;
+  ctx.beginPath();
+  ctx.moveTo(M.x+t.x*L,M.y+t.y*L);
+  ctx.lineTo(M.x-t.x*L,M.y-t.y*L);
+  ctx.lineTo(M.x-t.x*L+n.x*s,M.y-t.y*L+n.y*s);
+  ctx.lineTo(M.x+t.x*L+n.x*s,M.y+t.y*L+n.y*s);
+  ctx.closePath();
 }
-function animate(from,to,done){
-  if(!DUR){setAngle(to);done();return;}
-  var t0=null, d=DUR*Math.max(.35,Math.abs(to-from)/180);
+function draw(){
+  var W=B.w,H=B.h;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,SW,SH);
+  ctx.translate(B.x,B.y);
+  /* 책 그림자 */
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore();
+
+  if(!turn){pageImg(cur);return;}
+
+  var C={x:W,y:H}, P=turn.P;
+  var dx=C.x-P.x, dy=C.y-P.y, len=Math.hypot(dx,dy);
+  if(len<0.5){pageImg(turn.pg);return;}
+  var n={x:dx/len,y:dy/len};                 /* P → C 방향(접혀 넘어가는 쪽) */
+  var M={x:(C.x+P.x)/2,y:(C.y+P.y)/2};
+  var L=(W+H)*3, prog=Math.min(1,len/(2*W));  /* 0(시작) ~ 1(다 넘어감) */
+
+  /* 1) 아래 쪽 전체 */
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();pageImg(turn.under);
+  /* 아래 쪽 위에 접힘선 따라 드리우는 그림자 */
+  var sh=ctx.createLinearGradient(M.x,M.y,M.x+n.x*W*0.35,M.y+n.y*W*0.35);
+  sh.addColorStop(0,'rgba(0,0,0,'+(0.38*(1-prog*0.6))+')');sh.addColorStop(1,'rgba(0,0,0,0)');
+  halfPlane(M,n,1,L);ctx.fillStyle=sh;ctx.fill();
+  ctx.restore();
+
+  /* 2) 아직 넘어가지 않은 부분(넘어가는 쪽의 앞면) */
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  halfPlane(M,n,-1,L);ctx.clip();
+  pageImg(turn.pg);
+  /* 접힘선 가까이 살짝 들려 어두워지는 느낌 */
+  var g1=ctx.createLinearGradient(M.x,M.y,M.x-n.x*W*0.18,M.y-n.y*W*0.18);
+  g1.addColorStop(0,'rgba(0,0,0,.16)');g1.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g1;ctx.fillRect(-L,-L,2*L,2*L);
+  ctx.restore();
+
+  /* 3) 접혀 넘어온 뒷면: 원래 C 쪽 부분을 접힘선에 대해 반사해서 그린다 */
+  var md=M.x*n.x+M.y*n.y;
+  ctx.save();
+  /* 뒷면이 앞면 위에 드리우는 그림자 */
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=26;
+  ctx.transform(1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,2*md*n.x,2*md*n.y);
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  halfPlane(M,n,1,L);ctx.fillStyle='#efe8da';ctx.fill();
+  ctx.shadowColor='transparent';
+  halfPlane(M,n,1,L);ctx.clip();
+  /* 앞 그림이 종이 뒤로 희미하게 비침 (반사되어 좌우가 뒤집힌 채) */
+  try{ctx.filter='blur(1.2px)';}catch(e){}
+  var im=img(turn.pg); if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=0.16;ctx.drawImage(im,0,0,W,H);ctx.globalAlpha=1;}
+  try{ctx.filter='none';}catch(e){}
+  /* 종이가 둥글게 휜 음영: 접힘선 쪽은 어둡고, 가운데는 밝게, 끝은 다시 살짝 어둡게 */
+  var far=Math.max(20,len*0.5);
+  var g2=ctx.createLinearGradient(M.x,M.y,M.x+n.x*far,M.y+n.y*far);
+  g2.addColorStop(0,'rgba(60,45,25,.30)');
+  g2.addColorStop(0.18,'rgba(255,255,255,.10)');
+  g2.addColorStop(0.55,'rgba(255,255,255,.28)');
+  g2.addColorStop(1,'rgba(90,70,40,.16)');
+  ctx.fillStyle=g2;ctx.fillRect(-L,-L,2*L,2*L);
+  ctx.restore();
+
+  /* 접힘선 하이라이트(살짝 흐린 선) */
+  ctx.save();ctx.beginPath();ctx.rect(-W,0,2*W,H);ctx.clip();
+  var t={x:-n.y,y:n.x};
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(M.x+t.x*L,M.y+t.y*L);ctx.lineTo(M.x-t.x*L,M.y-t.y*L);ctx.stroke();
+  ctx.restore();
+}
+
+/* ── 모서리 경로 ─────────────────────────────────────────
+   진행도 k(0~1)에 따라 모서리가 오른쪽 아래에서 들려 올라왔다가 왼쪽으로 내려앉는다 */
+function cornerAt(k){
+  var W=B.w,H=B.h;
+  return clampP({x:W-2*W*k, y:H-H*0.42*Math.sin(Math.PI*k)});
+}
+function clampP(P){   /* 종이는 책등(왼쪽 변)에 붙어 있으므로 모서리가 갈 수 있는 범위를 제한 */
+  var W=B.w,H=B.h;
+  var a={x:0,y:H}, d=Math.hypot(P.x-a.x,P.y-a.y);
+  if(d>W){P={x:a.x+(P.x-a.x)*W/d,y:a.y+(P.y-a.y)*W/d};}
+  var b={x:0,y:0}, D=Math.hypot(W,H); d=Math.hypot(P.x-b.x,P.y-b.y);
+  if(d>D){P={x:b.x+(P.x-b.x)*D/d,y:b.y+(P.y-b.y)*D/d};}
+  if(P.y>H)P.y=H;
+  return P;
+}
+function progOf(P){return Math.max(0,Math.min(1,(B.w-P.x)/(2*B.w)));}
+
+/* turn 시작: dir=+1 이면 현재 쪽이 넘어가고 아래는 다음 쪽 / -1 이면 이전 쪽이 되돌아와 현재 쪽을 덮는다 */
+function begin(dir){
+  turn={dir:dir,pg:dir>0?cur:cur-1,under:dir>0?cur+1:cur,P:cornerAt(dir>0?0:1)};
+  img(turn.pg);img(turn.under);hideHint();
+}
+function finish(){
+  var d=turn.dir, done=turn.done; turn=null;
+  if(done)cur=cur+d;
+  preAround(cur);ui();draw();
+}
+/* k0 → k1 로 움직이기 (k: 0=덮임, 1=다 넘어감) */
+function run(k0,k1,ms,cb){
+  if(anim)cancelAnimationFrame(anim.raf);
+  if(RM)ms=1;
+  var y0=turn.P.y, base=cornerAt(k0).y;   /* 손가락으로 끌던 높이에서 자연스럽게 이어지도록 */
+  var a={t0:null,raf:0}; anim=a;
   function step(ts){
-    if(t0===null)t0=ts;
-    var k=Math.min(1,(ts-t0)/d), e=1-Math.pow(1-k,3);   /* ease-out */
-    setAngle(from+(to-from)*e);
-    if(k<1)requestAnimationFrame(step);else done();
+    if(a.t0===null)a.t0=ts;
+    var t=Math.min(1,(ts-a.t0)/ms), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 천천히 시작·천천히 끝 */
+    var k=k0+(k1-k0)*e, P=cornerAt(k);
+    P.y+= (y0-base)*(1-e);
+    turn.P=clampP(P); draw();
+    if(t<1)a.raf=requestAnimationFrame(step);else{anim=null;cb&&cb();}
   }
-  requestAnimationFrame(step);
+  a.raf=requestAnimationFrame(step);
 }
 function go(dir){
-  if(busy)return; var n=cur+dir; if(n<1||n>TOTAL)return;
-  busy=true; prepare(dir); hideHint();
-  if(RM){leaf.classList.add('idle');show(n);busy=false;return;}
-  animate(dir>0?0:-180, dir>0?-180:0, function(){show(n);busy=false;});
+  if(anim||drag)return; var n=cur+dir; if(n<1||n>TOTAL)return;
+  begin(dir);
+  var k0=dir>0?0:1, k1=dir>0?1:0;
+  run(k0,k1,T_BTN,function(){turn.done=true;finish();});
 }
-function jump(n){if(busy||n===cur||n<1||n>TOTAL)return;show(n);}
+function jump(n){if(anim||drag||n===cur||n<1||n>TOTAL)return;cur=n;turn=null;preAround(n);ui();draw();}
 
-/* ── 손가락/마우스로 끌어서 넘기기 ───────────────────────── */
-var drag=null;
-function local(e){   /* 회전 모드에서는 화면 좌표를 '돌아간 앱' 좌표로 바꾼다 */
-  var x=e.clientX, y=e.clientY;
-  return html.classList.contains('rot')?{x:y,y:window.innerWidth-x}:{x:x,y:y};
+/* ── 손가락/마우스로 끌기 ────────────────────────────────
+   왼쪽으로 밀면 다음 쪽, 오른쪽으로 밀면 이전 쪽. 손가락이 닿아 있는 동안 모서리가 따라오고,
+   멈추면 그 자리에 머문다. 놓을 때 빠르게 튕겼으면 빨리 넘기고, 아니면 절반 이상일 때 넘긴다. */
+function local(e){   /* 회전 모드에서는 화면 좌표를 '돌아간 앱' 좌표로 바꾼 뒤, 책 왼쪽 위 기준 좌표로 */
+  var x=e.clientX, y=e.clientY, ax, ay;
+  if(html.classList.contains('rot')){ax=y;ay=window.innerWidth-x;}else{ax=x;ay=y;}
+  return {x:ax-stage.offsetLeft-B.x, y:ay-stage.offsetTop-B.y};
 }
-function bw(){return book.getBoundingClientRect()[html.classList.contains('rot')?'height':'width'];}
 stage.addEventListener('pointerdown',function(e){
-  if(busy||e.target.closest('.nav,#toc'))return;
+  if(e.target.closest('.nav,#toc'))return;
   if($('toc').classList.contains('on')){toggleToc(false);return;}
-  if(e.pointerType==='mouse')e.preventDefault();   /* 브라우저 기본 끌기(이미지·글자 선택)가 끼어들면 pointercancel 로 끊긴다 */
-  var p=local(e); drag={x0:p.x,y0:p.y,dir:0,a:0,moved:false,id:e.pointerId};
+  if(e.pointerType==='mouse')e.preventDefault();   /* 브라우저 기본 끌기가 끼어들면 pointercancel 로 끊긴다 */
+  var p=local(e);
+  if(anim){   /* 넘어가는 중에 잡으면 그 자리에서 이어서 끈다 */
+    cancelAnimationFrame(anim.raf);anim=null;
+    drag={f0:p,P0:{x:turn.P.x,y:turn.P.y},hist:[{x:p.x,t:performance.now()}],moved:true,dir:turn.dir};
+  }else drag={f0:p,P0:null,hist:[{x:p.x,t:performance.now()}],moved:false,dir:0};
   try{stage.setPointerCapture(e.pointerId);}catch(_){}
 });
 stage.addEventListener('pointermove',function(e){
-  if(!drag)return; var p=local(e), dx=p.x-drag.x0;
+  if(!drag)return; var p=local(e), dx=p.x-drag.f0.x, dy=p.y-drag.f0.y;
+  drag.hist.push({x:p.x,t:performance.now()}); if(drag.hist.length>6)drag.hist.shift();
   if(!drag.dir){
     if(Math.abs(dx)<8)return;
     var dir=dx<0?1:-1; if(cur+dir<1||cur+dir>TOTAL){drag=null;return;}
-    drag.dir=dir; drag.moved=true; prepare(dir); hideHint();
+    drag.dir=dir; drag.moved=true; begin(dir); drag.P0={x:turn.P.x,y:turn.P.y};
   }
-  var w=bw(), k=Math.max(0,Math.min(1,Math.abs(dx)/(w*0.9)));
-  drag.a=drag.dir>0?-180*k:-180*(1-k);
-  if(drag.dir>0&&dx>0)drag.a=0; if(drag.dir<0&&dx<0)drag.a=-180;
-  setAngle(drag.a);
+  /* 모서리는 손가락이 움직인 만큼(가로는 2배: 손가락이 쪽 너비만큼 가면 다 넘어감) 따라온다 */
+  var k=progOf(drag.P0)+(-dx)/(B.w);           /* 진행도 */
+  k=Math.max(0,Math.min(1,k));
+  var P=cornerAt(k); P.y+=dy*0.6;
+  turn.P=clampP(P); draw();
 });
 function endDrag(e){
   if(!drag)return; var d=drag; drag=null;
   if(!d.moved){   /* 끌지 않고 눌렀다 뗐으면: 왼쪽 1/3 이전, 나머지 다음 */
-    var p=local(e), r=book.getBoundingClientRect(), rot=html.classList.contains('rot');
-    var left=rot?r.top:r.left, width=rot?r.height:r.width;
-    var rel=(p.x-left)/width; if(rel<0.33)go(-1);else go(1); return;
+    var p=local(e); if(p.x<B.w*0.33)go(-1);else go(1); return;
   }
-  busy=true;
-  var forward=d.dir>0?(d.a<-55):(d.a<-125);   /* 충분히 끌었으면 넘김 완료, 아니면 제자리 */
-  var target=d.dir>0?(forward?-180:0):(forward?-180:0);
-  var n=d.dir>0?(forward?cur+1:cur):(forward?cur:cur-1);
-  animate(d.a,target,function(){show(n);busy=false;});
+  if(!turn)return;
+  var h=d.hist, v=0;
+  if(h.length>1){var a=h[0],b=h[h.length-1];v=(b.x-a.x)/Math.max(1,b.t-a.t);}   /* px/ms, 왼쪽이 음수 */
+  var k=progOf(turn.P);
+  var flick=Math.abs(v)>0.45;
+  var forward=flick?(v<0):(k>0.5);   /* forward=true 면 다 넘김(k→1), 아니면 덮임(k→0) */
+  var target=forward?1:0, rest=Math.abs(target-k);
+  var ms=flick?Math.max(260,T_FLICK*rest*1.4):Math.max(300,T_RELEASE*rest*1.6);
+  run(k,target,ms,function(){
+    turn.done=(turn.dir>0)?forward:!forward;   /* 이전 쪽 넘김은 '덮임(k→0)'이 완료 */
+    finish();
+  });
 }
 stage.addEventListener('pointerup',endDrag);
-stage.addEventListener('pointercancel',function(){if(drag&&drag.moved){busy=true;var d=drag;drag=null;animate(d.a,d.dir>0?0:-180,function(){show(cur);busy=false;});}else drag=null;});
-
+stage.addEventListener('pointercancel',function(e){if(drag&&drag.moved)endDrag(e);else drag=null;});
 stage.addEventListener('dragstart',function(e){e.preventDefault();});
+
 $('prev').onclick=function(){go(-1);};
 $('next').onclick=function(){go(1);};
 document.addEventListener('keydown',function(e){
@@ -270,7 +376,6 @@ $('tocBtn').onclick=function(e){e.stopPropagation();toggleToc();};
    실제로 폰을 가로로 돌리면 회전 없이 그대로. '가로 회전' 버튼으로 끄고 켤 수 있다. */
 var rotOn=store.get('toonDay2.rot')!=='0';
 var touch=window.matchMedia&&matchMedia('(hover: none) and (pointer: coarse)').matches;
-var RATIO=1680/945;
 function fit(){
   var vw=window.innerWidth, vh=window.innerHeight;
   var rot=rotOn&&touch&&vh>vw;
@@ -280,9 +385,15 @@ function fit(){
   if(rot){app.style.width=vh+'px';app.style.height=vw+'px';app.style.left=vw+'px';app.style.top='0px';}
   else{app.style.width='';app.style.height='';app.style.left='';app.style.top='';}
   var appH=rot?vw:vh; html.classList.toggle('short',appH<520);
-  var W=stage.clientWidth, H=stage.clientHeight, sm=appH<520||W<700, pad=sm?4:64;
-  var w=Math.min(W-pad*2, (H-(sm?4:28))*RATIO), h=w/RATIO;
-  book.style.width=Math.max(100,w)+'px'; book.style.height=Math.max(56,h)+'px';
+  SW=stage.clientWidth; SH=stage.clientHeight;
+  var sm=appH<520||SW<700, pad=sm?4:64;
+  var w=Math.min(SW-pad*2,(SH-(sm?4:28))*RATIO), h=w/RATIO;
+  w=Math.max(100,w); h=Math.max(56,h);
+  B={x:Math.round((SW-w)/2),y:Math.round((SH-h)/2),w:w,h:h};
+  DPR=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=Math.round(SW*DPR); cv.height=Math.round(SH*DPR);
+  cv.style.width=SW+'px'; cv.style.height=SH+'px';
+  draw();
 }
 $('rotBtn').onclick=function(){rotOn=!rotOn;store.set('toonDay2.rot',rotOn?'1':'0');fit();};
 window.addEventListener('resize',fit);
@@ -301,11 +412,12 @@ $('fsBtn').onclick=function(){
 document.addEventListener('fullscreenchange',function(){setTimeout(fit,200);});
 
 /* 안내 문구는 처음 한 번 넘기면 사라진다 */
-var hintT=setTimeout(hideHint,6000);
+var hintT=setTimeout(hideHint,7000);
 function hideHint(){clearTimeout(hintT);$('hint').classList.add('off');}
 
-fit(); show(cur);
-window.TOON={go:go,jump:jump,setAngle:setAngle,prepare:prepare};   /* 점검용 */
+preAround(cur); ui(); fit();
+/* 점검용: 넘기는 중간 모습 고정 */
+window.TOON={go:go,jump:jump,peek:function(dir,k){begin(dir);turn.P=cornerAt(k);draw();},state:function(){return {cur:cur,turn:!!turn,anim:!!anim};}};
 })();
 </script>
 </body>
