@@ -14,6 +14,13 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://comdoctor76-droid.github.io/Self-Directed-Learning/toon-day2.html">
 <meta name="theme-color" content="#14161c">
+<!-- 홈 화면에 추가해서 열면 주소창 없이 전체화면(앱처럼) -->
+<link rel="manifest" href="assets/toon/day2/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="활동편 코믹북">
+<link rel="apple-touch-icon" href="assets/toon/day2/icon-180.png">
 <title>2일차 '활동' 이해하기 · 만화</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -114,6 +121,17 @@ html.short #menuTab{height:24px;font-size:11.5px;padding:0 13px 1px}
 html.short #toc,html.short #jump{top:46px}
 #toc{max-height:calc(100% - 100px)}
 /* 카카오톡 안에서 열렸을 때: 기본 브라우저로 열기 안내 (회전하지 않는 바깥 층) */
+/* 홈 화면 앱으로 열었을 때 노치·홈 막대 피하기 (회전 모드 제외) */
+html.standalone:not(.rot) #app{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* 아이폰: 주소창 없이 보는 방법 안내 */
+#a2hs{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;width:min(420px,calc(100% - 24px));background:#22262f;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:none;color:var(--tx)}
+#a2hs.on{display:block}
+#a2hs h2{font-size:15px;font-weight:800;margin-bottom:8px}
+#a2hs ol{margin:0 0 12px 18px;font-size:13.5px;line-height:1.7;color:#cfd5df}
+#a2hs ol b{color:var(--or)}
+#a2hs .row{display:flex;gap:8px}
+#a2hs button{flex:1;height:38px;border-radius:10px;border:0;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.08);color:var(--tx)}
+#a2hs button.ok{background:var(--or);color:#fff}
 #ext{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
 #ext.on{display:flex}
 #ext .box{width:min(340px,100%);background:#22262f;border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -125,6 +143,11 @@ html.short #toc,html.short #jump{top:46px}
 </style>
 </head>
 <body>
+<div id="a2hs" role="dialog" aria-labelledby="a2hsT">
+  <h2 id="a2hsT">주소창 없이 꽉 찬 화면으로 보려면</h2>
+  <ol><li>브라우저의 <b>공유 버튼(⬆︎)</b>을 누르고</li><li><b>'홈 화면에 추가'</b>를 고른 뒤</li><li>홈 화면에 생긴 <b>'활동편 코믹북'</b> 아이콘으로 여세요.</li></ol>
+  <div class="row"><button type="button" class="ok" id="a2hsOk">알겠어요</button><button type="button" id="a2hsNo">다시 보지 않기</button></div>
+</div>
 <div id="ext" role="dialog" aria-modal="true" aria-labelledby="extT"><div class="box">
   <h2 id="extT">기본 브라우저로 열까요?</h2>
   <p>카카오톡 안에서는 화면이 좁고 전체화면이 안 될 수 있어요.<br>사파리·크롬 같은 기본 브라우저에서 보면 더 크게 볼 수 있습니다.</p>
@@ -644,17 +667,49 @@ $('rotBtn').onclick=function(){rotOn=!rotOn;store.set('toonDay2.rot',rotOn?'1':'
 window.addEventListener('resize',fit);
 window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
 
-/* 전체화면 — 안드로이드 크롬은 이때 실제 가로 고정까지 시도 */
+/* 전체화면 — 안드로이드 크롬은 이때 실제 가로 고정까지 시도.
+   아이폰은 웹페이지가 주소창을 숨길 수 없으므로(애플 정책) '홈 화면에 추가' 방법을 안내한다 */
+var FS_REQ=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+var STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches));
+html.classList.toggle('standalone',STANDALONE);
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function goFull(){
+  if(!FS_REQ||isFull())return;
+  try{
+    Promise.resolve(FS_REQ.call(document.documentElement)).then(function(){
+      if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});
+    }).catch(function(){}).then(function(){setTimeout(fit,300);});
+  }catch(e){}
+}
 $('fsBtn').onclick=function(){
-  var d=document, el=d.documentElement;
-  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
-  var req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(!req){fit();return;}
-  Promise.resolve(req.call(el)).then(function(){
-    if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});
-  }).catch(function(){}).then(function(){setTimeout(fit,300);});
+  var d=document;
+  if(isFull()){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+  if(!FS_REQ){showA2hs(true);return;}
+  goFull();
 };
+/* 휴대폰·태블릿: 처음 화면을 만지는 순간 자동으로 전체화면(브라우저가 '사용자 동작' 때만 허용) */
+var autoFullDone=false;
+function autoFull(){
+  if(autoFullDone||!touch||STANDALONE)return; autoFullDone=true;
+  if(!FS_REQ||isFull())return;
+  if(drag&&!drag.moved)drag=null;   /* 전체화면으로 바뀌는 첫 탭은 쪽을 넘기지 않는다 */
+  goFull();
+}
+stage.addEventListener('pointerup',autoFull,true);
+/* 아이폰 안내 */
+var IOS=/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&touch);
+function showA2hs(force){
+  if(!force){
+    if(!IOS||FS_REQ||STANDALONE||/KAKAO/i.test(navigator.userAgent))return;
+    try{if(localStorage.getItem('toonA2hsNo')==='1'||sessionStorage.getItem('toonA2hsSeen')==='1')return;}catch(e){}
+  }
+  $('a2hs').classList.add('on');
+}
+$('a2hsOk').onclick=function(){$('a2hs').classList.remove('on');try{sessionStorage.setItem('toonA2hsSeen','1');}catch(e){}};
+$('a2hsNo').onclick=function(){$('a2hs').classList.remove('on');try{localStorage.setItem('toonA2hsNo','1');}catch(e){}};
+setTimeout(function(){showA2hs(false);},1500);
 document.addEventListener('fullscreenchange',function(){setTimeout(fit,200);});
+document.addEventListener('webkitfullscreenchange',function(){setTimeout(fit,200);});
 
 /* 안내 문구는 처음 한 번 넘기면 사라진다 */
 var hintT=setTimeout(hideHint,7000);

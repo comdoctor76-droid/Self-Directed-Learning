@@ -1,0 +1,14 @@
+{
+ "name": "27년 Hi-Fit과정 2일차 '활동'편 코믹북",
+ "short_name": "활동편 코믹북",
+ "start_url": "../../../toon-day2.html",
+ "scope": "../../../",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#14161c",
+ "theme_color": "#14161c",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+ ]
+}
