@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <!-- 카톡 등으로 링크를 보냈을 때 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="27년 Hi-Fit과정 2일차 '활동'편 코믹북">
@@ -644,7 +646,15 @@ window.TOON={go:go,jump:jump,peek:function(dir,k){begin(dir);turn.P=cornerAt(k);
 /* 카카오톡 인앱 브라우저 → 기본 브라우저(안드로이드: 기본 브라우저/크롬, 아이폰: 사파리)로 열기 */
 (function(){
   var ua=navigator.userAgent||'', el=document.getElementById('ext');
-  if(!/KAKAOTALK/i.test(ua))return;
+  var inKakao=/KAKAOTALK|KAKAOSTORY|KAKAO/i.test(ua);
+  /* 점검용: 주소에 ?ua 를 붙이면 이 기기가 보내는 정보와 판정 결과를 화면에 보여 준다 */
+  if(/[?&]ua\b/.test(location.search)){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;background:#fff;color:#111;font:12px/1.4 monospace;padding:10px;border-radius:10px;word-break:break-all';
+    d.textContent='카카오톡 판정: '+(inKakao?'예':'아니오')+' | '+ua;
+    document.body.appendChild(d);
+  }
+  if(!inKakao)return;
   try{if(sessionStorage.getItem('toonExtNo')==='1')return;}catch(e){}
   el.classList.add('on');
   window.TOON_EXT_URL=function(){return 'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);};
