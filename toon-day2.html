@@ -671,12 +671,10 @@ window.TOON={go:go,jump:jump,peek:function(dir,k){begin(dir);turn.P=cornerAt(k);
 (function(){
   var ua=navigator.userAgent||'', el=document.getElementById('ext');
   var inKakao=/KAKAOTALK|KAKAOSTORY|KAKAO/i.test(ua);
-  /* 점검용: 주소에 ?ua 를 붙이면 이 기기가 보내는 정보와 판정 결과를 화면에 보여 준다 */
+  /* 예전 점검용 주소(?ua)로 들어왔으면 주소에서 지운다 */
   if(/[?&]ua\b/.test(location.search)){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;background:#fff;color:#111;font:12px/1.4 monospace;padding:10px;border-radius:10px;word-break:break-all';
-    d.textContent='카카오톡 판정: '+(inKakao?'예':'아니오')+' | '+ua;
-    document.body.appendChild(d);
+    try{var q=location.search.replace(/([?&])ua(=[^&]*)?(&|$)/,function(m,p1,p2,p3){return p3?p1:'';}).replace(/[?&]$/,'');
+      history.replaceState(null,'',location.pathname+q+location.hash);}catch(e){}
   }
   if(!inKakao)return;
   try{if(sessionStorage.getItem('toonExtNo')==='1')return;}catch(e){}
