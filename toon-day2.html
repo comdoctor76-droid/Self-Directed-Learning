@@ -124,51 +124,68 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 
 /* ── 넘김 속도 (ms) ─────────────────────────────────────── */
-var T_BTN=1900;     /* 버튼·키·탭으로 한 장 넘길 때 (이전보다 약 3배 느리게) */
+var T_BTN=1900;     /* 버튼·키·탭으로 한 장 넘길 때 */
 var T_FLICK=650;    /* 손가락으로 휙 넘겼을 때 남은 부분 */
 var T_RELEASE=1100; /* 손가락을 천천히 끌다 놓았을 때 남은 부분(전체 기준) */
 
-/* ── 이미지 ─────────────────────────────────────────────── */
+/* ── 쪽 번호 체계 ─────────────────────────────────────────
+   0 = 앞표지, 1~TOTAL = 만화 쪽.  cur = 오른쪽에 펼쳐진 쪽.
+   왼쪽에는 앞서 넘긴 종이가 남아 있다(cur-1 쪽, 표지를 넘긴 직후엔 표지 안쪽 면).
+   종이 s 를 넘길 때: 앞면 = s 쪽, 넘어가 왼쪽에 놓이는 면 = s 쪽(읽을 수 있게), 그 아래 오른쪽 = s+1 쪽. */
 var cache={};
 function img(n){
-  if(n<1||n>TOTAL)return null;
-  if(!cache[n]){var im=new Image();im.decoding='async';im.onload=function(){if(!anim&&!drag)draw();};im.src=src(n);cache[n]=im;}
+  if(n<0||n>TOTAL)return null;
+  if(!cache[n]){var im=new Image();im.decoding='async';im.onload=function(){if(!anim&&!drag)draw();};im.src=n===0?DIR+'cover.webp':src(n);cache[n]=im;}
   return cache[n];
 }
-function preAround(n){for(var d=-1;d<=3;d++)img(n+d);}
+function preAround(n){for(var d=-2;d<=3;d++)img(n+d);}
 
 /* ── 상태 ─────────────────────────────────────────────── */
-var cur=1;
-var turn=null;   /* 넘기는 중: {pg:넘어가는 쪽, under:아래 쪽, dir:+1/-1, P:{x,y}} */
+var turn=null;   /* 넘기는 중: {s:넘어가는 종이, dir:+1/-1, P:{x,y}} */
 var anim=null, drag=null;
-function fromHash(){var m=/p=(\d+)/.exec(location.hash);return m?+m[1]:0;}
-cur=fromHash()||+(store.get('toonDay2.p')||1)||1;
-cur=Math.max(1,Math.min(TOTAL,cur));
+function fromHash(){var m=/p=(\d+)/.exec(location.hash);return m?+m[1]:null;}
+var cur=fromHash(); if(cur===null)cur=0;   /* 링크에 쪽 지정이 없으면 표지부터 */
+cur=Math.max(0,Math.min(TOTAL,cur));
 
 function ui(){
-  $('cnt').textContent=cur+' / '+TOTAL;
-  $('prev').disabled=cur<=1; $('next').disabled=cur>=TOTAL;
-  $('part').textContent=partOf(cur).t;
-  $('barI').style.width=(TOTAL>1?(cur-1)/(TOTAL-1)*100:100)+'%';
+  $('cnt').textContent=cur===0?'표지':(cur+' / '+TOTAL);
+  $('prev').disabled=cur<=0; $('next').disabled=cur>=TOTAL;
+  $('part').textContent=cur===0?"27년 Hi-Fit과정 2일차 '활동'편 코믹북":partOf(cur).t;
+  $('barI').style.width=(cur/TOTAL*100)+'%';
   try{history.replaceState(null,'','#p='+cur);}catch(e){}
-  store.set('toonDay2.p',cur);
-  [].forEach.call($('toc').children,function(b){b.classList.toggle('cur',+b.getAttribute('data-p')===partOf(cur).p);});
+  [].forEach.call($('toc').children,function(b){b.classList.toggle('cur',cur>0&&+b.getAttribute('data-p')===partOf(cur).p);});
 }
 
-/* ── 배치: 책(한 쪽) 위치·크기 ───────────────────────────── */
-var B={x:0,y:0,w:100,h:56}, DPR=1, SW=0, SH=0;
+/* ── 배치 ────────────────────────────────────────────────
+   O = 책등 위쪽 점(화면 좌표), W·H = 한 쪽 크기, TK = 책 두께 최대값 */
+var O={x:0,y:0}, W=100, H=56, TK=8, DPR=1, SW=0, SH=0;
 var RATIO=1680/945;
 
-/* ── 그리기 ───────────────────────────────────────────────
-   쪽 좌표: (0,0)=왼쪽 위(책등 위), (W,H)=오른쪽 아래 모서리.
-   넘길 때 오른쪽 아래 모서리 C=(W,H)가 P로 끌려온다.
-   접힘선 = 선분 CP 의 수직이등분선. C 쪽(접혀 넘어간 부분)은 P 쪽으로 반사되어 보인다. */
-function paper(x,y,w,h){ctx.fillStyle='#f7f3ea';ctx.fillRect(x,y,w,h);}
-function pageImg(n,alpha){
-  var im=img(n); paper(0,0,B.w,B.h);
-  if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(im,0,0,B.w,B.h);ctx.globalAlpha=1;}
-  else if(alpha==null){ctx.fillStyle='#b9ae98';ctx.font='600 14px sans-serif';ctx.textAlign='center';ctx.fillText('불러오는 중…',B.w/2,B.h/2);}
+/* ── 그리기 도구 ──────────────────────────────────────── */
+var PAPER='#f7f3ea';
+function drawFace(n,x,mirror,alpha){   /* n 쪽 그림을 [x,x+W]×[0,H] 에. n=-1 은 표지 안쪽 */
+  ctx.save();
+  if(mirror){ctx.translate(2*x+W,0);ctx.scale(-1,1);}
+  if(n===-1){insideCover(x);ctx.restore();return;}
+  ctx.fillStyle=PAPER;ctx.fillRect(x,0,W,H);
+  var im=img(n);
+  if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(im,x,0,W,H);}
+  else if(alpha==null){ctx.fillStyle='#b9ae98';ctx.font='600 14px sans-serif';ctx.textAlign='center';ctx.fillText('불러오는 중…',x+W/2,H/2);}
+  ctx.restore();
 }
+function insideCover(x){   /* 앞표지 안쪽 면 */
+  ctx.fillStyle='#b3151b';ctx.fillRect(x,0,W,H);
+  ctx.strokeStyle='rgba(255,210,31,.55)';ctx.lineWidth=Math.max(1,W*0.004);
+  ctx.strokeRect(x+W*0.05,H*0.07,W*0.9,H*0.86);
+  ctx.fillStyle='rgba(255,255,255,.88)';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='800 '+Math.round(W*0.042)+"px 'Pretendard Variable',Pretendard,sans-serif";
+  ctx.fillText("27년 Hi-Fit과정",x+W/2,H*0.44);
+  ctx.font='700 '+Math.round(W*0.03)+"px 'Pretendard Variable',Pretendard,sans-serif";
+  ctx.fillStyle='rgba(255,210,31,.9)';
+  ctx.fillText("2일차 '활동'편 코믹북",x+W/2,H*0.56);
+}
+function frontOf(s){return s;}          /* 앞면 */
+function backOf(s){return s===0?-1:s;}  /* 넘어가 왼쪽에 놓이는 면 */
 function halfPlane(M,n,side,L){   /* 직선(점 M, 법선 n)의 한쪽(side=+1: n 방향) 큰 다각형 경로 */
   var t={x:-n.y,y:n.x}, s=side*L;
   ctx.beginPath();
@@ -178,80 +195,135 @@ function halfPlane(M,n,side,L){   /* 직선(점 M, 법선 n)의 한쪽(side=+1: 
   ctx.lineTo(M.x+t.x*L+n.x*s,M.y+t.y*L+n.y*s);
   ctx.closePath();
 }
-function draw(){
-  var W=B.w,H=B.h;
-  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,SW,SH);
-  ctx.translate(B.x,B.y);
-  /* 책 그림자 */
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore();
+/* 종이 더미(책 두께): side=+1 오른쪽, -1 왼쪽. t = 두께(px) */
+function stack(side,t){
+  if(t<0.4)return;
+  var dy=t*0.55, x0=side>0?0:-W, ex=side>0?W:-W;   /* ex = 바깥 모서리 x */
+  ctx.save();
+  /* 옆면·아랫면 덩어리 */
+  ctx.fillStyle='#e4dccb';
+  ctx.beginPath();
+  ctx.moveTo(ex,0);ctx.lineTo(ex+side*t,dy);ctx.lineTo(ex+side*t,H+dy);ctx.lineTo(0,H+dy);ctx.lineTo(0,H);ctx.lineTo(ex,H);ctx.closePath();ctx.fill();
+  /* 종이 결(가는 줄) */
+  var n=Math.max(1,Math.round(t/1.6));
+  ctx.strokeStyle='rgba(120,100,70,.28)';ctx.lineWidth=0.6;
+  for(var i=1;i<=n;i++){
+    var f=i/(n+1), ox=side*t*f, oy=dy*f;
+    ctx.beginPath();ctx.moveTo(ex+ox,oy);ctx.lineTo(ex+ox,H+oy);ctx.lineTo(0,H+oy);ctx.stroke();
+  }
+  /* 바깥 테두리 그늘 */
+  ctx.strokeStyle='rgba(70,55,35,.45)';ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.moveTo(ex+side*t,dy);ctx.lineTo(ex+side*t,H+dy);ctx.lineTo(0,H+dy);ctx.stroke();
+  ctx.restore();
+}
 
-  if(!turn){pageImg(cur);return;}
+/* ── 그리기 ───────────────────────────────────────────────
+   좌표: (0,0)=책등 위, 오른쪽 쪽 = [0,W]×[0,H], 왼쪽 쪽 = [-W,0]×[0,H].
+   넘길 때 오른쪽 아래 모서리 C=(W,H)가 P로 끌려온다. 접힘선 = 선분 CP 의 수직이등분선.
+   k=1 이면 P=(-W,H): 종이가 왼쪽 쪽 자리에 정확히 내려앉는다. */
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,SW,SH);
+  var k=turn?progOf(turn.P):0;
+  var s=turn?turn.s:cur;
+  var turned=turn?turn.s+k:cur;            /* 왼쪽으로 넘어간 종이 수(표지 포함) */
+  var tL=TK*turned/(TOTAL+1), tR=TK*(TOTAL+1-turned)/(TOTAL+1);
+  /* 표지만 보일 땐(덮인 책) 표지가 가운데 오도록 책을 옮긴다 */
+  var shift=curShift();
+  ctx.translate(O.x+shift,O.y);
+  var leftN=turn?s-1:cur-1, openL=leftN>=0;   /* 왼쪽에 놓인 종이가 있는가 */
+
+  /* 책 그림자 */
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40;ctx.shadowOffsetY=16;ctx.fillStyle='#222';
+  ctx.fillRect(openL?-W:0,0,openL?2*W:W,H);ctx.restore();
+
+  /* 양쪽 종이 더미 */
+  if(openL)stack(-1,tL);
+  stack(1,tR);
+
+  /* 왼쪽에 이미 넘겨진 쪽 */
+  if(openL)drawFace(backOf(leftN),-W,false);
+  /* 오른쪽: 넘기는 중이면 그 아래 쪽, 아니면 현재 쪽 */
+  if(!turn){drawFace(frontOf(cur),0,false);gutter(openL);return;}
+  if(s+1<=TOTAL)drawFace(frontOf(s+1),0,false);
 
   var C={x:W,y:H}, P=turn.P;
   var dx=C.x-P.x, dy=C.y-P.y, len=Math.hypot(dx,dy);
-  if(len<0.5){pageImg(turn.pg);return;}
-  var n={x:dx/len,y:dy/len};                 /* P → C 방향(접혀 넘어가는 쪽) */
+  if(len<0.5){drawFace(frontOf(s),0,false);gutter(openL);return;}
+  var n={x:dx/len,y:dy/len};
   var M={x:(C.x+P.x)/2,y:(C.y+P.y)/2};
-  var L=(W+H)*3, prog=Math.min(1,len/(2*W));  /* 0(시작) ~ 1(다 넘어감) */
+  var L=(W+H)*4;
 
-  /* 1) 아래 쪽 전체 */
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();pageImg(turn.under);
-  /* 아래 쪽 위에 접힘선 따라 드리우는 그림자 */
+  /* 1) 오른쪽 아래 쪽 위에 접힘선 따라 드리우는 그림자 */
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   var sh=ctx.createLinearGradient(M.x,M.y,M.x+n.x*W*0.35,M.y+n.y*W*0.35);
-  sh.addColorStop(0,'rgba(0,0,0,'+(0.38*(1-prog*0.6))+')');sh.addColorStop(1,'rgba(0,0,0,0)');
+  sh.addColorStop(0,'rgba(0,0,0,'+(0.38*(1-k*0.6))+')');sh.addColorStop(1,'rgba(0,0,0,0)');
   halfPlane(M,n,1,L);ctx.fillStyle=sh;ctx.fill();
   ctx.restore();
+  gutter(openL);
 
-  /* 2) 아직 넘어가지 않은 부분(넘어가는 쪽의 앞면) */
+  /* 2) 아직 넘어가지 않은 부분(넘어가는 종이의 앞면) */
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   halfPlane(M,n,-1,L);ctx.clip();
-  pageImg(turn.pg);
-  /* 접힘선 가까이 살짝 들려 어두워지는 느낌 */
+  drawFace(frontOf(s),0,false);
   var g1=ctx.createLinearGradient(M.x,M.y,M.x-n.x*W*0.18,M.y-n.y*W*0.18);
   g1.addColorStop(0,'rgba(0,0,0,.16)');g1.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g1;ctx.fillRect(-L,-L,2*L,2*L);
   ctx.restore();
 
-  /* 3) 접혀 넘어온 뒷면: 원래 C 쪽 부분을 접힘선에 대해 반사해서 그린다 */
+  /* 3) 접혀 넘어온 면: 접힘선에 대해 반사. 넘어가는 동안은 희미하다가 내려앉을수록 또렷해진다 */
   var md=M.x*n.x+M.y*n.y;
+  var land=Math.max(0,Math.min(1,(k-0.55)/0.45)); land=land*land*(3-2*land);
   ctx.save();
-  /* 뒷면이 앞면 위에 드리우는 그림자 */
-  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=26;
+  ctx.shadowColor='rgba(0,0,0,'+(0.35*(1-land))+')';ctx.shadowBlur=26;
   ctx.transform(1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,2*md*n.x,2*md*n.y);
   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
-  halfPlane(M,n,1,L);ctx.fillStyle='#efe8da';ctx.fill();
+  halfPlane(M,n,1,L);ctx.fillStyle=backOf(s)===-1?'#b3151b':'#efe8da';ctx.fill();
   ctx.shadowColor='transparent';
   halfPlane(M,n,1,L);ctx.clip();
-  /* 앞 그림이 종이 뒤로 희미하게 비침 (반사되어 좌우가 뒤집힌 채) */
-  try{ctx.filter='blur(1.2px)';}catch(e){}
-  var im=img(turn.pg); if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=0.16;ctx.drawImage(im,0,0,W,H);ctx.globalAlpha=1;}
+  /* 반사되면 좌우가 바로 보이도록 미리 좌우를 뒤집어 그린다 */
+  if(land<0.98){try{ctx.filter='blur('+(1.2*(1-land)).toFixed(2)+'px)';}catch(e){}}
+  drawFace(backOf(s),0,true,0.16+0.84*land);
   try{ctx.filter='none';}catch(e){}
-  /* 종이가 둥글게 휜 음영: 접힘선 쪽은 어둡고, 가운데는 밝게, 끝은 다시 살짝 어둡게 */
-  var far=Math.max(20,len*0.5);
-  var g2=ctx.createLinearGradient(M.x,M.y,M.x+n.x*far,M.y+n.y*far);
-  g2.addColorStop(0,'rgba(60,45,25,.30)');
-  g2.addColorStop(0.18,'rgba(255,255,255,.10)');
-  g2.addColorStop(0.55,'rgba(255,255,255,.28)');
-  g2.addColorStop(1,'rgba(90,70,40,.16)');
-  ctx.fillStyle=g2;ctx.fillRect(-L,-L,2*L,2*L);
+  /* 종이가 둥글게 휜 음영 (내려앉으면 사라짐) */
+  var far=Math.max(20,len*0.5), a=1-land;
+  if(a>0.01){
+    var g2=ctx.createLinearGradient(M.x,M.y,M.x+n.x*far,M.y+n.y*far);
+    g2.addColorStop(0,'rgba(60,45,25,'+(0.30*a)+')');
+    g2.addColorStop(0.18,'rgba(255,255,255,'+(0.10*a)+')');
+    g2.addColorStop(0.55,'rgba(255,255,255,'+(0.28*a)+')');
+    g2.addColorStop(1,'rgba(90,70,40,'+(0.16*a)+')');
+    ctx.fillStyle=g2;ctx.fillRect(-L,-L,2*L,2*L);
+  }
   ctx.restore();
 
-  /* 접힘선 하이라이트(살짝 흐린 선) */
-  ctx.save();ctx.beginPath();ctx.rect(-W,0,2*W,H);ctx.clip();
-  var t={x:-n.y,y:n.x};
-  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(M.x+t.x*L,M.y+t.y*L);ctx.lineTo(M.x-t.x*L,M.y-t.y*L);ctx.stroke();
-  ctx.restore();
+  /* 접힘선 하이라이트 */
+  if(land<0.95){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    var t={x:-n.y,y:n.x};
+    ctx.strokeStyle='rgba(255,255,255,'+(0.35*(1-land))+')';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(M.x+t.x*L,M.y+t.y*L);ctx.lineTo(M.x-t.x*L,M.y-t.y*L);ctx.stroke();
+    ctx.restore();
+  }
+}
+/* 가운데 책등 골짜기 음영 */
+function gutter(openL){
+  var gw=W*0.06;
+  var g=ctx.createLinearGradient(0,0,gw,0);
+  g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(0.35,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,gw,H);
+  if(openL){
+    var g3=ctx.createLinearGradient(0,0,-gw,0);
+    g3.addColorStop(0,'rgba(0,0,0,.30)');g3.addColorStop(0.35,'rgba(0,0,0,.08)');g3.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g3;ctx.fillRect(-gw,0,gw,H);
+  }
 }
 
 /* ── 모서리 경로 ─────────────────────────────────────────
-   진행도 k(0~1)에 따라 모서리가 오른쪽 아래에서 들려 올라왔다가 왼쪽으로 내려앉는다 */
+   진행도 k(0~1): 오른쪽 아래에서 들려 올라왔다가 왼쪽 쪽 자리로 내려앉는다 */
 function cornerAt(k){
-  var W=B.w,H=B.h;
   return clampP({x:W-2*W*k, y:H-H*0.42*Math.sin(Math.PI*k)});
 }
-function clampP(P){   /* 종이는 책등(왼쪽 변)에 붙어 있으므로 모서리가 갈 수 있는 범위를 제한 */
-  var W=B.w,H=B.h;
+function clampP(P){   /* 종이는 책등(x=0)에 붙어 있으므로 모서리가 갈 수 있는 범위를 제한 */
   var a={x:0,y:H}, d=Math.hypot(P.x-a.x,P.y-a.y);
   if(d>W){P={x:a.x+(P.x-a.x)*W/d,y:a.y+(P.y-a.y)*W/d};}
   var b={x:0,y:0}, D=Math.hypot(W,H); d=Math.hypot(P.x-b.x,P.y-b.y);
@@ -259,54 +331,59 @@ function clampP(P){   /* 종이는 책등(왼쪽 변)에 붙어 있으므로 모
   if(P.y>H)P.y=H;
   return P;
 }
-function progOf(P){return Math.max(0,Math.min(1,(B.w-P.x)/(2*B.w)));}
+function progOf(P){return Math.max(0,Math.min(1,(W-P.x)/(2*W)));}
 
-/* turn 시작: dir=+1 이면 현재 쪽이 넘어가고 아래는 다음 쪽 / -1 이면 이전 쪽이 되돌아와 현재 쪽을 덮는다 */
+/* turn 시작: dir=+1 → 오른쪽 종이(cur)가 넘어감 / -1 → 왼쪽 종이(cur-1)가 되돌아옴 */
 function begin(dir){
-  turn={dir:dir,pg:dir>0?cur:cur-1,under:dir>0?cur+1:cur,P:cornerAt(dir>0?0:1)};
-  img(turn.pg);img(turn.under);hideHint();
+  var s=dir>0?cur:cur-1;
+  turn={dir:dir,s:s,P:cornerAt(dir>0?0:1)};
+  img(s-1);img(s);img(s+1);hideHint();
 }
 function finish(){
   var d=turn.dir, done=turn.done; turn=null;
   if(done)cur=cur+d;
   preAround(cur);ui();draw();
 }
-/* k0 → k1 로 움직이기 (k: 0=덮임, 1=다 넘어감) */
 function run(k0,k1,ms,cb){
   if(anim)cancelAnimationFrame(anim.raf);
   if(RM)ms=1;
-  var y0=turn.P.y, base=cornerAt(k0).y;   /* 손가락으로 끌던 높이에서 자연스럽게 이어지도록 */
+  var y0=turn.P.y, base=cornerAt(k0).y;
   var a={t0:null,raf:0}; anim=a;
   function step(ts){
     if(a.t0===null)a.t0=ts;
-    var t=Math.min(1,(ts-a.t0)/ms), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 천천히 시작·천천히 끝 */
+    var t=Math.min(1,(ts-a.t0)/ms), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     var k=k0+(k1-k0)*e, P=cornerAt(k);
-    P.y+= (y0-base)*(1-e);
+    P.y+=(y0-base)*(1-e);
     turn.P=clampP(P); draw();
     if(t<1)a.raf=requestAnimationFrame(step);else{anim=null;cb&&cb();}
   }
   a.raf=requestAnimationFrame(step);
 }
+function edgeMsg(dir){showHint(dir>0?'마지막 쪽입니다':'맨 앞 표지입니다');}
 function go(dir){
-  if(anim||drag)return; var n=cur+dir; if(n<1||n>TOTAL)return;
+  if(anim||drag)return; var n=cur+dir; if(n<0||n>TOTAL){edgeMsg(dir);return;}
   begin(dir);
-  var k0=dir>0?0:1, k1=dir>0?1:0;
-  run(k0,k1,T_BTN,function(){turn.done=true;finish();});
+  run(dir>0?0:1,dir>0?1:0,T_BTN,function(){turn.done=true;finish();});
 }
-function jump(n){if(anim||drag||n===cur||n<1||n>TOTAL)return;cur=n;turn=null;preAround(n);ui();draw();}
+function jump(n){if(anim||drag||n===cur||n<0||n>TOTAL)return;cur=n;turn=null;preAround(n);ui();draw();}
 
 /* ── 손가락/마우스로 끌기 ────────────────────────────────
    왼쪽으로 밀면 다음 쪽, 오른쪽으로 밀면 이전 쪽. 손가락이 닿아 있는 동안 모서리가 따라오고,
    멈추면 그 자리에 머문다. 놓을 때 빠르게 튕겼으면 빨리 넘기고, 아니면 절반 이상일 때 넘긴다. */
-function local(e){   /* 회전 모드에서는 화면 좌표를 '돌아간 앱' 좌표로 바꾼 뒤, 책 왼쪽 위 기준 좌표로 */
+function curShift(){   /* 덮인 책(표지)은 화면 가운데로 */
+  var c=SW/2-O.x-W/2;
+  if(turn&&turn.s===0)return c*(1-progOf(turn.P));
+  return (!turn&&cur===0)?c:0;
+}
+function local(e){   /* 회전 모드에서는 화면 좌표를 '돌아간 앱' 좌표로 바꾼 뒤, 책등 위 기준 좌표로 */
   var x=e.clientX, y=e.clientY, ax, ay;
   if(html.classList.contains('rot')){ax=y;ay=window.innerWidth-x;}else{ax=x;ay=y;}
-  return {x:ax-stage.offsetLeft-B.x, y:ay-stage.offsetTop-B.y};
+  return {x:ax-stage.offsetLeft-O.x-curShift(), y:ay-stage.offsetTop-O.y};
 }
 stage.addEventListener('pointerdown',function(e){
   if(e.target.closest('.nav,#toc'))return;
   if($('toc').classList.contains('on')){toggleToc(false);return;}
-  if(e.pointerType==='mouse')e.preventDefault();   /* 브라우저 기본 끌기가 끼어들면 pointercancel 로 끊긴다 */
+  if(e.pointerType==='mouse')e.preventDefault();
   var p=local(e);
   if(anim){   /* 넘어가는 중에 잡으면 그 자리에서 이어서 끈다 */
     cancelAnimationFrame(anim.raf);anim=null;
@@ -319,19 +396,19 @@ stage.addEventListener('pointermove',function(e){
   drag.hist.push({x:p.x,t:performance.now()}); if(drag.hist.length>6)drag.hist.shift();
   if(!drag.dir){
     if(Math.abs(dx)<8)return;
-    var dir=dx<0?1:-1; if(cur+dir<1||cur+dir>TOTAL){drag=null;return;}
+    var dir=dx<0?1:-1; if(cur+dir<0||cur+dir>TOTAL){drag=null;edgeMsg(dir);return;}
     drag.dir=dir; drag.moved=true; begin(dir); drag.P0={x:turn.P.x,y:turn.P.y};
   }
-  /* 모서리는 손가락이 움직인 만큼(가로는 2배: 손가락이 쪽 너비만큼 가면 다 넘어감) 따라온다 */
-  var k=progOf(drag.P0)+(-dx)/(B.w);           /* 진행도 */
+  /* 손가락이 쪽 너비만큼 가면 다 넘어감 */
+  var k=progOf(drag.P0)+(-dx)/W;
   k=Math.max(0,Math.min(1,k));
   var P=cornerAt(k); P.y+=dy*0.6;
   turn.P=clampP(P); draw();
 });
 function endDrag(e){
   if(!drag)return; var d=drag; drag=null;
-  if(!d.moved){   /* 끌지 않고 눌렀다 뗐으면: 왼쪽 1/3 이전, 나머지 다음 */
-    var p=local(e); if(p.x<B.w*0.33)go(-1);else go(1); return;
+  if(!d.moved){   /* 끌지 않고 눌렀다 뗐으면: 왼쪽 쪽이면 이전, 오른쪽 쪽이면 다음 */
+    var p=local(e); if(p.x<0)go(-1);else go(1); return;
   }
   if(!turn)return;
   var h=d.hist, v=0;
@@ -342,7 +419,7 @@ function endDrag(e){
   var target=forward?1:0, rest=Math.abs(target-k);
   var ms=flick?Math.max(260,T_FLICK*rest*1.4):Math.max(300,T_RELEASE*rest*1.6);
   run(k,target,ms,function(){
-    turn.done=(turn.dir>0)?forward:!forward;   /* 이전 쪽 넘김은 '덮임(k→0)'이 완료 */
+    turn.done=(turn.dir>0)?forward:!forward;
     finish();
   });
 }
@@ -357,11 +434,11 @@ document.addEventListener('keydown',function(e){
   var k=e.key;
   if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(1);}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(-1);}
-  else if(k==='Home'){e.preventDefault();jump(1);}
+  else if(k==='Home'){e.preventDefault();jump(0);}
   else if(k==='End'){e.preventDefault();jump(TOTAL);}
   else if(k==='Escape')toggleToc(false);
 });
-window.addEventListener('hashchange',function(){var n=fromHash();if(n&&n!==cur&&n<=TOTAL)jump(n);});
+window.addEventListener('hashchange',function(){var n=fromHash();if(n!==null&&n!==cur&&n<=TOTAL)jump(n);});
 
 /* ── 목차 ─────────────────────────────────────────────── */
 $('toc').innerHTML=PARTS.map(function(x){
@@ -386,10 +463,18 @@ function fit(){
   else{app.style.width='';app.style.height='';app.style.left='';app.style.top='';}
   var appH=rot?vw:vh; html.classList.toggle('short',appH<520);
   SW=stage.clientWidth; SH=stage.clientHeight;
-  var sm=appH<520||SW<700, pad=sm?4:64;
-  var w=Math.min(SW-pad*2,(SH-(sm?4:28))*RATIO), h=w/RATIO;
-  w=Math.max(100,w); h=Math.max(56,h);
-  B={x:Math.round((SW-w)/2),y:Math.round((SH-h)/2),w:w,h:h};
+  var sm=appH<520||SW<700, padX=sm?6:62, padY=sm?6:24;
+  /* 펼친 책 = 두 쪽 + 양옆 두께 */
+  var wFull=Math.min((SW-padX*2)/2.04,(SH-padY*2)*RATIO/1.03);
+  var wTall=Math.min((SH-padY*2)*RATIO/1.03,(SW-padX*2)*0.72);
+  if(sm&&wTall>wFull*1.15){
+    /* 휴대폰: 두 쪽을 다 넣으면 글씨가 너무 작다 → 지금 쪽(오른쪽)을 크게, 넘긴 쪽(왼쪽)은 화면 왼쪽에 일부만 */
+    W=Math.max(60,wTall); H=W/RATIO; TK=Math.max(3,Math.min(12,W*0.022));
+    O={x:Math.round(SW-padX-TK-W),y:Math.round((SH-H-TK*0.55)/2)};
+  }else{
+    W=Math.max(60,wFull); H=W/RATIO; TK=Math.max(3,Math.min(16,W*0.022));
+    O={x:Math.round(SW/2),y:Math.round((SH-H-TK*0.55)/2)};
+  }
   DPR=Math.min(2.5,window.devicePixelRatio||1);
   cv.width=Math.round(SW*DPR); cv.height=Math.round(SH*DPR);
   cv.style.width=SW+'px'; cv.style.height=SH+'px';
@@ -414,6 +499,7 @@ document.addEventListener('fullscreenchange',function(){setTimeout(fit,200);});
 /* 안내 문구는 처음 한 번 넘기면 사라진다 */
 var hintT=setTimeout(hideHint,7000);
 function hideHint(){clearTimeout(hintT);$('hint').classList.add('off');}
+function showHint(t){$('hint').textContent=t;$('hint').classList.remove('off');clearTimeout(hintT);hintT=setTimeout(hideHint,1600);}
 
 preAround(cur); ui(); fit();
 /* 점검용: 넘기는 중간 모습 고정 */
