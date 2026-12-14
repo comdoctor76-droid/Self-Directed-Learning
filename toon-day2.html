@@ -267,6 +267,19 @@ var RATIO=FOLD?840/945:1680/945;
 
 /* ── 그리기 도구 ──────────────────────────────────────── */
 var PAPER='#f7f3ea', FONT="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+/* 큰 그림을 화면 크기로 미리 줄여 둔 사본 — 매 프레임 큰 이미지를 줄여 그리면 아이폰에서 끊긴다 */
+var SCC={}, SCN=[];
+function scaled(f,im){
+  var key=f.k+'|'+(f.part||0)+'|'+Math.round(W)+'x'+Math.round(H)+'@'+DPR;
+  var c=SCC[key]; if(c)return c;
+  c=document.createElement('canvas'); c.width=Math.max(1,Math.round(W*DPR)); c.height=Math.max(1,Math.round(H*DPR));
+  var g=c.getContext('2d'); g.imageSmoothingQuality='high';
+  if(f.part){var hw=im.naturalWidth/2;g.drawImage(im,(f.part-1)*hw,0,hw,im.naturalHeight,0,0,c.width,c.height);}
+  else g.drawImage(im,0,0,c.width,c.height);
+  SCC[key]=c; SCN.push(key);
+  while(SCN.length>10){delete SCC[SCN.shift()];}
+  return c;
+}
 function drawFace(f,x,mirror,alpha){   /* 면 f 를 [x,x+W]×[0,H] 에 */
   if(!f)return;
   ctx.save();
@@ -277,8 +290,7 @@ function drawFace(f,x,mirror,alpha){   /* 면 f 를 [x,x+W]×[0,H] 에 */
   var im=img(f.k);
   if(im&&im.complete&&im.naturalWidth){
     ctx.globalAlpha=alpha==null?1:alpha;
-    if(f.part){var hw=im.naturalWidth/2;ctx.drawImage(im,(f.part-1)*hw,0,hw,im.naturalHeight,x,0,W,H);}
-    else ctx.drawImage(im,x,0,W,H);
+    var sc=scaled(f,im); ctx.drawImage(sc,x,0,W,H);
   }else if(alpha==null){ctx.fillStyle='#b9ae98';ctx.font='600 14px sans-serif';ctx.textAlign='center';ctx.fillText('불러오는 중…',x+W/2,H/2);}
   ctx.restore();
 }
@@ -310,6 +322,19 @@ function halfPlane(M,n,side,Lr){   /* 직선(점 M, 법선 n)의 한쪽(side=+1:
   ctx.lineTo(M.x-t.x*Lr+n.x*s,M.y-t.y*Lr+n.y*s);
   ctx.lineTo(M.x+t.x*Lr+n.x*s,M.y+t.y*Lr+n.y*s);
   ctx.closePath();
+}
+/* 책 그림자: 블러가 무거워서 한 번만 그려 두고 매 프레임 붙인다 */
+var SHC=null, SHK='';
+function bookShadow(openL){
+  var m=70, bw=(openL?2*W:W), key=[openL,Math.round(W),Math.round(H),DPR].join();
+  if(key!==SHK||!SHC){
+    SHC=SHC||document.createElement('canvas');
+    SHC.width=Math.ceil((bw+2*m)*DPR);SHC.height=Math.ceil((H+2*m)*DPR);
+    var c=SHC.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,bw+2*m,H+2*m);
+    c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=40;c.shadowOffsetY=16;c.fillStyle='#222';
+    c.fillRect(m,m,bw,H);SHK=key;
+  }
+  ctx.drawImage(SHC,(openL?-W:0)-m,-m,bw+2*m,H+2*m);
 }
 /* 종이 더미(책 두께): side=+1 오른쪽, -1 왼쪽. t = 두께(px) */
 function stack(side,t){
@@ -344,8 +369,7 @@ function draw(){
   var leftF=turn?L(s):L(cur), openL=!!leftF;   /* 왼쪽에 놓인 종이가 있는가 */
 
   /* 책 그림자 */
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40;ctx.shadowOffsetY=16;ctx.fillStyle='#222';
-  ctx.fillRect(openL?-W:0,0,openL?2*W:W,H);ctx.restore();
+  bookShadow(openL);
 
   /* 양쪽 종이 더미 */
   if(openL)stack(-1,tL);
@@ -386,16 +410,12 @@ function draw(){
   var md=M.x*n.x+M.y*n.y;
   var land=Math.max(0,Math.min(1,(k-0.55)/0.45)); land=land*land*(3-2*land);
   ctx.save();
-  ctx.shadowColor='rgba(0,0,0,'+(0.35*(1-land))+')';ctx.shadowBlur=26;
   ctx.transform(1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,2*md*n.x,2*md*n.y);
   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   halfPlane(M,n,1,Lr);ctx.fillStyle=back&&back.k==='inside'?'#b3151b':'#efe8da';ctx.fill();
-  ctx.shadowColor='transparent';
   halfPlane(M,n,1,Lr);ctx.clip();
   /* 반사되면 좌우가 바로 보이도록 미리 좌우를 뒤집어 그린다 */
-  if(land<0.98){try{ctx.filter='blur('+(1.2*(1-land)).toFixed(2)+'px)';}catch(e){}}
   drawFace(back,0,true,0.16+0.84*land);
-  try{ctx.filter='none';}catch(e){}
   var far=Math.max(20,len*0.5), a=1-land;
   if(a>0.01){
     var g2=ctx.createLinearGradient(M.x,M.y,M.x+n.x*far,M.y+n.y*far);
@@ -655,7 +675,7 @@ function fit(){
     TK=Math.max(3,Math.min(14,W*0.016));
     O={x:Math.round((SW-W)/2),y:Math.round((SH-H-TK*0.55)/2)};
   }
-  DPR=Math.min(2.5,window.devicePixelRatio||1);
+  DPR=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(SW*DPR); cv.height=Math.round(SH*DPR);
   cv.style.width=SW+'px'; cv.style.height=SH+'px';
   draw();
