@@ -213,7 +213,7 @@ function pageOf(sp){return FOLD?Math.max(0,sp-1):sp;}       /* 펼침 → 만화
 function spreadOf(p){return FOLD?(p<=0?0:p+1):p;}            /* 만화 쪽 번호 → 펼침 */
 
 /* ── 넘김 속도 (ms) ─────────────────────────────────────── */
-var T_BTN=1900;     /* 버튼·키·탭으로 한 장 넘길 때 */
+var T_BTN=1500;     /* 버튼·키·탭으로 한 장 넘길 때 */
 var T_FLICK=650;    /* 손가락으로 휙 넘겼을 때 남은 부분 */
 var T_RELEASE=1100; /* 손가락을 천천히 끌다 놓았을 때 남은 부분(전체 기준) */
 
@@ -466,7 +466,7 @@ function run(k0,k1,ms,cb){
   var a={t0:null,raf:0}; anim=a;
   function step(ts){
     if(a.t0===null)a.t0=ts;
-    var t=Math.min(1,(ts-a.t0)/ms), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    var t=Math.min(1,(ts-a.t0)/ms), e=0.5-0.5*Math.cos(Math.PI*t);
     var k=k0+(k1-k0)*e, P=cornerAt(k);
     P.y+=(y0-base)*(1-e);
     turn.P=clampP(P); draw();
@@ -571,7 +571,7 @@ function endDrag(e){
   var flick=Math.abs(v)>0.45;
   var forward=flick?(v<0):(k>0.5);   /* forward=true 면 다 넘김(k→1), 아니면 덮임(k→0) */
   var target=forward?1:0, rest=Math.abs(target-k);
-  var ms=flick?Math.max(260,T_FLICK*rest*1.4):Math.max(300,T_RELEASE*rest*1.6);
+  var ms=Math.max(450,T_BTN*rest);
   run(k,target,ms,function(){
     turn.done=(turn.dir>0)?forward:!forward;
     finish();
