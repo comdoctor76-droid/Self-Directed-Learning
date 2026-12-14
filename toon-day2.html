@@ -198,7 +198,6 @@ function partOf(n){var r=PARTS[0];PARTS.forEach(function(x){if(x.p<=n)r=x;});ret
 
 var $=function(id){return document.getElementById(id);};
 var html=document.documentElement, app=$('app'), stage=$('stage'), cv=$('cv'), ctx=cv.getContext('2d');
-var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 
 /* ── 보기 방식 ────────────────────────────────────────────
@@ -461,7 +460,6 @@ function finish(){
 }
 function run(k0,k1,ms,cb){
   if(anim)cancelAnimationFrame(anim.raf);
-  if(RM)ms=1;
   var y0=turn.P.y, base=cornerAt(k0).y;
   var a={t0:null,raf:0}; anim=a;
   function step(ts){
@@ -487,7 +485,6 @@ function flipTo(sp){
   sp=Math.max(0,Math.min(MAXS,sp));
   if(anim||drag||flipping||sp===cur)return;
   var dist=Math.abs(sp-cur), dir=sp>cur?1:-1;
-  if(RM){jump(sp);return;}
   var n=Math.min(dist,dist<=2?dist:Math.min(8,3+Math.floor(dist/12)));   /* 보여 줄 넘김 장수 */
   var total=Math.min(1600,800+dist*20);                                  /* 전체 1~2초 */
   var stops=[];for(var i=1;i<=n;i++)stops.push(Math.round(cur+(sp-cur)*i/n));
