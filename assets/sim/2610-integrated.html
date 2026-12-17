@@ -1550,6 +1550,7 @@
 
         function resetAll() {
             for(let i=1; i<=20; i++) { claims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxSel[i] = { inj: true, oral: false }; }
+            if (window.resetPerTxAuto) resetPerTxAuto();
             setYear(1);
         }
 
@@ -1631,15 +1632,15 @@
                     if (!arr.some(it => trig.includes(it.id))) return;
                     const u = sim ? unit * PER_TX_SIM_RATE : unit;
                     const baseAmount = u * n;
-                    let amount = baseAmount, note = '';
-                    if (y === 1 && !sim) { amount = baseAmount * 0.5; note = '1년 미만 50% 감액'; }
-                    else if (levelUp) { amount = baseAmount * 10; note = '레벨업 1,000% 적용'; }
+                    let amount = baseAmount, note = '', mult = 1;
+                    if (y === 1 && !sim) { mult = 0.5; amount = baseAmount * 0.5; note = '1년 미만 50% 감액'; }
+                    else if (levelUp) { mult = 10; amount = baseAmount * 10; note = '레벨업 1,000% 적용'; }
                     const total = getTotalClaimed();
                     const LIM = getLimit(y);
                     if (total >= LIM) return;
                     if (total + amount > LIM) { amount = LIM - total; note += (note ? ', ' : '') + '잔고 부족으로 남은 전액 차감'; }
-                    arr.push({ id: 'pt_' + (sim ? 's_' : 'c_') + kind, name: (sim ? '유사암 ' : '') + '암추가 ' + k.label + ' ' + fmtMan(u) + '만×' + n + '회',
-                               baseAmount, amount, category: 'pertx', note, autoAddedBy: 'pertx', kind, sim, levelMult: 10 });
+                    arr.push({ id: 'pt_' + (sim ? 's_' : 'c_') + kind, name: (sim ? '유사암 ' : '') + '암추가 ' + k.label + ' ' + fmtMan(u * mult) + '만×' + n + '회',
+                               baseAmount, amount, category: 'pertx', note, autoAddedBy: 'pertx', kind, sim, levelMult: 10, n, unit: u, mult, unitEff: u * mult });
                 });
             });
         }
@@ -1652,9 +1653,26 @@
             refreshPerTx();
             renderAll();
         }
+        /* 주사제 + 주사제 외(타그리소)를 함께 고르면: 그 해 주사제 기본 횟수 8회(선항암 4 + 후항암 4),
+           다음 2개 연차(타그리소 3년 복용)는 '주사제 해제 · 주사제 외 체크'로 시작. 사용자가 직접 바꾼 연차·횟수는 건드리지 않는다 */
+        let ptTouched = {}, ptCntTouched = {}, ptAutoFrom = {}, ptAutoCnt = {};
+        window.resetPerTxAuto = function () { ptTouched = {}; ptCntTouched = {}; ptAutoFrom = {}; ptAutoCnt = {}; };
+        const PT_BOTH_INJ = 8;
+        function applyBothDefaults(y) {
+            const both = perTxSel[y].inj && perTxSel[y].oral;
+            if (both && !ptCntTouched[y]) { perTxCounts[y].inj = PT_BOTH_INJ; ptAutoCnt[y] = true; }
+            else if (!both && ptAutoCnt[y] && !ptCntTouched[y]) { perTxCounts[y].inj = PER_TX_DEFAULT.inj; ptAutoCnt[y] = false; }
+            for (let z = y + 1; z <= Math.min(20, y + 2); z++) {
+                if (ptTouched[z]) continue;
+                if (both) { perTxSel[z] = { inj: false, oral: true }; ptAutoFrom[z] = y; }
+                else if (ptAutoFrom[z] === y) { perTxSel[z] = { inj: true, oral: false }; delete ptAutoFrom[z]; }
+            }
+        }
         function setPerTxMode(mode) {
             if (!perTxOn) return;
             perTxSel[currentYear][mode] = !perTxSel[currentYear][mode];   // 체크박스: 누를 때마다 선택/해제
+            ptTouched[currentYear] = true;
+            applyBothDefaults(currentYear);
             refreshPerTx();
             renderAll();
         }
@@ -1663,6 +1681,7 @@
             if (isNaN(n) || n < 0) n = 0;
             if (n > 365) n = 365;
             perTxCounts[currentYear][kind] = n;
+            if (kind === 'inj') ptCntTouched[currentYear] = true;
             refreshPerTx();
             renderAll();
         }
@@ -1796,6 +1815,16 @@
             return { label: label || it.name, amount: it.amount, note: it.note || '' };
         }
         function ptCount(it) { const m = /×(\d+)회/.exec(it ? it.name : ''); return m ? +m[1] : 0; }
+        /* 치료당 단가 설명: 1년 미만 50% 감액 / 레벨업 1,000% 를 실제 적용 단가로 풀어 쓴다 */
+        function ptUnit(it) { return it ? (it.unitEff != null ? it.unitEff : it.baseAmount / (ptCount(it) || 1)) : 0; }
+        function ptUnitTxt(it, per) {
+            if (!it) return '';
+            per = per || '회당';
+            const ue = fmt(ptUnit(it)), u0 = fmt(it.unit != null ? it.unit : ptUnit(it));
+            if (it.mult === 0.5) return `${per} <b>${ue}만 원</b> · 가입 1년 미만 <b>50% 감액</b>, 원래 ${u0}만 원`;
+            if (it.mult === 10) return `${per} <b>${ue}만 원</b> · 10년 차 <b>레벨업 1,000% 상향</b>, 원래 ${u0}만 원`;
+            return `${per} <b>${ue}만 원</b>`;
+        }
 
         /* 그 해에 실제로 선택한 질병마다 따로 표시 — 뇌·심장은 암 발병 연차에 묻지 않고 '뇌·심장질환 N년차'로 따로 센다 (부연설명 제목·그래프 카드 제목 공통) */
         function onsetParts(y) {
@@ -1861,7 +1890,7 @@
                         let injPre = null, injPost = null, injN = 0, injPreN = 0, injPostN = 0;
                         if (inj) {
                             injN = ptCount(inj) || 1; injPreN = Math.min(4, injN); injPostN = injN - injPreN;
-                            const u = inj.baseAmount / injN;
+                            const u = ptUnit(inj);
                             const mk = (c, tg) => ({ label: `암추가 약물(주사제·키트루다) ${tg} · ${fmt(u)}만×${c}회`, amount: inj.amount * c / injN, note: inj.note || '' });
                             injPre = mk(injPreN, '선항암'); if (injPostN > 0) injPost = mk(injPostN, '후항암');
                             used.add('pt_c_inj');
@@ -1871,7 +1900,7 @@
                             let t = '암 진단 후 수술 전에 암 크기를 줄이고 눈에 보이지 않는 미세전이를 없애기 위해 <b>선항암 치료</b>를 시작합니다(3주에 1번, 3~4회). 기본 세포독성 항암제는 산정특례(본인 5%) 급여이고, 면역항암제(키트루다)를 함께 쓰면 회당 300만~400만 원 수준을 <b>전액 본인부담</b>합니다.';
                             if (drug) t += ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
                             if (g('c5')) t += ' 4기(전이)로 진단되어 <b>4기 항암약물치료</b> 보험금이 함께 지급되며, 일반 항암 약물치료도 자동 포함됩니다.';
-                            if (inj) t += ` 면역항암제 <b>키트루다</b>(주사제)를 3주에 1번씩 맞는 것으로 보면, 선항암에서는 키트루다를 <b>${injPreN}회</b> 사용${injPostN > 0 ? `(후항암 <b>${injPostN}회</b>와 합하면 합계 <b>${injN}회</b>)` : ''}하며, 암추가보장(치료당)은 회당 ${fmt(inj.baseAmount / injN)}만 원입니다. 선항암 ${injPreN}회분이 이 단계에 표시됩니다${injPostN > 0 ? '(나머지는 후항암 단계)' : ''}.`;
+                            if (inj) t += ` 면역항암제 <b>키트루다</b>(주사제)를 3주에 1번씩 맞는 것으로 보면, 선항암에서는 키트루다를 <b>${injPreN}회</b> 사용${injPostN > 0 ? `(후항암 <b>${injPostN}회</b>와 합하면 합계 <b>${injN}회</b>)` : ''}하며, 암추가보장(치료당)은 ${ptUnitTxt(inj)}입니다. 선항암 ${injPreN}회분이 이 단계에 표시됩니다${injPostN > 0 ? '(나머지는 후항암 단계)' : ''}.`;
                             if (oral) t += ' 경구 표적항암제 <b>타그리소(주사제 외)</b>는 선항암이 아니라 수술 후 <b>후항암</b>에서 사용하므로, 치료당 담보(<b>연간 1회</b>)는 후항암 단계에 표시합니다.';
                             if (g('c3')) t += ` 수술 전 종양을 줄이기 위해 항암과 방사선을 함께 시행(동시 항암방사선)하며, 건강보험이 되지 않는 <b>비급여 양성자·중입자 치료</b>를 받으면 항암 방사선치료 보험금(연 1회)${g('pt_c_rad') ? `과 치료당 방사선 ${ptCount(g('pt_c_rad'))}회분(주 5회 기준 약 6주)` : ''}이 지급됩니다.`;
                             steps.push({ tag: '선항암', title: '수술 전 항암 치료' + (g('c3') ? ' · 방사선' : ''), text: t, money: m });
@@ -1881,14 +1910,14 @@
                         }
                         if (g('c4')) steps.push({ tag: '입원', title: '수술 후 중환자실', text: '큰 수술 직후 상태를 지켜보기 위해 종합병원 <b>중환자실</b>에 입원하면 중환자실 보험금(연 1회)이 지급됩니다.', money: [take('c4', '종합병원 중환자실 · 연 1회')] });
                         if (drug || inj || oral) {
-                            steps.push({ tag: '후항암', title: '수술 후 보조 항암 (재발 방지)', text: '수술 후 떼어낸 조직을 검사해 맞는 약을 고르고, 숨어 있는 암세포를 없애기 위해 <b>후항암</b>을 이어갑니다. 기본 세포독성 항암제 4회(급여) 후 ' + ((oral && inj) ? '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 <b>3주에 1번, 1년간 16~17회</b> 맞습니다(1년 5,000만~9,500만 원, 비급여).' + ' ' + '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다).' + ' (키트루다 주사와 타그리소 복용을 각각 받는 경우를 합산한 금액입니다.)' : oral ? '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다).' : '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 <b>3주에 1번, 1년간 16~17회</b> 맞습니다(1년 5,000만~9,500만 원, 비급여).') + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 위 금액에 포함됩니다.' + (injPost ? ` 암추가보장(치료당)은 후항암 주사제 <b>${injPostN}회</b>분이 지급됩니다(선항암 ${injPreN}회 + 후항암 ${injPostN}회 = 합계 ${injN}회).` : '') + (oral && g('pt_c_oral') ? ' 암추가보장(치료당)은 주사제 외라 <b>연간 1회</b>만 지급됩니다.' : ''), money: [injPost, take('pt_c_oral', '암추가 약물(주사제 외·타그리소) · 연 1회')].filter(Boolean) });
+                            steps.push({ tag: '후항암', title: '수술 후 보조 항암 (재발 방지)', text: '수술 후 떼어낸 조직을 검사해 맞는 약을 고르고, 숨어 있는 암세포를 없애기 위해 <b>후항암</b>을 이어갑니다. ' + ((oral && inj) ? `수술 후 주사 항암을 <b>${injPostN}회</b>(3주에 1번) 맞고, 조직검사에서 <b>EGFR 변이</b>가 확인되어 이어서 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다). 암추가보장(치료당)은 후항암 주사 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급되며, 타그리소를 계속 먹는 <b>2·3년 차</b>에도 주사제 외가 해마다 1회씩 지급됩니다.` : '기본 세포독성 항암제 4회(급여) 후 ' + (oral ? '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다).' : '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 <b>3주에 1번, 1년간 16~17회</b> 맞습니다(1년 5,000만~9,500만 원, 비급여).')) + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 위 금액에 포함됩니다.' + (injPost && !(oral && inj) ? ` 암추가보장(치료당)은 후항암 주사제 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})이 지급됩니다(선항암 ${injPreN}회 + 후항암 ${injPostN}회 = 합계 ${injN}회).` : '') + (oral && !inj ? ` 암추가보장(치료당)은 주사제 외라 <b>연간 1회</b>만 지급됩니다(${ptUnitTxt(oral, '연 1회')}).` : ''), money: [injPost, take('pt_c_oral', `암추가 약물(주사제 외·타그리소) · ${fmt(ptUnit(oral))}만×1회(연 1회)`)].filter(Boolean) });
                         }
                     } else {
                         if (drug || inj || oral) {
                             const isOral = !!oral && !inj;
-                            const ktT = '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 3주에 1번씩 맞으며, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다.';
-                            const tgT = '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다.';
-                            const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + ((oral && inj) ? ktT + ' ' + tgT + ' 키트루다 주사와 타그리소 복용을 각각 받는 경우를 합산한 금액입니다.' : isOral ? tgT : ktT) + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
+                            const ktT = '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 3주에 1번씩 맞으며, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다' + (inj ? `(${ptUnitTxt(inj)} × ${ptCount(inj)}회)` : '') + '.';
+                            const tgT = '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다' + (oral ? `(${ptUnitTxt(oral, '연 1회')})` : '') + '.';
+                            const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + ((oral && inj) ? `주사 항암 <b>${ptCount(inj)}회</b>를 맞은 뒤 <b>EGFR 변이</b>로 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>). 치료당 담보는 주사 ${ptCount(inj)}회분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급됩니다.` : isOral ? tgT : ktT) + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
                             steps.push({ tag: '후항암', title: '후항암 치료 (계속)', text: t, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), ktLbl(take('pt_c_inj')), ktLbl(take('pt_c_oral'))].filter(Boolean) });
                         }
                         if (g('c1') || g('c3') || g('c4')) {
@@ -2615,8 +2644,52 @@
             probe.remove();
         }
         // 인쇄: 그래프 쪽(A4 가로 그림)을 인쇄 전용 영역에 넣고, 부연설명은 글자로 이어서 인쇄
+        // 아이폰·아이패드(데스크톱 모드 아이패드 포함): 사파리는 시뮬레이터 창(iframe) 안의 print() 를 조용히 무시한다
+        //  → A4 PDF를 만들어 [인쇄하기](공유 창의 '프린트') · [PDF로 저장]을 띄운다
+        const IOS_LIKE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        async function iosPrint() {
+            let ov = document.getElementById('IOSPRINT');
+            if (!ov) {
+                ov = document.createElement('div'); ov.id = 'IOSPRINT';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,21,36,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+                document.body.appendChild(ov);
+            }
+            const box = '<div style="background:#fff;border-radius:16px;padding:22px 22px 18px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center;color:#1A2744">';
+            ov.innerHTML = box + '<div style="font-weight:900;font-size:16px">인쇄용 PDF를 만드는 중입니다…</div><div style="font-size:13px;color:#64748b;margin-top:6px">잠시만 기다려 주세요.</div></div>';
+            ov.style.display = 'flex';
+            let pdf, url;
+            try {
+                const pages = await makePages();
+                const blob = await makePdf(pages);
+                pages.forEach(p => URL.revokeObjectURL(p.url));
+                const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+                pdf = new File([blob], `2610_simulation_${stamp}.pdf`, { type: 'application/pdf' });
+                url = URL.createObjectURL(blob);
+            } catch (e) {
+                ov.style.display = 'none';
+                showModal('인쇄용 PDF를 만들지 못했습니다', '화면을 새로고침한 뒤 다시 눌러 주세요. (' + (e && e.message ? e.message : e) + ')');
+                return;
+            }
+            const canShare = !!navigator.share && (() => { try { return !navigator.canShare || navigator.canShare({ files: [pdf] }); } catch (e) { return false; } })();
+            const btn = 'border:0;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;width:100%;margin-top:8px';
+            ov.innerHTML = box + '<div style="font-weight:900;font-size:17px;margin-bottom:6px">인쇄할 준비가 되었습니다</div>' +
+                '<div style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:8px;text-align:left">' + (canShare ? '[인쇄하기]를 누르면 공유 창이 열립니다. 아래쪽 목록에서 <b>프린트</b>를 눌러 인쇄해 주세요.' : '[인쇄하기]를 누르면 PDF가 열립니다. 화면의 <b>공유(□↑)</b> 버튼 → <b>프린트</b>로 인쇄해 주세요.') + ' (A4 · 그래프 가로 + 부연설명 세로)</div>' +
+                `<button type="button" id="IOSP_GO" style="${btn};background:#ff6600;color:#fff">인쇄하기</button>` +
+                `<button type="button" id="IOSP_SAVE" style="${btn};background:#1A2744;color:#fff">PDF로 저장</button>` +
+                `<button type="button" id="IOSP_X" style="${btn};background:transparent;color:#64748b;border:1px solid #cbd5e1">닫기</button></div>`;
+            const close = () => { ov.style.display = 'none'; ov.innerHTML = ''; setTimeout(() => URL.revokeObjectURL(url), 60000); };
+            const openPdf = () => { const w = window.open(url, '_blank'); if (!w) location.href = url; };
+            ov.querySelector('#IOSP_GO').onclick = async () => {
+                if (canShare) { try { await navigator.share({ files: [pdf] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+                openPdf();
+            };
+            ov.querySelector('#IOSP_SAVE').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = pdf.name; document.body.appendChild(a); a.click(); a.remove(); };
+            ov.querySelector('#IOSP_X').onclick = close;
+        }
+        window.__iosPrint = iosPrint;   // 확인용
         window.printReport = async function () {
             if (getTotalClaimed() <= 0) { showModal('인쇄할 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
+            if (IOS_LIKE) { iosPrint(); return; }
             try {
                 const cvs = await makeReportPages();
                 let area = document.getElementById('PRINTAREA');
@@ -2692,6 +2765,7 @@
         };
     })();
     </script>
+<script src="../../pen.js?v=211"></script>
 <!-- 매뉴얼 보기: 시뮬레이터 상태는 그대로 두고 그 위에 전체 화면으로 연다 -->
 <div id="manOv" style="display:none;position:fixed;inset:0;z-index:2147483000;background:#0f1524"></div>
 <script>
