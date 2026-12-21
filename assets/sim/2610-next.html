@@ -269,10 +269,11 @@
         .pp-panel { background:#fff; border:1px solid #e2e8f0; border-left:5px solid #ff6600; border-radius:14px; padding:14px 18px; }
         .pp-panel h4 { font-size:15px; font-weight:900; color:#1e293b; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
         .pp-panel h4 small { font-size:11.5px; color:#64748b; font-weight:600; }
-        .pp-types { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-        .pp-type { border:2px solid #e2e8f0; background:#fff; border-radius:999px; padding:6px 16px 6px 12px; font-size:14px; font-weight:800; color:#334155; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:6px; }
-        .pp-type .rn { font-size:16px; }
-        .pp-type i.ck { width:16px; height:16px; border-radius:4px; border:2px solid #cbd5e1; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; color:#fff; }
+        .pp-types { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+        .pp-type { border:2px solid #e2e8f0; background:#fff; border-radius:999px; padding:1px 9px 1px 6px; font-size:12px; font-weight:800; color:#334155; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:4px; border-width:1.5px; transition:background .15s, border-color .15s, transform .12s; }
+        .pp-type:active { transform:scale(.95); }
+        .pp-type .rn { font-size:13px; }
+        .pp-type i.ck { width:12px; height:12px; border-radius:3px; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:8px; color:#fff; }
         .pp-type.on { border-color:#ff6600; background:#fff4ed; color:#cc5200; }
         .pp-type.on i.ck { background:#ff6600; border-color:#ff6600; }
         .pp-rows { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px; }
@@ -294,7 +295,8 @@
         .pp-spin button:hover { background:#ffd9bf; }
         .pp-amt input.locked { background:#f1f5f9; color:#64748b; border-color:#e2e8f0; }
         .pp-amt .pp-chk { display:inline-flex; align-items:center; gap:6px; cursor:pointer; margin-right:6px; }
-        .pp-amt .pp-chk input { width:18px; height:18px; accent-color:#ff6b00; padding:0; border:0; }
+        .pp-amt .pp-chk { font-size:12px; gap:4px; }
+        .pp-amt .pp-chk input { width:13px; height:13px; accent-color:#ff6b00; padding:0; border:0; }
         .pp-amt.sim input[type=number] { width:80px; font-size:14px; }
         .pp-amt .fix { font-size:15px; font-weight:900; color:#cc5200; }
         .pp-why { font-size:12.5px; color:#475569; line-height:1.6; }
@@ -321,6 +323,12 @@
         .pp-chip { border:1.5px solid #fcd3b6; background:#fff4ed; color:#9a3d00; border-radius:999px; padding:3px 11px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit; white-space:nowrap; }
         .pp-chip:hover { border-color:#ff6600; }
         .pp-chip small { font-weight:600; color:#b45309; margin-left:4px; }
+        .pp-chip { display:inline-flex; align-items:center; gap:5px; }
+        .pp-chip i.ck { width:13px; height:13px; border-radius:3px; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:9px; font-weight:900; color:#fff; background:#fff; flex:none; }
+        body > header button.pp-chip.on { background:#fff4ed !important; border-color:#ff6600 !important; color:#9a3d00 !important; }
+        body > header button.pp-chip.on i.ck { background:#ff6600; border-color:#ff6600; }
+        body > header button.pp-chip.off { color:#94a3b8 !important; border-style:dashed !important; }
+        body > header button.pp-chip.off:hover { color:#cc5200 !important; border-color:#ff6600 !important; }
         .pp-chip.none { background:#f8fafc; border-color:#e2e8f0; color:#94a3b8; cursor:default; }
         .pp-open { margin-left:auto; border:2px solid #ff6600; background:#ff6600; color:#fff; border-radius:999px; padding:2px 10px !important; font-size:12px; line-height:1.4; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
         .pp-open:hover { background:#e65c00; }
@@ -3078,7 +3086,7 @@
         em.hidden = state.on.has('integ');
         em.innerHTML = state.on.size ? '선택한 담보의 연차별 계산은 다음 단계에서 추가됩니다. 가입 내용은 <a data-open="1">담보 설정</a>에서 확인하세요.'
                                      : '계산할 담보를 하나 이상 선택해 주세요. <a data-open="1">담보 설정 열기</a>';
-        $('ppChips').innerHTML = state.on.size ? PRODUCTS.filter(p => state.on.has(p.id)).map(chipHtml).join('') : '<span class="pp-chip none">담보를 선택하세요</span>';
+        $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
     }
     const short = v => v >= 10000 ? (v / 10000) + '억' : v.toLocaleString() + '만';
     function amtText(t0, key) {
@@ -3089,13 +3097,15 @@
         return '';
     }
     function chipHtml(p) {
+        const on = state.on.has(p.id);
+        if (!on) return `<button type="button" class="pp-chip off" data-chip="${p.id}" title="눌러서 가입"><i class="ck"></i>${p.name}</button>`;
         let d = '';
         if (p.types) {
             const sel = [...(state.types[p.id] || [])].sort();
             d = sel.length ? sel.map(n => `${rn(n)} ${amtText(p.types[n], p.id + n)}`).join(' · ') : '형 미선택';
         } else if (p.id === 'integ') d = '';
         else d = amtText(p, p.id);
-        return `<button type="button" class="pp-chip" data-chip="${p.id}">${p.name}${d ? `<small>${d}</small>` : ''}</button>`;
+        return `<button type="button" class="pp-chip on" data-chip="${p.id}"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}</button>`;
     }
     function openDrawer(id) {
         const dr = $('ppDrawer');
@@ -3123,7 +3133,7 @@
         const sp = e.target.closest('[data-spin]');
         if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
         const ch = e.target.closest('[data-chip]');
-        if (ch) { openDrawer(ch.dataset.chip); return; }
+        if (ch) { const id = ch.dataset.chip; if (!state.on.has(id)) state.on.add(id); openDrawer(id); return; }   // 미가입 칩은 가입 후 서랍으로
         if (e.target.closest('[data-open]')) { openDrawer(); return; }
         const c = e.target.closest('.pp-card');
         if (c) {
