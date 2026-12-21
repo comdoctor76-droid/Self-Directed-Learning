@@ -297,7 +297,31 @@
         .pp-todo { font-size:12.5px; color:#94a3b8; font-weight:700; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px 12px; }
         .pp-empty { text-align:center; padding:28px 12px; color:#64748b; font-weight:800; background:#fff; border:2px dashed #cbd5e1; border-radius:14px; }
         /* 주요치료통합보장을 고르지 않으면 기존 계산 화면을 숨긴다 */
-        body.no-integ main > *:not(#productPick):not(#productPanels):not(#productEmpty) { display:none !important; }
+        body.no-integ main > *:not(#productEmpty) { display:none !important; }
+        /* 고정 헤더의 선택 담보 줄 */
+        #ppBar { display:flex; align-items:center; gap:8px; }
+        #ppBar .pp-bl { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; }
+        #ppChips { display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0; }
+        .pp-chip { border:1.5px solid #fcd3b6; background:#fff4ed; color:#9a3d00; border-radius:999px; padding:3px 11px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit; white-space:nowrap; }
+        .pp-chip:hover { border-color:#ff6600; }
+        .pp-chip small { font-weight:600; color:#b45309; margin-left:4px; }
+        .pp-chip.none { background:#f8fafc; border-color:#e2e8f0; color:#94a3b8; cursor:default; }
+        .pp-open { margin-left:auto; border:2px solid #ff6600; background:#ff6600; color:#fff; border-radius:999px; padding:4px 14px; font-size:13px; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
+        .pp-open:hover { background:#e65c00; }
+        /* 오른쪽 서랍 */
+        #ppShade { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:70; }
+        #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,92vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .22s ease; display:flex; flex-direction:column; }
+        #ppDrawer.open { transform:none; }
+        #ppDrawer .pp-dh { display:flex; align-items:baseline; gap:10px; padding:16px 18px 12px; background:#fff; border-bottom:1px solid #e2e8f0; }
+        #ppDrawer .pp-dh b { font-size:17px; font-weight:900; color:#1e293b; }
+        #ppDrawer .pp-dh small { font-size:12px; color:#64748b; font-weight:600; }
+        #ppClose { margin-left:auto; border:0; background:#f1f5f9; width:32px; height:32px; border-radius:999px; font-size:15px; font-weight:900; color:#475569; cursor:pointer; align-self:center; }
+        #ppDrawer .pp-db { flex:1; overflow-y:auto; padding:14px 16px 40px; display:flex; flex-direction:column; gap:12px; }
+        #ppDrawer #productPick { padding:12px; }
+        #ppDrawer .pp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #ppDrawer .pp-rows { grid-template-columns:1fr; }
+        .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
+        @media print { #ppBar, #ppDrawer, #ppShade { display:none !important; } }
         body.no-integ #yearDock { display:none !important; }
     </style>
 </head>
@@ -316,17 +340,23 @@
             </div>
         </div>
         <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
+        <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">선택 담보</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500">⚙ 담보 설정</button></div>
         <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
     </header>
 
+    <!-- ═══ 담보 설정 서랍: 고정 헤더의 '담보 설정' 또는 담보 칩을 누르면 오른쪽에서 열린다 ═══ -->
+    <div id="ppShade" hidden></div>
+    <aside id="ppDrawer" aria-label="담보 설정" aria-hidden="true">
+        <div class="pp-dh"><b>담보 설정</b><small>가입한 담보를 모두 체크하세요 (여러 개 선택 가능)</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
+        <div class="pp-db">
+            <section id="productPick" aria-label="선택 담보"><div class="pp-grid" id="ppGrid"></div></section>
+            <div id="productPanels"></div>
+        </div>
+    </aside>
+
     <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
         <!-- ═══ 선택 담보: 가입한 담보를 체크하면 형(型) 선택과 가입금액·지급사유가 아래에 나온다 ═══ -->
-        <section id="productPick" aria-label="선택 담보">
-            <div class="pp-h"><b>선택 담보</b><small>가입한 담보를 모두 체크하세요 (여러 개 선택 가능)</small></div>
-            <div class="pp-grid" id="ppGrid"></div>
-        </section>
-        <div id="productEmpty" class="pp-empty" hidden>위에서 계산할 담보를 하나 이상 선택해 주세요.</div>
-        <div id="productPanels"></div>
+        <div id="productEmpty" class="pp-empty" hidden></div>
         
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative mb-4">
             <div class="p-5 md:p-7">
@@ -2864,11 +2894,11 @@
             4: { title: '암주요치료비Ⅳ(치료당, 진단후10년)', cl: '2-248', amount: { min: 10, max: 100, step: 10, def: 100, sim: 0.2 },
                  why: '암(기타피부암·갑상선암 제외) <b>최초 진단 후 10년 동안</b> 치료할 때마다 가입금액 지급.<br>· 수술: <b>수술할 때마다</b> · 항암약물(주사제): <b>입원 또는 통원 1회당</b><br>· 항암약물(주사제 외): <b>연 1회</b> · 항암방사선: <b>치료당</b>' } } },
         { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
-            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: AMT10,
+            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, input: true },
                  why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
-            2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2,
+            2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
                  why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
-        { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS,
+        { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
           why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' },
         { id: 'meta', name: '전이암 주요치료비', desc: '가입금액 선택', cl: '2-125', amount: AMT10,
           why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일<br>· 「갑상선림프절전이제외」 형(2-124)도 있음' },
@@ -2894,16 +2924,18 @@
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
     function bodyHtml(t, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
         let h = '';
-        if (t.amount && t.amount.sim) {   // 직접 입력 + 유사암(기본 20%)
+        if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
             const a = t.amount;
             if (state.amt[key] == null) state.amt[key] = a.def;
-            if (!state.simTouched[key]) state.sim[key] = simDef(a, state.amt[key]);
+            if (a.sim && !state.simTouched[key]) state.sim[key] = simDef(a, state.amt[key]);
             h += `<label class="pp-amt">가입금액 <input type="number" inputmode="numeric" data-amt-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.amt[key]}"><span class="u">만 원</span></label>`;
+            if (a.sim) {
             const simBox = `<input type="number" inputmode="numeric" data-sim-in="${key}" min="0" max="${state.amt[key]}" step="1" value="${state.sim[key]}"><span class="u">만 원</span><span class="h">기본 ${Math.round(a.sim * 100)}%</span>`;
             if (a.simOpt) {   // Ⅱ·Ⅲ형: 유사암은 체크해야 별도 가입
                 const on = !!state.simOn[key];
                 h += `<div class="pp-amt sim"><label class="pp-chk"><input type="checkbox" data-sim-on="${key}"${on ? ' checked' : ''}> 유사암 별도 가입</label>${on ? simBox : ''}</div>`;
             } else h += `<label class="pp-amt sim">유사암 가입금액(별도) ${simBox}</label>`;
+            }
             if (a.icu) {   // Ⅲ형 중환자실입원(2-236-3)
                 if (state.icu[key] == null) state.icu[key] = a.icu;
                 h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.icu[key]}"><span class="u">만 원</span></label>`;
@@ -2914,7 +2946,7 @@
         } else if (t.fixed) {
             h += `<div class="pp-amt">지급 한도 <span class="fix">${t.fixed}</span></div>`;
         } else if (t.plan) {
-            if (state.amt[key] == null) state.amt[key] = 1;
+            if (state.amt[key] == null) state.amt[key] = t.planDef || 1;
             const pl = t.plan[state.amt[key]];
             h += `<label class="pp-amt">유형 <select data-amt="${key}">${Object.keys(t.plan).map(n => `<option value="${n}"${+n === state.amt[key] ? ' selected' : ''}>${n}형 · 가입금액 ${won(t.plan[n].cap)}</option>`).join('')}</select></label>`;
             h += `<table class="pp-tbl"><thead><tr><th>지급 항목</th><th>1년 미만</th><th>1년 이상</th></tr></thead><tbody>${pl.rows.map(r => `<tr><td>${r[0]}</td><td>${won(r[1])}</td><td><b>${won(r[2])}</b></td></tr>`).join('')}<tr class="cap"><td>연간 총 지급한도</td><td>${won(pl.cap / 2)}</td><td><b>${won(pl.cap)}</b></td></tr></tbody></table>`;
@@ -2954,9 +2986,46 @@
         $('ppGrid').innerHTML = PRODUCTS.map(cardHtml).join('');
         $('productPanels').innerHTML = PRODUCTS.filter(p => state.on.has(p.id)).map(panelHtml).join('');
         document.body.classList.toggle('no-integ', !state.on.has('integ'));
-        $('productEmpty').hidden = state.on.size > 0;
+        const em = $('productEmpty');
+        em.hidden = state.on.has('integ');
+        em.innerHTML = state.on.size ? '선택한 담보의 연차별 계산은 다음 단계에서 추가됩니다. 가입 내용은 <a data-open="1">담보 설정</a>에서 확인하세요.'
+                                     : '계산할 담보를 하나 이상 선택해 주세요. <a data-open="1">담보 설정 열기</a>';
+        $('ppChips').innerHTML = state.on.size ? PRODUCTS.filter(p => state.on.has(p.id)).map(chipHtml).join('') : '<span class="pp-chip none">담보를 선택하세요</span>';
     }
+    const short = v => v >= 10000 ? (v / 10000) + '억' : v.toLocaleString() + '만';
+    function amtText(t, key) {
+        if (t.amount) return short(state.amt[key] != null ? state.amt[key] : t.amount.def);
+        if (t.plan) return (state.amt[key] || t.planDef || 1) + '형';
+        return '';
+    }
+    function chipHtml(p) {
+        let d = '';
+        if (p.types) {
+            const sel = [...(state.types[p.id] || [])].sort();
+            d = sel.length ? sel.map(n => `${rn(n)} ${amtText(p.types[n], p.id + n)}`).join(' · ') : '형 미선택';
+        } else if (p.id === 'integ') d = '';
+        else d = amtText(p, p.id);
+        return `<button type="button" class="pp-chip" data-chip="${p.id}">${p.name}${d ? `<small>${d}</small>` : ''}</button>`;
+    }
+    function openDrawer(id) {
+        const dr = $('ppDrawer');
+        dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('ppShade').hidden = false;
+        const tgt = id && dr.querySelector(`[data-panel="${id}"]`);
+        const body = dr.querySelector('.pp-db');
+        if (tgt) body.scrollTop = tgt.offsetTop - body.offsetTop - 8; else body.scrollTop = 0;
+    }
+    function closeDrawer() {
+        const dr = $('ppDrawer');
+        dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); $('ppShade').hidden = true;
+    }
+    $('ppOpen').addEventListener('click', () => openDrawer());
+    $('ppClose').addEventListener('click', closeDrawer);
+    $('ppShade').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ppDrawer').classList.contains('open')) closeDrawer(); });
     document.addEventListener('click', e => {
+        const ch = e.target.closest('[data-chip]');
+        if (ch) { openDrawer(ch.dataset.chip); return; }
+        if (e.target.closest('[data-open]')) { openDrawer(); return; }
         const c = e.target.closest('.pp-card');
         if (c) { const id = c.dataset.p; state.on.has(id) ? state.on.delete(id) : state.on.add(id); render(); return; }
         const t = e.target.closest('.pp-type');
