@@ -3094,7 +3094,14 @@
                                      : '계산할 담보를 하나 이상 선택해 주세요. <a data-open="1">담보 설정 열기</a>';
         $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
     }
-    const short = v => v >= 10000 ? (v / 10000) + '억' : v.toLocaleString() + '만';
+    // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
+    const short = v => {
+        if (v >= 10000) return (v / 10000) + '억';
+        let o = '';
+        [[1000, '천'], [100, '백'], [10, '십']].forEach(([u, c]) => { const d = Math.floor(v / u) % 10; if (d) o += d + c; });
+        const r = v % 10; if (r) o += r;
+        return o || '0';
+    };
     function amtText(t0, key) {
         const t = variantOf(t0, key);
         if (t.lockAmt) return short(t.lockAmt) + ' · 갑상선림프절 포함';
