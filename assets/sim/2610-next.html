@@ -392,6 +392,8 @@
         .pp-chip:hover { border-color:#ff6600; }
         .pp-chip small { font-weight:600; color:#b45309; margin-left:4px; }
         .pp-chip { display:inline-flex; align-items:center; gap:5px; }
+        .pp-chip.on i.ck { position: relative; cursor: pointer; }
+        .pp-chip.on i.ck::after { content: ''; position: absolute; inset: -7px; }   /* 체크 칸 누르기 쉽게 */
         .pp-chip i.ck { width:13px; height:13px; border-radius:3px; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:9px; font-weight:900; color:#fff; background:#fff; flex:none; }
         body > header button.pp-chip.on { background:#fff4ed !important; border-color:#ff6600 !important; color:#9a3d00 !important; }
         body > header button.pp-chip.on i.ck { background:#ff6600; border-color:#ff6600; }
@@ -3067,7 +3069,7 @@
             { id: 'surg', t: v => `<b>수술할 때마다 ${W(v)}</b> 지급` }];
         c.types[4].note = '암(기타피부암·갑상선암 제외) 최초 진단 후 10년 동안 치료할 때마다(치료당) 지급';
     })();
-    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1 }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1 }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -3126,8 +3128,8 @@
             } else h += `<label class="pp-amt sim">유사암 가입금액(별도) ${simBox}</label>`;
             }
             if (a.icu) {   // Ⅲ형 중환자실입원(2-236-3)
-                if (state.icu[key] == null) state.icu[key] = a.icu;
-                h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.icu[key]}"><span class="u">만 원</span></label>`;
+                if (!state.icuTouched[key]) state.icu[key] = icuDef(state.amt[key]);   // 기본 = 가입금액의 50% (가입금액을 바꾸면 따라 변함)
+                h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="100" max="${a.max}" step="100" value="${state.icu[key]}"><span class="u">만 원</span><span class="h">${state.icuTouched[key] ? '직접 입력 · <a data-icu-reset="' + key + '">50%로</a>' : '기본 50%'}</span></label>`;
             }
         } else if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
@@ -3149,7 +3151,8 @@
     function typeOf(key) { for (const p of PRODUCTS) if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n]; }
     const itemsOn = (key, t) => new Set(t.items.map(i => i.id));   // 항목은 모두 가입 (금액은 형 가입금액, 중환자실은 별도 금액)
     const itemAmt = (t, it) => Object.assign({}, t.amount, { sim: 0, simOpt: false, input: true, def: it.def != null ? it.def : t.amount.def });
-    const itemVal = (key, t, it) => it.id === 'icu' ? (state.icu[key] != null ? state.icu[key] : (t.amount.icu || 2000)) : (state.amt[key] != null ? state.amt[key] : t.amount.def);
+    const icuDef = v => Math.max(100, Math.round(v * 0.5 / 100) * 100);   // 중환자실 = 가입금액의 50%, 100만 원 단위
+    const itemVal = (key, t, it) => it.id === 'icu' ? (state.icuTouched[key] && state.icu[key] != null ? state.icu[key] : icuDef(state.amt[key] != null ? state.amt[key] : t.amount.def)) : (state.amt[key] != null ? state.amt[key] : t.amount.def);
     function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2) 또는 항목 (예: cmt2.surg)
         const [k, iid] = key.split('.');
         for (const p of PRODUCTS) {
@@ -3379,7 +3382,7 @@
         const on = state.on.has(p.id);
         if (!on) return `<button type="button" class="pp-chip off" data-chip="${p.id}" title="눌러서 가입"><i class="ck"></i>${p.name}</button>`;
         const d = p.id === 'integ' ? currentPlan : detailText(p);
-        return `<button type="button" class="pp-chip on" data-chip="${p.id}"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}${counted(p.id) ? '' : '<em class="pp-ex">제외</em>'}</button>`;
+        return `<button type="button" class="pp-chip on" data-chip="${p.id}" title="체크 칸: 바로 해제 · 이름: 설정 열기"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}${counted(p.id) ? '' : '<em class="pp-ex">제외</em>'}</button>`;
     }
     function openDrawer(id) {
         const dr = $('ppDrawer');
@@ -3431,7 +3434,13 @@
         const ep = e.target.closest('[data-epick]');
         if (ep) { const id = ep.dataset.epick; state.on.add(id); state.focus = id; render(); if (id !== 'integ') openDrawer(id); return; }
         const ch = e.target.closest('[data-chip]');
-        if (ch) { const id = ch.dataset.chip; if (!state.on.has(id)) state.on.add(id); openDrawer(id); return; }   // 미가입 칩은 가입 후 서랍으로
+        if (ch) {
+            const id = ch.dataset.chip;
+            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
+            if (!state.on.has(id)) state.on.add(id); openDrawer(id); return;
+        }
+        const ir = e.target.closest('[data-icu-reset]');
+        if (ir) { state.icuTouched[ir.dataset.icuReset] = false; render(); return; }   // 미가입 칩은 가입 후 서랍으로
         if (e.target.closest('[data-open]')) { openDrawer(); return; }
         const c = e.target.closest('.pp-card');
         if (c) {
@@ -3458,7 +3467,7 @@
         const so = e.target.getAttribute && e.target.getAttribute('data-sim-on');
         if (so) { state.simOn[so] = e.target.checked; render(); return; }
         const kc = e.target.getAttribute && e.target.getAttribute('data-icu-in');
-        if (kc) { const a = findAmt(kc); state.icu[kc] = snap(e.target.value, a.step, a.min, a.max); render(); return; }
+        if (kc) { const a = findAmt(kc); state.icu[kc] = snap(e.target.value, 100, 100, a.max); state.icuTouched[kc] = true; render(); return; }
         const key = ki || ks; if (!key) return;
         const a = findAmt(key);
         if (ki) state.amt[key] = snap(e.target.value, a.step, a.min, a.max);
