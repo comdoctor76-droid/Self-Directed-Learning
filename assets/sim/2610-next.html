@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>[작업본] 주요치료통합보장(10억한도) 인터랙티브 가이드</title>
+    <title>[작업본] 2701 주요치료비 보장시뮬레이션</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <script>
@@ -394,7 +394,7 @@
 
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2610 주요치료통합보장 특약 보험금시뮬레이션</h1>
+            <h1 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션</h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -848,7 +848,7 @@
     <!-- ═══════ 휴대폰 전용 앱 화면 (1단계: 주소에 ?m=1 이 있을 때만) ═══════ -->
     <div id="mApp" aria-label="휴대폰 시뮬레이터">
         <div class="m-top">
-            <div class="m-title">2610 통합보장 시뮬</div>
+            <div class="m-title">2701 주요치료비 시뮬</div>
             <div class="m-planrow" id="mPlanRow"><button type="button" data-plan="10억" onclick="changePlan('10억')">10억 - 20년</button><button type="button" data-plan="5억" onclick="changePlan('5억')">5억 - 20년</button></div>
             <span id="mPlanTag" style="display:none"></span>
             <div style="display:flex;gap:8px;align-items:center">
@@ -2590,7 +2590,7 @@
         function drawReportHead(c) {
             const W = PG.W, PAD = 50, F = FNT, INK = '#1A2744', GR = '#6B7078', WARN = '#C0392B', LN = '#D2C9BD';
             c.fillStyle = INK; c.fillRect(0, 0, W, 8);
-            c.fillStyle = INK; c.font = F(800, 44); c.fillText('2610 주요치료통합보장 특약 보험금시뮬레이션', PAD, 68);
+            c.fillStyle = INK; c.font = F(800, 44); c.fillText('2701 주요치료비 보장시뮬레이션', PAD, 68);
             c.fillStyle = GR; c.font = F(600, 24);
             c.fillText(`${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 106);
             const used = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - used), pct = bal / LIM * 100;
@@ -2665,7 +2665,7 @@
             return { pages, HEADH, CARD_PAD };
         }
         function drawReportPage(c, rp, pg, idx, total) {
-            if (idx === 0) drawReportHead(c); else drawMiniHead(c, '2610 주요치료통합보장 특약 보험금시뮬레이션 (계속)');
+            if (idx === 0) drawReportHead(c); else drawMiniHead(c, '2701 주요치료비 보장시뮬레이션 (계속)');
             if (!pg.years.length) { c.fillStyle = '#94a3b8'; c.font = FNT(700, 28); c.fillText('선택한 담보가 없습니다.', pg.PAD, pg.head + 60); }
             const L = layout(pg.CWd).filter(x => pg.years.includes(x.y));
             // 줄별 높이(그 줄에서 가장 큰 카드 기준)
@@ -2977,7 +2977,7 @@
         { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
           why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' }
     ];
-    const state = { on: new Set(['integ']), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
