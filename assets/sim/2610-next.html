@@ -325,8 +325,22 @@
         .pp-open { margin-left:auto; border:2px solid #ff6600; background:#ff6600; color:#fff; border-radius:999px; padding:2px 10px !important; font-size:12px; line-height:1.4; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
         .pp-open:hover { background:#e65c00; }
         /* 오른쪽 서랍 */
-        #ppShade { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:70; }
-        #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,96vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .22s ease, width .22s ease; display:flex; flex-direction:column; }
+        #ppShade { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:70; opacity:0; pointer-events:none; transition:opacity .28s ease; }
+        #ppShade.show { opacity:1; pointer-events:auto; }
+        /* 부드러운 등장: 서랍 안 카드·패널이 살짝 아래에서 떠오름 */
+        @keyframes ppIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+        @keyframes ppPop { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:none; } }
+        #ppDrawer.opening .pp-card, #productPick.fold:hover .pp-card:not(.focus), #productPick.fold.open .pp-card:not(.focus) { animation:ppPop .22s ease both; }
+        #ppDrawer .pp-card:nth-child(2) { animation-delay:.03s; } #ppDrawer .pp-card:nth-child(3) { animation-delay:.06s; }
+        #ppDrawer .pp-card:nth-child(4) { animation-delay:.09s; } #ppDrawer .pp-card:nth-child(5) { animation-delay:.12s; }
+        #productPanels.anim > * { animation:ppIn .26s ease both; }
+        #productPanels.anim .pp-row { animation:ppIn .3s ease both; }
+        #productPanels.anim .pp-row:nth-child(2) { animation-delay:.05s; } #productPanels.anim .pp-row:nth-child(3) { animation-delay:.1s; }
+        .pp-more { transition:opacity .2s ease; }
+        .pp-open, .pp-chip { transition:background .15s, border-color .15s, transform .12s; }
+        .pp-chip:active, .pp-open:active { transform:scale(.96); }
+        @media (prefers-reduced-motion: reduce) { #ppDrawer, #ppShade, #ppDrawer *, #productPanels * { animation:none !important; transition:none !important; } }
+        #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,96vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .34s cubic-bezier(.22,.8,.26,1), width .34s cubic-bezier(.22,.8,.26,1); display:flex; flex-direction:column; }
         #ppDrawer.open { transform:none; }
         #ppDrawer .pp-dh { display:flex; align-items:baseline; gap:10px; padding:16px 18px 12px; background:#fff; border-bottom:1px solid #e2e8f0; }
         #ppDrawer .pp-dh b { font-size:17px; font-weight:900; color:#1e293b; }
@@ -334,7 +348,17 @@
         #ppClose { margin-left:auto; border:0; background:#f1f5f9; width:32px; height:32px; border-radius:999px; font-size:15px; font-weight:900; color:#475569; cursor:pointer; align-self:center; }
         #ppDrawer .pp-db { flex:1; overflow-y:auto; padding:14px 16px 40px; display:flex; flex-direction:column; gap:12px; }
         #ppDrawer #productPick { padding:12px; }
-        #ppDrawer .pp-grid { grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
+        #ppDrawer .pp-grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:6px; }
+        /* 담보 카드 1/2 크기: 이름 한 줄 + 작은 체크, 설명은 마우스를 올리면 툴팁 */
+        #ppDrawer .pp-card { min-height:0; padding:7px 8px 7px 30px; border-radius:10px; border-width:1.5px; }
+        #ppDrawer .pp-card .pp-ck { left:9px; top:50%; margin-top:-8px; width:16px; height:16px; border-radius:5px; font-size:10px; }
+        #ppDrawer .pp-card b { font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:4px; }
+        #ppDrawer .pp-card span.pp-d { display:none; }
+        #ppDrawer .pp-card { display:flex; align-items:center; gap:4px; }
+        #ppDrawer .pp-card b { flex:1; min-width:0; }
+        #ppDrawer .pp-card em.pp-tag { position:static; flex:none; font-size:9px; padding:0 5px; }
+        #ppDrawer .pp-card.focus { box-shadow:0 0 0 2px #ff6600; }
+        #ppDrawer #productPick { padding:8px; }
         #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-items:start; }
         .pp-focus-note { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 16px; font-size:13px; color:#64748b; font-weight:600; }
         .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
@@ -362,7 +386,7 @@
     </header>
 
     <!-- ═══ 담보 설정 서랍: 고정 헤더의 '담보 설정' 또는 담보 칩을 누르면 오른쪽에서 열린다 ═══ -->
-    <div id="ppShade" hidden></div>
+    <div id="ppShade"></div>
     <aside id="ppDrawer" aria-label="담보 설정" aria-hidden="true">
         <div class="pp-dh"><b>담보 설정</b><small>카드를 누르면 그 담보만 아래에 표시 · 체크 칸을 누르면 해제</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
         <div class="pp-db">
@@ -2935,7 +2959,7 @@
         const on = state.on.has(p.id);
         const tag = p.ready ? '<em class="pp-tag ready">계산 가능</em>' : '<em class="pp-tag">준비 중</em>';
         const d = p.desc ? p.desc.replace(/Ⅰ|Ⅱ|Ⅲ|Ⅳ/g, m => `<span class="rn">${RN[' ⅠⅡⅢⅣ'.indexOf(m)]}</span>`) : '';
-        return `<button type="button" class="pp-card${on ? ' on' : ''}" data-p="${p.id}" aria-pressed="${on}"><span class="pp-ck">${on ? '✓' : ''}</span>${tag}<b>${p.name}</b>${d ? `<span class="pp-d">${d}</span>` : ''}</button>`;
+        return `<button type="button" class="pp-card${on ? ' on' : ''}" data-p="${p.id}" aria-pressed="${on}" title="${(p.desc || '').replace(/"/g, '')}"><span class="pp-ck">${on ? '✓' : ''}</span><b>${p.name}</b>${tag}${d ? `<span class="pp-d">${d}</span>` : ''}</button>`;
     }
     function amtOptions(a, v) {
         let h = '';
@@ -3028,7 +3052,8 @@
         return h + '</div></div>';
     }
     function render() {
-        $('ppGrid').innerHTML = PRODUCTS.map(cardHtml).join('');
+        const gh = PRODUCTS.map(cardHtml).join('');
+        if (gh !== render.lastGrid) { $('ppGrid').innerHTML = gh; render.lastGrid = gh; }   // 바뀔 때만 다시 그려 애니메이션이 반복되지 않게
         // 서랍 아래쪽에는 지금 고른(포커스) 담보 하나만 보여 준다
         if (state.focus && !state.on.has(state.focus)) state.focus = null;
         if (!state.focus) state.focus = PRODUCTS.map(p => p.id).find(id => state.on.has(id) && id !== 'integ') || (state.on.has('integ') ? 'integ' : null);
@@ -3037,6 +3062,9 @@
         if (!fp) pan = state.on.size ? '' : '<div class="pp-focus-note">위 카드에서 가입한 담보를 체크하세요.</div>';
         else if (fp.id === 'integ') pan = '<div class="pp-focus-note">주요치료통합보장은 메인 화면에서 연차별로 계산합니다. 통장(10억/5억)·갱신 기간은 상단 버튼에서 고르세요.</div>';
         else pan = panelHtml(fp);
+        const sig = state.focus + ':' + (fp && fp.types ? [...(state.types[fp.id] || [])].sort().join('') : '');
+        $('productPanels').classList.toggle('anim', sig !== render.lastSig);
+        render.lastSig = sig;
         $('productPanels').innerHTML = pan;
         // 가입한 형 수만큼 서랍을 넓혀 한 번에 나란히 보이게 (1개 560 · 2개 1040 · 3개 1480)
         const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
@@ -3071,7 +3099,7 @@
     }
     function openDrawer(id) {
         const dr = $('ppDrawer');
-        dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('ppShade').hidden = false;
+        dr.classList.add('open', 'opening'); setTimeout(() => dr.classList.remove('opening'), 500); dr.setAttribute('aria-hidden', 'false'); $('ppShade').classList.add('show');
         if (id) { state.focus = id; render(); }
         const tgt = null;
         const body = dr.querySelector('.pp-db');
@@ -3079,7 +3107,7 @@
     }
     function closeDrawer() {
         const dr = $('ppDrawer');
-        dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); $('ppShade').hidden = true;
+        dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); $('ppShade').classList.remove('show');
     }
     $('ppOpen').addEventListener('click', () => openDrawer());
     $('ppClose').addEventListener('click', closeDrawer);
