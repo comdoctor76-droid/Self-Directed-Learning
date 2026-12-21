@@ -370,7 +370,7 @@
         #ppDrawer .pp-card { display:flex; align-items:center; gap:4px; }
         #ppDrawer .pp-card b { flex:1; min-width:0; }
         #ppDrawer .pp-card em.pp-tag { display:none; }   /* 이름이 잘리지 않게 상태 표시는 생략 */
-        #ppDrawer .pp-card b { font-size:12px; letter-spacing:-.4px; }
+        #ppDrawer .pp-card b { font-size:11.5px; letter-spacing:-.5px; }
         #ppDrawer .pp-card.focus { box-shadow:0 0 0 2px #ff6600; }
         #ppDrawer #productPick { padding:8px; }
         #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-items:start; }
@@ -3081,10 +3081,11 @@
         render.lastSig = sig;
         $('productPanels').innerHTML = pan;
         // 가입한 형 수만큼 서랍을 넓혀 한 번에 나란히 보이게 (1개 560 · 2개 1040 · 3개 1480)
-        // 가입한 형이 1·2·3개 어느 쪽이든 서랍과 설명 칸을 같은 크기로 (3칸 기준 고정)
+        // 설명 칸 크기는 늘 같게(462px) 두고, 가입한 형 수(1·2·3)만큼만 서랍 너비를 맞춤: 536 · 1008 · 1480
+        const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
         const dr = $('ppDrawer');
-        dr.style.width = 'min(1480px, 96vw)';
-        dr.style.setProperty('--cols', 3);
+        dr.style.width = `min(${74 + nCols * 462 + (nCols - 1) * 10}px, 96vw)`;
+        dr.style.setProperty('--cols', nCols);
         document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
         $('productPick').classList.toggle('fold', !!state.focus);
         document.body.classList.toggle('no-integ', !state.on.has('integ'));
