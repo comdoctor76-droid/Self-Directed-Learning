@@ -308,29 +308,6 @@
         .pp-tbl th:first-child, .pp-tbl td:first-child { text-align:left; }
         .pp-tbl td { padding:5px 8px; border-top:1px solid #e2e8f0; text-align:right; color:#334155; }
         .pp-tbl tr.cap td { background:#fff7ed; color:#9a3412; font-weight:600; }
-        /* 암주요치료비 항목(항암약물·항암방사선·수술·중환자실) 체크 + 항목별 금액 */
-        .pp-items { margin:2px 0 6px; }
-        .pp-item { margin:7px 0 2px !important; flex-wrap:wrap; }
-        .pp-item .pp-chk { min-width:128px; font-size:13px !important; font-weight:800; color:#1e293b; }
-        .pp-item .pp-chk input { width:15px !important; height:15px !important; }
-        .pp-ptx { font-style:normal; font-size:10px; font-weight:800; color:#fff; background:#ff6600; border-radius:999px; padding:0 6px; margin-left:4px; }
-        .pp-itxt { font-size:12px; color:#475569; line-height:1.5; margin:0 0 4px 22px; padding-left:8px; border-left:3px solid #fcd3b6; }
-        .pp-itxt b { color:#9a3d00; }
-        /* 진단 조건(병원급·비급여·병기) */
-        .pp-cond { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; }
-        .pp-cond .pp-ct { font-size:13px; font-weight:900; color:#1e293b; margin-bottom:6px; }
-        .pp-cond .pp-ct small { font-weight:600; color:#94a3b8; margin-left:6px; font-size:11px; }
-        .pp-cr { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:5px 0; }
-        .pp-cr > span.l { font-size:12px; font-weight:800; color:#64748b; min-width:46px; }
-        .pp-cr .pp-chk { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:#334155; cursor:pointer; }
-        .pp-cr .pp-chk input { accent-color:#ff6b00; width:14px; height:14px; }
-        .pp-cn { font-size:11px; color:#94a3b8; font-weight:600; margin-top:4px; line-height:1.45; }
-        .pp-bd { display:inline-block; font-size:11.5px; font-weight:800; border-radius:8px; padding:3px 9px; margin:0 0 8px; }
-        .pp-bd span { font-weight:600; }
-        .pp-bd.ok { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
-        .pp-bd.no { background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0; }
-        .pp-ex { font-style:normal; font-size:9.5px; font-weight:800; color:#64748b; background:#e2e8f0; border-radius:999px; padding:0 5px; }
-        .pp-cs { flex:none; align-self:center; font-size:11.5px; font-weight:700; color:#64748b; white-space:nowrap; padding:0 4px; }
         .pp-todo { font-size:12.5px; color:#94a3b8; font-weight:700; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px 12px; }
         .pp-empty { text-align:center; padding:28px 12px; color:#64748b; font-weight:800; background:#fff; border:2px dashed #cbd5e1; border-radius:14px; }
         /* 주요치료통합보장을 고르지 않으면 기존 계산 화면을 숨긴다 */
@@ -437,7 +414,6 @@
     <aside id="ppDrawer" aria-label="담보 설정" aria-hidden="true">
         <div class="pp-dh"><b>담보 설정</b><small>카드를 누르면 그 담보만 아래에 표시 · 체크 칸을 누르면 해제</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
         <div class="pp-db">
-            <div id="ppCond" class="pp-cond"></div>
             <section id="productPick" aria-label="선택 담보" tabindex="-1"><div class="pp-grid" id="ppGrid"></div></section>
             <div id="productPanels"></div>
         </div>
@@ -3001,32 +2977,7 @@
         { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
           why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' }
     ];
-    // ── 암주요치료비 항목(체크로 가입 항목 선택 + 항목별 가입금액) · 금액별 지급 설명 자동 생성
-    const ITEM_NAME = { drug: '항암약물', rad: '항암방사선', surg: '수술', icu: '중환자실' };
-    const ITEM_SHORT = { drug: '약', rad: '방', surg: '수', icu: '중' };
-    (function () {
-        const c = PRODUCTS.find(p => p.id === 'cmt');
-        const W = v => won(v);
-        c.types[2].items = [
-            { id: 'drug', t: v => `<b>항암약물</b> 치료를 받으면 <b>연 1회 ${W(v)}</b> 지급` },
-            { id: 'rad', t: v => `<b>항암방사선</b> 치료를 받으면 <b>연 1회 ${W(v)}</b> 지급` },
-            { id: 'surg', t: v => `<b>수술</b>을 받으면 <b>연 1회 ${W(v)}</b> 지급` }];
-        c.types[2].note = '세 항목은 합쳐서 <b>한 해에 연 1회만</b> 지급(여러 번 받아도 1회) · 최초 진단 후 10년(최대 10회)<br>· 기타피부암·갑상선암은 별도 보장 · 연간 = 진단확정일부터 1년 · 보장개시 90일';
-        c.types[3].items = [
-            { id: 'drug', t: v => `<b>항암약물(호르몬 제외)</b>을 받으면 <b>연 1회 ${W(v)}</b> · 항암호르몬약물허가치료(2-236-2)는 별도로 <b>연 1회 ${W(v)}</b>` },
-            { id: 'rad', t: v => `<b>항암방사선</b>을 받으면 <b>연 1회 ${W(v)}</b> 지급` },
-            { id: 'surg', t: v => `<b>수술</b>을 받으면 <b>연 1회 ${W(v)}</b> 지급` },
-            { id: 'icu', def: 2000, t: v => `암(유사암 제외) 직접치료로 <b>종합병원 이상(상급종합 포함) 중환자실</b>에 입원하면 <b>연 1회 ${W(v)}</b> (2-236-3)` }];
-        c.types[3].note = '유사암 제외 · 항목별로 각각 연 1회 지급 · 연간 = 계약일부터 1년 · 진단 후 지급기간 제한 없음(보험기간 내)';
-        delete c.types[3].amount.icu;
-        c.types[4].perTx = true;
-        c.types[4].items = [
-            { id: 'drug', t: v => `항암약물(주사제)은 <b>입원 또는 통원 1회당 ${W(v)}</b> · 주사제 외 약물은 <b>연 1회 ${W(v)}</b>` },
-            { id: 'rad', t: v => `<b>항암방사선 치료당 ${W(v)}</b> 지급` },
-            { id: 'surg', t: v => `<b>수술할 때마다 ${W(v)}</b> 지급` }];
-        c.types[4].note = '암(기타피부암·갑상선암 제외) 최초 진단 후 10년 동안 치료할 때마다(치료당) 지급';
-    })();
-    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1 }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -3069,9 +3020,7 @@
             h += `<div class="pp-amt"><label class="pp-chk"><input type="checkbox" data-excl="${key}"${exclOn(key) ? ' checked' : ''}> ${t0.excl.label}</label></div>`;
             if (!label) label = t.title;
         }
-        if (t.items) {
-            h += itemsHtml(t, key);
-        } else if (t.lockAmt) {
+        if (t.lockAmt) {
             h += `<label class="pp-amt">가입금액 <input type="number" value="${t.lockAmt}" disabled class="locked"><span class="u">만 원</span><span class="h">${t.lockNote || '자동 고정'}</span></label>`;
         } else if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
             const a = t.amount;
@@ -3101,75 +3050,24 @@
             h += `<label class="pp-amt">유형 <select data-amt="${key}">${Object.keys(t.plan).map(n => `<option value="${n}"${+n === state.amt[key] ? ' selected' : ''}>${n}형 · 가입금액 ${won(t.plan[n].cap)}</option>`).join('')}</select></label>`;
             h += `<table class="pp-tbl"><thead><tr><th>지급 항목</th><th>1년 미만</th><th>1년 이상</th></tr></thead><tbody>${pl.rows.map(r => `<tr><td>${r[0]}</td><td>${won(r[1])}</td><td><b>${won(r[2])}</b></td></tr>`).join('')}<tr class="cap"><td>연간 총 지급한도</td><td>${won(pl.cap / 2)}</td><td><b>${won(pl.cap)}</b></td></tr></tbody></table>`;
         }
-        if (t.why && !t.items) h += `<div class="pp-why">${t.why}</div>`;
+        if (t.why) h += `<div class="pp-why">${t.why}</div>`;
         if (t.detail) h += `<details class="pp-det"><summary>세부 지급사유 (약관 원문 요약)</summary><div>${t.detail}</div></details>`;
         if (t.cl) h += `<div class="pp-cl">약관 ${t.cl}${label ? ' · ' + label : ''}</div>`;
         if (t.todo) h += `<div class="pp-todo" style="margin-top:8px">${t.todo}</div>`;
         return h;
     }
-    function typeOf(key) { for (const p of PRODUCTS) if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n]; }
-    const itemsOn = (key, t) => state.items[key] || (state.items[key] = new Set(t.items.map(i => i.id)));
-    const itemAmt = (t, it) => Object.assign({}, t.amount, { sim: 0, simOpt: false, input: true, def: it.def != null ? it.def : t.amount.def });
-    const itemVal = (key, t, it) => state.amt[key + '.' + it.id] != null ? state.amt[key + '.' + it.id] : itemAmt(t, it).def;
-    const simBase = (key, t) => Math.max(0, ...t.items.filter(i => itemsOn(key, t).has(i.id)).map(i => itemVal(key, t, i)));   // 유사암 기본 = 체크한 항목 중 가장 큰 금액의 20%
-    function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2) 또는 항목 (예: cmt2.surg)
-        const [k, iid] = key.split('.');
+    function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2)
         for (const p of PRODUCTS) {
-            if (p.id === k) return p.excl ? p.excl.on.amount : p.amount;
-            if (p.types) for (const n in p.types) if (p.id + n === k) { const t = p.types[n]; return iid ? itemAmt(t, t.items.find(i => i.id === iid)) : t.amount; }
+            if (p.id === key) return p.excl ? p.excl.on.amount : p.amount;
+            if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n].amount;
         }
-    }
-    // 진단 조건에 따라 '합산 대상'인지 (체크한 담보에만 의미가 있음)
-    const COUNT_RULE = { meta: () => state.cond.stage >= 3, integ: () => state.cond.stage === 4 || state.cond.nonins, hc: () => state.cond.nonins, hcs: () => state.cond.nonins };
-    const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이)부터 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
-    const counted = id => !COUNT_RULE[id] || COUNT_RULE[id]();
-    const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage}기${state.cond.nonins ? ' · 비급여' : ''}`;
-    function condBadge(p) {
-        if (!COUNT_RULE[p.id] || !state.on.has(p.id)) return '';
-        const ok = counted(p.id);
-        return `<div class="pp-bd ${ok ? 'ok' : 'no'}">${ok ? '합산 대상' : '합산 제외'} <span>· ${COUNT_WHY[p.id]}${ok ? '' : ` (지금: ${condText()})`}</span></div>`;
-    }
-    function condHtml() {
-        const c = state.cond;
-        const b = (k, v, label) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
-        return `<div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다 (자동 가입 아님)</small></div>
-            <div class="pp-cr"><span class="l">병원급</span>${b('hosp', 'gen', '종합병원')}${b('hosp', 'top', '상급종합병원')}</div>
-            <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
-            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1기')}${b('stage', 2, '2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
-            <div class="pp-cn">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 (해당 담보를 체크했을 때만 합산)</div>`;
-    }
-    function itemsHtml(t, key) {
-        const a = t.amount, on = itemsOn(key, t);
-        let h = '<div class="pp-items">';
-        t.items.forEach(it => {
-            const k = key + '.' + it.id, ia = itemAmt(t, it), chk = on.has(it.id);
-            if (chk && state.amt[k] == null) state.amt[k] = ia.def;
-            h += `<div class="pp-amt pp-item"><label class="pp-chk"><input type="checkbox" data-item="${k}"${chk ? ' checked' : ''}> ${ITEM_NAME[it.id]}${t.perTx ? '<em class="pp-ptx">치료당</em>' : ''}</label>`;
-            if (chk) {
-                const spin = ia.big ? `<span class="pp-spin"><button type="button" data-spin="${k}" data-dir="1" aria-label="${won(ia.big)} 올리기">▲</button><button type="button" data-spin="${k}" data-dir="-1" aria-label="${won(ia.big)} 내리기">▼</button></span>` : '';
-                h += `<span class="pp-in${ia.big ? ' big' : ''}"><input type="number" inputmode="numeric" data-amt-in="${k}" min="${ia.min}" max="${ia.max}" step="${ia.step}" value="${state.amt[k]}">${spin}</span><span class="u">만 원</span>`;
-            }
-            h += '</div>';
-            if (chk) h += `<div class="pp-itxt">${it.t(state.amt[k])}</div>`;
-        });
-        h += '</div>';
-        if (!on.size) h += '<div class="pp-todo">가입할 항목을 체크하세요.</div>';
-        if (a.sim) {
-            const base = simBase(key, t);
-            if (!state.simTouched[key]) state.sim[key] = simDef(a, base); else state.sim[key] = Math.min(state.sim[key], base);
-            const simBox = `<input type="number" inputmode="numeric" data-sim-in="${key}" min="0" max="${base}" step="1" value="${state.sim[key]}"><span class="u">만 원</span><span class="h">기본 ${Math.round(a.sim * 100)}%</span>`;
-            if (a.simOpt) { const so = !!state.simOn[key]; h += `<div class="pp-amt sim"><label class="pp-chk"><input type="checkbox" data-sim-on="${key}"${so ? ' checked' : ''}> 유사암 별도 가입</label>${so ? simBox : ''}</div>`; }
-            else h += `<label class="pp-amt sim">유사암 가입금액(별도) ${simBox}</label>`;
-        }
-        if (t.note) h += `<div class="pp-why">${t.note}</div>`;
-        return h;
     }
     function panelHtml(p) {
         if (p.id === 'integ') return '';   // 기존 화면을 그대로 사용
         let h = `<div class="pp-panel" data-panel="${p.id}"><h4>${p.name}`;
-        if (!p.types) return h + `</h4>${condBadge(p)}<div class="pp-rows"><div class="pp-row">${bodyHtml(p, p.id)}</div></div></div>`;
+        if (!p.types) return h + `</h4><div class="pp-rows"><div class="pp-row">${bodyHtml(p, p.id)}</div></div></div>`;
         const sel = state.types[p.id] || (state.types[p.id] = new Set());
-        h += `<small>가입한 형을 고르세요 (여러 개 가능)</small></h4>${condBadge(p)}<div class="pp-types">`;
+        h += `<small>가입한 형을 고르세요 (여러 개 가능)</small></h4><div class="pp-types">`;
         Object.keys(p.types).forEach(n => {
             const on = sel.has(+n);
             h += `<button type="button" class="pp-type${on ? ' on' : ''}" data-p="${p.id}" data-t="${n}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${rn(+n)}형</button>`;
@@ -3185,7 +3083,7 @@
     }
     const PLANS = [['10억', '프리미엄 10억 통장', '치료당 20만 원', '통장 한도 10억 원'], ['5억', '표준형 5억 통장', '치료당 10만 원', '통장 한도 5억 원']];
     function integPanel() {   // 주요치료통합보장: 통장(10억/5억)을 다른 담보의 형 선택과 같은 버튼으로
-        let h = '<div class="pp-panel" data-panel="integ"><h4>주요치료통합보장<small>가입한 통장을 고르세요</small></h4>' + condBadge({ id: 'integ' }) + '<div class="pp-types">';
+        let h = '<div class="pp-panel" data-panel="integ"><h4>주요치료통합보장<small>가입한 통장을 고르세요</small></h4><div class="pp-types">';
         PLANS.forEach(([k, nm]) => { const on = currentPlan === k; h += `<button type="button" class="pp-type${on ? ' on' : ''}" data-plan-pick="${k}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${nm}</button>`; });
         const cur = PLANS.find(x => x[0] === currentPlan) || PLANS[0];
         return h + `</div><div class="pp-rows"><div class="pp-row"><div class="pp-rt">주요치료통합보장 · ${cur[1]}</div><div class="pp-why">· ${cur[2]} · ${cur[3]}<br>· 연차별 계산은 메인 화면에서 합니다.<br>· 갱신 기간은 상단 <b>20년 갱신</b> 버튼입니다.<br>· 통장을 바꾸면 지금까지 입력한 시뮬레이션 내역이 초기화됩니다.</div></div></div></div>`;
@@ -3219,9 +3117,7 @@
         em.hidden = !none;
         const eh = none ? '<div class="pp-et">계산할 담보를 하나 이상 선택해 주세요</div><div class="pp-ebig">' + PRODUCTS.map(p => `<button type="button" class="pp-ecard" data-epick="${p.id}"><i></i><b>${p.name}</b><span>${p.desc || ''}</span></button>`).join('') + '</div>' : '';
         if (eh !== render.lastEmpty) { em.innerHTML = eh; render.lastEmpty = eh; }
-        state.counted = {}; PRODUCTS.forEach(p => { if (state.on.has(p.id)) state.counted[p.id] = counted(p.id); });
-        $('ppCond').innerHTML = condHtml();
-        $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('') + `<span class="pp-cs">${condText()}</span>`;   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
+        $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
     const short = v => {
@@ -3232,7 +3128,6 @@
         return o || '0';
     };
     function amtText(t0, key) {
-        if (t0.items) { const on = itemsOn(key, t0), parts = t0.items.filter(i => on.has(i.id)).map(i => ITEM_SHORT[i.id] + short(itemVal(key, t0, i))); return parts.length ? parts.join('·') : '항목 없음'; }
         const t = variantOf(t0, key);
         if (t.lockAmt) return short(t.lockAmt) + (t.lockChip != null ? t.lockChip : ' · 갑상선림프절 포함');
         if (t.amount) return short(state.amt[key] != null ? state.amt[key] : t.amount.def);
@@ -3248,7 +3143,7 @@
             d = sel.length ? sel.map(n => `${rn(n)} ${amtText(p.types[n], p.id + n)}`).join(' · ') : '형 미선택';
         } else if (p.id === 'integ') d = currentPlan;
         else d = amtText(p, p.id);
-        return `<button type="button" class="pp-chip on" data-chip="${p.id}"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}${counted(p.id) ? '' : '<em class="pp-ex">제외</em>'}</button>`;
+        return `<button type="button" class="pp-chip on" data-chip="${p.id}"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}</button>`;
     }
     function openDrawer(id) {
         const dr = $('ppDrawer');
@@ -3274,8 +3169,6 @@
         if (!e.target.closest('.pp-card.focus')) $('productPick').classList.remove('open');   // 다른 카드를 고르거나 바깥을 누르면 다시 접힘
         const sp = e.target.closest('[data-spin]');
         if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
-        const cd = e.target.closest('[data-cond]');
-        if (cd) { state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v; render(); return; }
         const pp = e.target.closest('[data-plan-pick]');
         if (pp) { changePlan(pp.dataset.planPick); render(); return; }
         const ep = e.target.closest('[data-epick]');
@@ -3302,9 +3195,6 @@
         const ks = e.target.getAttribute && e.target.getAttribute('data-sim-in');
         const ex = e.target.getAttribute && e.target.getAttribute('data-excl');
         if (ex) { state.excl[ex] = e.target.checked; render(); return; }
-        if (e.target.hasAttribute && e.target.hasAttribute('data-cond-nonins')) { state.cond.nonins = e.target.checked; render(); return; }
-        const itk = e.target.getAttribute && e.target.getAttribute('data-item');
-        if (itk) { const [tk, iid] = itk.split('.'); const s = itemsOn(tk, typeOf(tk)); e.target.checked ? s.add(iid) : s.delete(iid); render(); return; }
         const so = e.target.getAttribute && e.target.getAttribute('data-sim-on');
         if (so) { state.simOn[so] = e.target.checked; render(); return; }
         const kc = e.target.getAttribute && e.target.getAttribute('data-icu-in');
@@ -3312,7 +3202,7 @@
         const key = ki || ks; if (!key) return;
         const a = findAmt(key);
         if (ki) state.amt[key] = snap(e.target.value, a.step, a.min, a.max);
-        else { const tt = typeOf(key); state.sim[key] = snap(e.target.value, 1, 0, tt && tt.items ? simBase(key, tt) : state.amt[key]); state.simTouched[key] = true; }
+        else { state.sim[key] = snap(e.target.value, 1, 0, state.amt[key]); state.simTouched[key] = true; }
         render();
     });
     window.ppRefresh = render;
