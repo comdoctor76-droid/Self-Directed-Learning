@@ -254,6 +254,7 @@
         .pp-card span.pp-d { display:block; font-size:11.5px; color:#64748b; margin-top:3px; line-height:1.35; }
         .pp-card em.pp-tag { position:absolute; right:8px; top:8px; font-style:normal; font-size:10px; font-weight:800; color:#94a3b8; background:#f1f5f9; border-radius:999px; padding:1px 7px; }
         .pp-card.on { border-color:#ff6600; background:#fff4ed; box-shadow:0 0 0 3px rgba(255,102,0,.12); }
+        .pp-card.focus { box-shadow:0 0 0 3px #ff6600; }
         .pp-card.on .pp-ck { background:#ff6600; border-color:#ff6600; }
         .pp-card.on em.pp-tag.ready { color:#cc5200; background:#ffe6d4; }
         .rn { font-family:Georgia,'Times New Roman','Noto Serif',serif; font-style:italic; font-weight:700; letter-spacing:.5px; }
@@ -306,11 +307,11 @@
         .pp-chip:hover { border-color:#ff6600; }
         .pp-chip small { font-weight:600; color:#b45309; margin-left:4px; }
         .pp-chip.none { background:#f8fafc; border-color:#e2e8f0; color:#94a3b8; cursor:default; }
-        .pp-open { margin-left:auto; border:2px solid #ff6600; background:#ff6600; color:#fff; border-radius:999px; padding:4px 14px; font-size:13px; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
+        .pp-open { margin-left:auto; border:2px solid #ff6600; background:#ff6600; color:#fff; border-radius:999px; padding:2px 10px !important; font-size:12px; line-height:1.4; font-weight:900; cursor:pointer; font-family:inherit; white-space:nowrap; }
         .pp-open:hover { background:#e65c00; }
         /* 오른쪽 서랍 */
         #ppShade { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:70; }
-        #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,92vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .22s ease; display:flex; flex-direction:column; }
+        #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,96vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .22s ease, width .22s ease; display:flex; flex-direction:column; }
         #ppDrawer.open { transform:none; }
         #ppDrawer .pp-dh { display:flex; align-items:baseline; gap:10px; padding:16px 18px 12px; background:#fff; border-bottom:1px solid #e2e8f0; }
         #ppDrawer .pp-dh b { font-size:17px; font-weight:900; color:#1e293b; }
@@ -318,8 +319,9 @@
         #ppClose { margin-left:auto; border:0; background:#f1f5f9; width:32px; height:32px; border-radius:999px; font-size:15px; font-weight:900; color:#475569; cursor:pointer; align-self:center; }
         #ppDrawer .pp-db { flex:1; overflow-y:auto; padding:14px 16px 40px; display:flex; flex-direction:column; gap:12px; }
         #ppDrawer #productPick { padding:12px; }
-        #ppDrawer .pp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        #ppDrawer .pp-rows { grid-template-columns:1fr; }
+        #ppDrawer .pp-grid { grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); }
+        #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-items:start; }
+        .pp-focus-note { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 16px; font-size:13px; color:#64748b; font-weight:600; }
         .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
         @media print { #ppBar, #ppDrawer, #ppShade { display:none !important; } }
         body.no-integ #yearDock { display:none !important; }
@@ -340,14 +342,14 @@
             </div>
         </div>
         <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
-        <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">선택 담보</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500">⚙ 담보 설정</button></div>
+        <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">선택 담보</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500" title="담보 설정 열기">⚙ 설정</button></div>
         <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
     </header>
 
     <!-- ═══ 담보 설정 서랍: 고정 헤더의 '담보 설정' 또는 담보 칩을 누르면 오른쪽에서 열린다 ═══ -->
     <div id="ppShade" hidden></div>
     <aside id="ppDrawer" aria-label="담보 설정" aria-hidden="true">
-        <div class="pp-dh"><b>담보 설정</b><small>가입한 담보를 모두 체크하세요 (여러 개 선택 가능)</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
+        <div class="pp-dh"><b>담보 설정</b><small>카드를 누르면 그 담보만 아래에 표시 · 체크 칸을 누르면 해제</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
         <div class="pp-db">
             <section id="productPick" aria-label="선택 담보"><div class="pp-grid" id="ppGrid"></div></section>
             <div id="productPanels"></div>
@@ -2984,7 +2986,21 @@
     }
     function render() {
         $('ppGrid').innerHTML = PRODUCTS.map(cardHtml).join('');
-        $('productPanels').innerHTML = PRODUCTS.filter(p => state.on.has(p.id)).map(panelHtml).join('');
+        // 서랍 아래쪽에는 지금 고른(포커스) 담보 하나만 보여 준다
+        if (state.focus && !state.on.has(state.focus)) state.focus = null;
+        if (!state.focus) state.focus = PRODUCTS.map(p => p.id).find(id => state.on.has(id) && id !== 'integ') || (state.on.has('integ') ? 'integ' : null);
+        const fp = PRODUCTS.find(p => p.id === state.focus);
+        let pan = '';
+        if (!fp) pan = state.on.size ? '' : '<div class="pp-focus-note">위 카드에서 가입한 담보를 체크하세요.</div>';
+        else if (fp.id === 'integ') pan = '<div class="pp-focus-note">주요치료통합보장은 메인 화면에서 연차별로 계산합니다. 통장(10억/5억)·갱신 기간은 상단 버튼에서 고르세요.</div>';
+        else pan = panelHtml(fp);
+        $('productPanels').innerHTML = pan;
+        // 가입한 형 수만큼 서랍을 넓혀 한 번에 나란히 보이게 (1개 560 · 2개 1040 · 3개 1480)
+        const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
+        const dr = $('ppDrawer');
+        dr.style.width = `min(${[0, 560, 1040, 1480][nCols]}px, 96vw)`;
+        dr.style.setProperty('--cols', nCols);
+        document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
         document.body.classList.toggle('no-integ', !state.on.has('integ'));
         const em = $('productEmpty');
         em.hidden = state.on.has('integ');
@@ -3010,7 +3026,8 @@
     function openDrawer(id) {
         const dr = $('ppDrawer');
         dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); $('ppShade').hidden = false;
-        const tgt = id && dr.querySelector(`[data-panel="${id}"]`);
+        if (id) { state.focus = id; render(); }
+        const tgt = null;
         const body = dr.querySelector('.pp-db');
         if (tgt) body.scrollTop = tgt.offsetTop - body.offsetTop - 8; else body.scrollTop = 0;
     }
@@ -3027,7 +3044,14 @@
         if (ch) { openDrawer(ch.dataset.chip); return; }
         if (e.target.closest('[data-open]')) { openDrawer(); return; }
         const c = e.target.closest('.pp-card');
-        if (c) { const id = c.dataset.p; state.on.has(id) ? state.on.delete(id) : state.on.add(id); render(); return; }
+        if (c) {
+            const id = c.dataset.p;
+            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
+            if (!state.on.has(id)) { state.on.add(id); state.focus = id; }          // 체크 → 그 담보만 아래에 표시
+            else if (state.focus !== id) state.focus = id;                       // 이미 가입한 담보 → 보기만 전환
+            else { state.on.delete(id); state.focus = null; }                    // 보고 있는 담보를 다시 누르면 해제
+            render(); return;
+        }
         const t = e.target.closest('.pp-type');
         if (t) { const s = state.types[t.dataset.p], n = +t.dataset.t; s.has(n) ? s.delete(n) : s.add(n); render(); }
     });
