@@ -274,6 +274,10 @@
         .pp-row .pp-rt .rn { font-size:17px; color:#cc5200; }
         .pp-amt { display:flex; align-items:center; gap:6px; margin:4px 0 8px; font-size:13px; font-weight:700; color:#475569; }
         .pp-amt select { border:2px solid #fcd3b6; border-radius:8px; padding:4px 8px; font-size:15px; font-weight:900; color:#cc5200; background:#fff; font-family:inherit; }
+        .pp-amt input { width:96px; border:2px solid #fcd3b6; border-radius:8px; padding:4px 8px; font-size:15px; font-weight:900; color:#cc5200; background:#fff; font-family:inherit; text-align:right; }
+        .pp-amt .u { font-size:13px; color:#475569; }
+        .pp-amt .h { font-size:11px; font-weight:600; color:#94a3b8; }
+        .pp-amt.sim input { width:80px; font-size:14px; }
         .pp-amt .fix { font-size:15px; font-weight:900; color:#cc5200; }
         .pp-why { font-size:12.5px; color:#475569; line-height:1.6; }
         .pp-why b { color:#1e293b; }
@@ -2851,11 +2855,11 @@
     };
     const PRODUCTS = [
         { id: 'cmt', name: '암주요치료비', desc: '형(Ⅱ~Ⅳ)을 골라 가입', types: {
-            2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: { min: 100, max: 3000, step: 100, def: 100 },
+            2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: { min: 100, max: 3000, step: 100, def: 3000, sim: 0.2 },
                  why: '암 <b>최초 진단 후 10년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· 기타피부암·갑상선암은 별도 보장(같은 방식, 진단 후 10년·연 1회)<br>· 연간 = 진단확정일부터 1년 단위 · 보장개시 90일' },
-            3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: { min: 100, max: 3000, step: 100, def: 100 },
+            3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: { min: 100, max: 3000, step: 100, def: 3000, sim: 0.2 },
                  why: '암(<b>유사암 제외</b>)으로 <b>수술 / 항암약물(호르몬 제외) / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>중환자실입원</b>: 암(유사암 제외) 직접치료 목적으로 <b>중환자실에 입원</b>해 치료받으면 <b>연 1회 가입금액</b> (2-236-3)<br>· <b>항암호르몬치료</b>: 항암호르몬약물허가치료를 받으면 <b>연 1회 가입금액</b> (2-236-2)<br>· 연간 = 계약일부터 1년 단위 · 진단 후 지급기간 제한 없음(보험기간 내)' },
-            4: { title: '암주요치료비Ⅳ(치료당, 진단후10년)', cl: '2-248', amount: { min: 10, max: 100, step: 10, def: 10 },
+            4: { title: '암주요치료비Ⅳ(치료당, 진단후10년)', cl: '2-248', amount: { min: 10, max: 100, step: 10, def: 100, sim: 0.2 },
                  why: '암(기타피부암·갑상선암 제외) <b>최초 진단 후 10년 동안</b> 치료할 때마다 가입금액 지급.<br>· 수술: <b>수술할 때마다</b> · 항암약물(주사제): <b>입원 또는 통원 1회당</b><br>· 항암약물(주사제 외): <b>연 1회</b> · 항암방사선: <b>치료당</b>' } } },
         { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
             1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: AMT10,
@@ -2868,7 +2872,7 @@
           why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일<br>· 「갑상선림프절전이제외」 형(2-124)도 있음' },
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true }
     ];
-    const state = { on: new Set(['integ']), types: {}, amt: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(['integ']), types: {}, amt: {}, sim: {}, simTouched: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -2883,10 +2887,18 @@
         for (let x = a.min; x <= a.max; x += a.step) h += `<option value="${x}"${x === v ? ' selected' : ''}>${won(x)}</option>`;
         return h;
     }
+    const snap = (v, step, lo, hi) => Math.min(hi, Math.max(lo, Math.round((+v || 0) / step) * step));
+    const simDef = (a, v) => Math.round(v * a.sim);   // 유사암 = 가입금액의 20% (만원 단위 반올림)
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
     function bodyHtml(t, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
         let h = '';
-        if (t.amount) {
+        if (t.amount && t.amount.sim) {   // 직접 입력 + 유사암(기본 20%)
+            const a = t.amount;
+            if (state.amt[key] == null) state.amt[key] = a.def;
+            if (!state.simTouched[key]) state.sim[key] = simDef(a, state.amt[key]);
+            h += `<label class="pp-amt">가입금액 <input type="number" inputmode="numeric" data-amt-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.amt[key]}"><span class="u">만 원</span><span class="h">${won(a.step)} 단위 · 최대 ${won(a.max)}</span></label>`;
+            h += `<label class="pp-amt sim">유사암 가입금액(별도) <input type="number" inputmode="numeric" data-sim-in="${key}" min="0" max="${state.amt[key]}" step="1" value="${state.sim[key]}"><span class="u">만 원</span><span class="h">기본 ${Math.round(a.sim * 100)}%</span></label>`;
+        } else if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
             h += `<label class="pp-amt">가입금액 <select data-amt="${key}">${amtOptions(t.amount, state.amt[key])}</select></label>`;
         } else if (t.fixed) {
@@ -2902,6 +2914,12 @@
         if (t.cl) h += `<div class="pp-cl">약관 ${t.cl}${label ? ' · ' + label : ''}</div>`;
         if (t.todo) h += `<div class="pp-todo" style="margin-top:8px">${t.todo}</div>`;
         return h;
+    }
+    function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2)
+        for (const p of PRODUCTS) {
+            if (p.id === key) return p.amount;
+            if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n].amount;
+        }
     }
     function panelHtml(p) {
         if (p.id === 'integ') return '';   // 기존 화면을 그대로 사용
@@ -2936,7 +2954,14 @@
     });
     document.addEventListener('change', e => {
         const k = e.target.getAttribute && e.target.getAttribute('data-amt');
-        if (k) { state.amt[k] = +e.target.value; render(); }
+        if (k) { state.amt[k] = +e.target.value; render(); return; }
+        const ki = e.target.getAttribute && e.target.getAttribute('data-amt-in');
+        const ks = e.target.getAttribute && e.target.getAttribute('data-sim-in');
+        const key = ki || ks; if (!key) return;
+        const a = findAmt(key);
+        if (ki) state.amt[key] = snap(e.target.value, a.step, a.min, a.max);
+        else { state.sim[key] = snap(e.target.value, 1, 0, state.amt[key]); state.simTouched[key] = true; }
+        render();
     });
     render();
 })();
