@@ -314,7 +314,10 @@
         body.no-integ main > *:not(#productEmpty) { display:none !important; }
         /* 고정 헤더의 선택 담보 줄 */
         #ppBar { display:flex; align-items:center; gap:8px; }
-        #ppBar .pp-bl { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; }
+        #ppBar .pp-bl { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; animation:ppBlink 5s ease-in-out infinite; }
+        /* 5초에 한 번 반짝: 대부분 평상시, 4.2~5초 사이에 주황빛으로 밝아졌다 돌아옴 */
+        @keyframes ppBlink { 0%,82%,100% { color:#64748b; text-shadow:none; transform:none; } 90% { color:#ff6600; text-shadow:0 0 10px rgba(255,102,0,.55); transform:scale(1.08); } }
+        #ppBar .pp-bl { display:inline-block; transform-origin:left center; }
         #ppChips { display:flex; flex-wrap:nowrap; gap:6px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; }   /* 한 줄: 암주요·전이암·통합·하이클래스 2개 */
         #ppChips::-webkit-scrollbar { display:none; }
         #ppChips .pp-chip { flex:none; }
@@ -344,7 +347,7 @@
         #productPanels.anim .pp-row:nth-child(2) { animation-delay:.05s; } #productPanels.anim .pp-row:nth-child(3) { animation-delay:.1s; }
         .pp-open, .pp-chip { transition:background .15s, border-color .15s, transform .12s; }
         .pp-chip:active, .pp-open:active { transform:scale(.96); }
-        @media (prefers-reduced-motion: reduce) { #ppDrawer, #ppShade, #ppDrawer *, #productPanels * { animation:none !important; transition:none !important; } }
+        @media (prefers-reduced-motion: reduce) { #ppBar .pp-bl, #ppDrawer, #ppShade, #ppDrawer *, #productPanels * { animation:none !important; transition:none !important; } }
         #ppDrawer { position:fixed; top:0; right:0; bottom:0; width:min(560px,96vw); background:#f8fafc; z-index:71; box-shadow:-8px 0 24px rgba(0,0,0,.15); transform:translateX(102%); transition:transform .34s cubic-bezier(.22,.8,.26,1), width .34s cubic-bezier(.22,.8,.26,1); display:flex; flex-direction:column; }
         #ppDrawer.open { transform:none; }
         #ppDrawer .pp-dh { display:flex; align-items:baseline; gap:10px; padding:16px 18px 12px; background:#fff; border-bottom:1px solid #e2e8f0; }
@@ -392,7 +395,7 @@
             </div>
         </div>
         <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
-        <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">선택 담보</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500" title="담보 설정 열기">⚙ 설정</button></div>
+        <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">가입담보를 체크하세요</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500" title="담보 설정 열기">⚙ 설정</button></div>
         <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
     </header>
 
