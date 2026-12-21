@@ -277,9 +277,6 @@
         .pp-amt .fix { font-size:15px; font-weight:900; color:#cc5200; }
         .pp-why { font-size:12.5px; color:#475569; line-height:1.6; }
         .pp-why b { color:#1e293b; }
-        .pp-sub { border-top:1px dashed #fcd3b6; padding-top:10px; margin-top:10px; }
-        .pp-sub:first-of-type { border-top:0; padding-top:0; margin-top:0; }
-        .pp-subh { display:inline-block; font-size:12px; font-weight:900; color:#fff; background:#ff6600; border-radius:6px; padding:2px 8px; margin-bottom:8px; }
         .pp-det { margin-top:10px; border:1px solid #fcd3b6; border-radius:10px; background:#fff; }
         .pp-det summary { cursor:pointer; padding:9px 12px; font-size:13px; font-weight:800; color:#cc5200; }
         .pp-det > div { padding:2px 14px 12px; font-size:12.5px; line-height:1.65; color:#334155; }
@@ -2853,46 +2850,7 @@
         3: { cap: 8000, rows: [['다빈치로봇 암수술 (갑상선·전립선암 제외)', 500, 1000], ['다빈치로봇 암수술 (갑상선·전립선암)', 100, 200], ['표적항암약물허가치료', 1500, 3000], ['특정면역항암약물허가치료', 1500, 3000], ['항암양성자방사선치료', 1500, 3000]] }
     };
     const PRODUCTS = [
-        { id: 'cmt', name: '암주요치료비', desc: '형(Ⅰ~Ⅳ)을 골라 가입', types: {
-            1: { title: '암주요치료비(1형·2형)(연간1회한, 진단후5년)', variants: {
-                    1: { label: '1형', cl: '2-101 (Hi2404 약관 · Hi2406부터 판매 중지)', detail: `<h5>① 암치료급여금(기타피부암·갑상선암 제외) — 2-101-1</h5>
-<p>보장개시일 이후 ‘암’(기타피부암·갑상선암 제외)으로 <b>최초 진단확정</b>되고, ‘보험금 지급기간’ 이내에 그 암으로 <b>암 주요치료(암수술, 항암방사선치료, 항암약물치료)</b>를 받은 경우 <b>이 보장의 가입금액</b>을 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>.</p>
-<ul><li>보험금 지급기간: 최초 진단확정일부터 5년</li><li>연간: 최초 진단확정일부터 매 1년 단위(매년 진단확정일 전일까지)</li><li>수술·약물·방사선을 한 해에 각각 받아도 1회로 보아 하나의 치료급여금만 지급</li><li>보장개시일: 계약일부터 90일이 지난 다음날(갱신계약은 갱신일)</li><li>보험기간이 끝나도 지급기간이 남아 있으면 계속 보장</li></ul>
-<h5>② 기타피부암·갑상선암 치료급여금 — 2-101-2</h5>
-<p>‘기타피부암’(C44) 또는 ‘갑상선암’(C73)으로 최초 진단확정되고 지급기간 이내에 암 주요치료를 받은 경우 <b>이 보장의 가입금액</b>을 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>. (보장개시 90일 규정 없음)</p>
-<h5>③ 암치료비지원금(1천만원 이상, 종합병원) — 2-101-3</h5>
-<p>보장개시일 이후 ‘암’으로 최초 진단확정되고, 지급기간 이내에 <b>종합병원</b>에서 암 주요치료를 받아 <b>‘연간 암주요치료비 총액’이 1천만원 이상</b>인 경우 구간별 금액을 합산해 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>.</p>
-<ul><li>지급금액: 1천만 원 이상 100% · 2천만 원 이상 200% · 3천만 원 이상 300% … 1억 원 이상 1,000% (1천만 원 구간마다 가입금액의 100%씩 합산)</li>
-<li>암주요치료비 = 암 주요치료로 발생한 <b>급여 본인부담금 + 비급여</b>의 합계 (종합병원 진료분만)<br>· 수술: 진료비 세부내역서의 처치·수술료 중 암 제거·증식 억제 수술 비용<br>· 항암약물: 항암제 약제비(호르몬 관련 치료제 제외)<br>· 항암방사선: 방사선치료료(모의치료·치료계획·치료 포함)<br>· 말기암 호스피스완화의료(정액수가) 포함 · 감면 전 본인부담금 기준 · 본인부담 상한제 환급 가능액 포함</li>
-<li>연간 총액이 정해지기 전에 청구하면 청구일 기준 총액으로 지급하고, 이후 총액이 늘면 차액 추가 지급 / 줄면 차액 반환</li>
-<li>예시(가입금액 1,000만 원): 연간 총액 3,500만 원 → 3,000만 원 지급, 800만 원 → 지급 없음, 1억 2,000만 원 → 1억 원</li></ul>
-<h5>공통</h5>
-<ul><li><b>암 주요치료에서 제외</b>: 효과가 입증되지 않은 치료(식이·명상요법 등), 면역력 강화 치료, 후유증·합병증 치료, 호르몬 관련 치료제, 진찰료·입원료·마취료·검사료 등 (단, 말기암 환자 치료는 포함)</li>
-<li><b>수술 제외</b>: 흡인, 천자, 신경차단, 미용성형·피임 목적, 검사·진단 목적(생검·복강경검사 등), 수술 정의에 해당하지 않는 시술</li>
-<li>이차성암(C77~C80)은 원발암이 확인되면 원발암 기준으로 판단</li>
-<li>보장개시일 전에 암으로 진단확정되면 해당 보장은 무효(납입 보험료 반환)</li>
-<li>암으로 최초 진단확정되면 이후 해당 보장 보험료 납입 면제 · 지급기간(5년) 경과 또는 사망 시 보장 소멸</li></ul>`, amount: { min: 1000, max: 5000, step: 1000, def: 1000 },
-                         sup: { from: 1000, base: 1000 },
-                         why: '암 <b>최초 진단 후 5년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 5회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· <b>암치료비지원금</b>: 종합병원 연간 암주요치료비(본인부담) <b>1천만 원 이상</b>이면 1천만 원 구간마다 지원금 가입금액 100%씩 (최대 1,000%)<br>· 기타피부암·갑상선암은 별도 보장(진단 후 5년·연 1회) · 보장개시 90일' },
-                    2: { label: '2형', cl: '2-102 (Hi2404 약관 · Hi2406부터 판매 중지)', detail: `<h5>① 암치료급여금(기타피부암·갑상선암 제외) — 2-102-1</h5>
-<p>보장개시일 이후 ‘암’(기타피부암·갑상선암 제외)으로 <b>최초 진단확정</b>되고, ‘보험금 지급기간’ 이내에 그 암으로 <b>암 주요치료(암수술, 항암방사선치료, 항암약물치료)</b>를 받은 경우 <b>이 보장의 가입금액</b>을 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>.</p>
-<ul><li>보험금 지급기간: 최초 진단확정일부터 5년</li><li>연간: 최초 진단확정일부터 매 1년 단위(매년 진단확정일 전일까지)</li><li>수술·약물·방사선을 한 해에 각각 받아도 1회로 보아 하나의 치료급여금만 지급</li><li>보장개시일: 계약일부터 90일이 지난 다음날(갱신계약은 갱신일)</li><li>보험기간이 끝나도 지급기간이 남아 있으면 계속 보장</li></ul>
-<h5>② 기타피부암·갑상선암 치료급여금 — 2-102-2</h5>
-<p>‘기타피부암’(C44) 또는 ‘갑상선암’(C73)으로 최초 진단확정되고 지급기간 이내에 암 주요치료를 받은 경우 <b>이 보장의 가입금액</b>을 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>. (보장개시 90일 규정 없음)</p>
-<h5>③ 암치료비지원금(2천만원 이상, 종합병원) — 2-102-3</h5>
-<p>보장개시일 이후 ‘암’으로 최초 진단확정되고, 지급기간 이내에 <b>종합병원</b>에서 암 주요치료를 받아 <b>‘연간 암주요치료비 총액’이 2천만원 이상</b>인 경우 구간별 금액을 합산해 지급합니다. 최초 진단확정일부터 <b>최대 5년간, 연간 1회 한도(최대 5회)</b>.</p>
-<ul><li>지급금액: 2천만 원 이상 200% · 3천만 원 이상 300% · 4천만 원 이상 400% … 1억 원 이상 1,000% (2천만 원 미만이면 지급 없음)</li>
-<li>암주요치료비 = 암 주요치료로 발생한 <b>급여 본인부담금 + 비급여</b>의 합계 (종합병원 진료분만)<br>· 수술: 진료비 세부내역서의 처치·수술료 중 암 제거·증식 억제 수술 비용<br>· 항암약물: 항암제 약제비(호르몬 관련 치료제 제외)<br>· 항암방사선: 방사선치료료(모의치료·치료계획·치료 포함)<br>· 말기암 호스피스완화의료(정액수가) 포함 · 감면 전 본인부담금 기준 · 본인부담 상한제 환급 가능액 포함</li>
-<li>연간 총액이 정해지기 전에 청구하면 청구일 기준 총액으로 지급하고, 이후 총액이 늘면 차액 추가 지급 / 줄면 차액 반환</li>
-<li>예시(가입금액 1,000만 원): 연간 총액 3,500만 원 → 3,000만 원 지급, 800만 원 → 지급 없음, 1억 2,000만 원 → 1억 원</li></ul>
-<h5>공통</h5>
-<ul><li><b>암 주요치료에서 제외</b>: 효과가 입증되지 않은 치료(식이·명상요법 등), 면역력 강화 치료, 후유증·합병증 치료, 호르몬 관련 치료제, 진찰료·입원료·마취료·검사료 등 (단, 말기암 환자 치료는 포함)</li>
-<li><b>수술 제외</b>: 흡인, 천자, 신경차단, 미용성형·피임 목적, 검사·진단 목적(생검·복강경검사 등), 수술 정의에 해당하지 않는 시술</li>
-<li>이차성암(C77~C80)은 원발암이 확인되면 원발암 기준으로 판단</li>
-<li>보장개시일 전에 암으로 진단확정되면 해당 보장은 무효(납입 보험료 반환)</li>
-<li>암으로 최초 진단확정되면 이후 해당 보장 보험료 납입 면제 · 지급기간(5년) 경과 또는 사망 시 보장 소멸</li></ul>`, fixed: '연간 최대 1억 원 (1천만 원 단위)',
-                         sup: { from: 2000, base: 1000 },
-                         why: '암 <b>최초 진단 후 5년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 5회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· <b>암치료비지원금</b>: 종합병원 연간 암주요치료비(본인부담) <b>2천만 원 이상</b>이면 지원금 가입금액 200%, 이후 1천만 원 구간마다 100%씩 (최대 1,000%)<br>· 기타피부암·갑상선암은 별도 보장(진단 후 5년·연 1회) · 보장개시 90일' } } },
+        { id: 'cmt', name: '암주요치료비', desc: '형(Ⅱ~Ⅳ)을 골라 가입', types: {
             2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: AMT10,
                  why: '암 <b>최초 진단 후 10년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· 기타피부암·갑상선암은 별도 보장(같은 방식, 진단 후 10년·연 1회)<br>· 연간 = 진단확정일부터 1년 단위 · 보장개시 90일' },
             3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: AMT10,
@@ -2928,21 +2886,9 @@
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
     function bodyHtml(t, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
         let h = '';
-        if (t.variants) {   // 1형·2형 동시 가입 가능 (체크박스)
-            const vk = key + 'v';
-            if (!(state.amt[vk] instanceof Set)) state.amt[vk] = new Set([1]);
-            const vs = state.amt[vk];
-            h += `<div class="pp-types" style="margin:0 0 8px">${Object.keys(t.variants).map(n => { const on = vs.has(+n); return `<button type="button" class="pp-type pp-var${on ? ' on' : ''}" data-v="${vk}" data-n="${n}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${t.variants[n].label}</button>`; }).join('')}</div>`;
-            if (!vs.size) return h + '<div class="pp-todo">1형·2형 중 가입한 것을 체크하세요 (둘 다 가능).</div>';
-            [...vs].sort().forEach(n => {
-                const v = t.variants[n];
-                h += `<div class="pp-sub"><div class="pp-subh">${v.label}</div>${bodyHtml(Object.assign({ todo: t.todo }, v), key + '_' + n)}</div>`;
-            });
-            return h;
-        }
         if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
-            h += `<label class="pp-amt">${t.amtLabel || '가입금액'} <select data-amt="${key}">${amtOptions(t.amount, state.amt[key])}</select></label>`;
+            h += `<label class="pp-amt">가입금액 <select data-amt="${key}">${amtOptions(t.amount, state.amt[key])}</select></label>`;
         } else if (t.fixed) {
             h += `<div class="pp-amt">지급 한도 <span class="fix">${t.fixed}</span></div>`;
         } else if (t.plan) {
@@ -2951,14 +2897,8 @@
             h += `<label class="pp-amt">유형 <select data-amt="${key}">${Object.keys(t.plan).map(n => `<option value="${n}"${+n === state.amt[key] ? ' selected' : ''}>${n}형 · 가입금액 ${won(t.plan[n].cap)}</option>`).join('')}</select></label>`;
             h += `<table class="pp-tbl"><thead><tr><th>지급 항목</th><th>1년 미만</th><th>1년 이상</th></tr></thead><tbody>${pl.rows.map(r => `<tr><td>${r[0]}</td><td>${won(r[1])}</td><td><b>${won(r[2])}</b></td></tr>`).join('')}<tr class="cap"><td>연간 총 지급한도</td><td>${won(pl.cap / 2)}</td><td><b>${won(pl.cap)}</b></td></tr></tbody></table>`;
         }
-        let supT = '';
-        if (t.sup) {   // 암치료비지원금 구간표 (지원금 가입금액 base 기준)
-            const rows = [];
-            for (let x = t.sup.from; x <= 10000; x += 1000) rows.push([x, x / 1000 * t.sup.base]);
-            supT = `<table class="pp-tbl"><thead><tr><th>연간 암주요치료비 총액<br><small>종합병원 · 본인부담(급여+비급여)</small></th><th>암치료비지원금<br><small>지원금 가입금액 ${won(t.sup.base)} 기준</small></th></tr></thead><tbody>${rows.map(r => `<tr><td>${won(r[0])} 이상${r[0] === 10000 ? '' : ''}</td><td><b>${won(r[1])}</b></td></tr>`).join('')}<tr class="cap"><td>${won(t.sup.from)} 미만</td><td>지급 없음</td></tr></tbody></table>`;
-        }
         if (t.why) h += `<div class="pp-why">${t.why}</div>`;
-        if (t.detail) h += `<details class="pp-det"><summary>세부 지급사유 (약관 원문 요약)</summary><div>${supT ? '<h5>암치료비지원금 구간표</h5>' + supT : ''}${t.detail}</div></details>`;
+        if (t.detail) h += `<details class="pp-det"><summary>세부 지급사유 (약관 원문 요약)</summary><div>${t.detail}</div></details>`;
         if (t.cl) h += `<div class="pp-cl">약관 ${t.cl}${label ? ' · ' + label : ''}</div>`;
         if (t.todo) h += `<div class="pp-todo" style="margin-top:8px">${t.todo}</div>`;
         return h;
@@ -2991,8 +2931,6 @@
     document.addEventListener('click', e => {
         const c = e.target.closest('.pp-card');
         if (c) { const id = c.dataset.p; state.on.has(id) ? state.on.delete(id) : state.on.add(id); render(); return; }
-        const v = e.target.closest('.pp-var');
-        if (v) { const vs = state.amt[v.dataset.v], n = +v.dataset.n; vs.has(n) ? vs.delete(n) : vs.add(n); render(); return; }
         const t = e.target.closest('.pp-type');
         if (t) { const s = state.types[t.dataset.p], n = +t.dataset.t; s.has(n) ? s.delete(n) : s.add(n); render(); }
     });
