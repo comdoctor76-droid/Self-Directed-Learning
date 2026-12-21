@@ -2959,6 +2959,7 @@
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true },
         { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
             1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, input: true },
+                 pairLock: { with: 2, amt: 2000 },   // Ⅱ형을 함께 가입하면 Ⅰ형은 2천만 원 고정
                  why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
             2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
                  why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
@@ -2996,7 +2997,11 @@
     const simDef = (a, v) => Math.round(v * a.sim);   // 유사암 = 가입금액의 20% (만원 단위 반올림)
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
     const exclOn = key => state.excl[key] !== false;   // 기본: 체크(제외형)
-    function variantOf(t, key) { return t.excl ? Object.assign({}, t, exclOn(key) ? t.excl.on : t.excl.off) : t; }
+    function variantOf(t, key) {
+        if (t.pairLock && (state.types[key.replace(/\d+$/, '')] || new Set()).has(t.pairLock.with))
+            return Object.assign({}, t, { lockAmt: t.pairLock.amt, lockNote: 'Ⅱ형 동시 가입 시 고정', lockChip: '' });
+        return t.excl ? Object.assign({}, t, exclOn(key) ? t.excl.on : t.excl.off) : t;
+    }
     function bodyHtml(t0, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
         let h = '';
         const t = variantOf(t0, key);
@@ -3005,7 +3010,7 @@
             if (!label) label = t.title;
         }
         if (t.lockAmt) {
-            h += `<label class="pp-amt">가입금액 <input type="number" value="${t.lockAmt}" disabled class="locked"><span class="u">만 원</span><span class="h">자동 고정</span></label>`;
+            h += `<label class="pp-amt">가입금액 <input type="number" value="${t.lockAmt}" disabled class="locked"><span class="u">만 원</span><span class="h">${t.lockNote || '자동 고정'}</span></label>`;
         } else if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
             const a = t.amount;
             if (state.amt[key] == null) state.amt[key] = a.def;
@@ -3104,7 +3109,7 @@
     };
     function amtText(t0, key) {
         const t = variantOf(t0, key);
-        if (t.lockAmt) return short(t.lockAmt) + ' · 갑상선림프절 포함';
+        if (t.lockAmt) return short(t.lockAmt) + (t.lockChip || ' · 갑상선림프절 포함');
         if (t.amount) return short(state.amt[key] != null ? state.amt[key] : t.amount.def);
         if (t.plan) return (state.amt[key] || t.planDef || 1) + '형';
         return '';
