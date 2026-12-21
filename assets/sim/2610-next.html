@@ -378,7 +378,7 @@
         /* 한 칸 폭(462px)에서는 담보 이름이 두 줄로 접혀 잘리지 않게 */
         #ppDrawer.narrow .pp-card b { white-space:normal; line-height:1.15; font-size:11px; }
         #ppDrawer.narrow .pp-card { max-height:44px; }
-        #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); align-items:start; }
+        #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),minmax(0,420px)); justify-content:start; align-items:start; }
         .pp-focus-note { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 16px; font-size:13px; color:#64748b; font-weight:600; }
         .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
         @media print { #ppBar, #ppDrawer, #ppShade { display:none !important; } }
