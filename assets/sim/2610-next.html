@@ -254,6 +254,12 @@
         .pp-card span.pp-d { display:block; font-size:11.5px; color:#64748b; margin-top:3px; line-height:1.35; }
         .pp-card em.pp-tag { position:absolute; right:8px; top:8px; font-style:normal; font-size:10px; font-weight:800; color:#94a3b8; background:#f1f5f9; border-radius:999px; padding:1px 7px; }
         .pp-card.on { border-color:#ff6600; background:#fff4ed; box-shadow:0 0 0 3px rgba(255,102,0,.12); }
+        /* 접힘: 마지막으로 고른 카드 하나만, 마우스를 올리면(또는 '다른 담보 보기') 전체 */
+        #productPick.fold:not(:hover):not(.open) .pp-card:not(.focus) { display:none; }
+        #productPick.fold:not(:hover):not(.open) .pp-grid { grid-template-columns:minmax(0,1fr); }
+        .pp-more { display:none; width:100%; margin-top:8px; border:1px dashed #cbd5e1; background:#fff; border-radius:10px; padding:6px; font-size:12.5px; font-weight:800; color:#64748b; cursor:pointer; font-family:inherit; }
+        .pp-more small { font-weight:600; color:#94a3b8; }
+        #productPick.fold:not(:hover):not(.open) .pp-more { display:block; }
         .pp-card.focus { box-shadow:0 0 0 3px #ff6600; }
         .pp-card.on .pp-ck { background:#ff6600; border-color:#ff6600; }
         .pp-card.on em.pp-tag.ready { color:#cc5200; background:#ffe6d4; }
@@ -360,7 +366,7 @@
     <aside id="ppDrawer" aria-label="담보 설정" aria-hidden="true">
         <div class="pp-dh"><b>담보 설정</b><small>카드를 누르면 그 담보만 아래에 표시 · 체크 칸을 누르면 해제</small><button type="button" id="ppClose" aria-label="닫기">✕</button></div>
         <div class="pp-db">
-            <section id="productPick" aria-label="선택 담보"><div class="pp-grid" id="ppGrid"></div></section>
+            <section id="productPick" aria-label="선택 담보" tabindex="-1"><div class="pp-grid" id="ppGrid"></div><button type="button" class="pp-more" id="ppMore">▾ 다른 담보 보기 <small>(마우스를 올리면 펼쳐집니다)</small></button></section>
             <div id="productPanels"></div>
         </div>
     </aside>
@@ -3038,6 +3044,7 @@
         dr.style.width = `min(${[0, 560, 1040, 1480][nCols]}px, 96vw)`;
         dr.style.setProperty('--cols', nCols);
         document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
+        $('productPick').classList.toggle('fold', !!state.focus);
         document.body.classList.toggle('no-integ', !state.on.has('integ'));
         const em = $('productEmpty');
         em.hidden = state.on.has('integ');
@@ -3083,6 +3090,8 @@
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ppDrawer').classList.contains('open')) closeDrawer(); });
     document.addEventListener('click', e => {
+        if (e.target.closest('#ppMore')) { $('productPick').classList.add('open'); return; }   // 터치 화면용
+        $('productPick').classList.remove('open');   // 카드를 고르거나 바깥을 누르면 다시 접힘
         const sp = e.target.closest('[data-spin]');
         if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
         const ch = e.target.closest('[data-chip]');
