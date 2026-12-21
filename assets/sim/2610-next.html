@@ -2846,12 +2846,13 @@
     };
     const PRODUCTS = [
         { id: 'cmt', name: '암주요치료비', desc: '형(Ⅰ~Ⅳ)을 골라 가입', types: {
-            1: { title: '암주요치료비 (통칭 Ⅰ · 진단 후 5년)', variants: {
-                    1: { label: '1형', amount: { min: 1000, max: 5000, step: 1000, def: 1000 },
-                         why: '가입금액을 <b>1천만 원 단위, 최대 5천만 원</b>까지 정해 가입. 암 진단 후 <b>5년까지</b> 지급.' },
-                    2: { label: '2형', fixed: '연간 최대 1억 원 (1천만 원 단위)',
-                         why: '가입금액 선택 없음. <b>1천만 원 단위로 연간 최대 1억 원</b>까지 받을 수 있고, 암 진단 후 <b>5년까지</b> 지급.' } },
-                 todo: '세부 지급사유(어떤 치료에 몇 회 지급되는지)는 이 상품 약관 조항 확인 후 보완 — 올려주신 2610 약관 PDF에는 이 조항이 없습니다' },
+            1: { title: '암주요치료비(1형·2형)(연간1회한, 진단후5년)', variants: {
+                    1: { label: '1형', cl: '2-101 (Hi2404 약관 · Hi2406부터 판매 중지)', amtLabel: '암치료급여금 가입금액', amount: { min: 1000, max: 5000, step: 1000, def: 1000 },
+                         sup: { from: 1000, base: 1000 },
+                         why: '암 <b>최초 진단 후 5년 동안</b> 연 1회씩 (최대 5회) 아래 두 가지를 지급합니다.<br>① <b>암치료급여금</b>: 수술·항암방사선·항암약물 중 하나라도 받으면 <b>가입금액</b> (한 해에 여러 번 받아도 1회)<br>② <b>암치료비지원금</b>: 종합병원 암 주요치료비(급여 본인부담금 + 비급여)의 연간 총액이 <b>1천만 원 이상</b>이면, 1천만 원 구간마다 지원금 가입금액의 100%씩 (최대 1,000%)<br>· 기타피부암·갑상선암은 별도 보장(진단 후 5년·연 1회) · 보장개시 90일 · 연간 = 진단확정일부터 1년 단위' },
+                    2: { label: '2형', cl: '2-102 (Hi2404 약관 · Hi2406부터 판매 중지)', fixed: '지원금: 연간 2천만 원 이상부터 1천만 원 단위, 최대 1억 원',
+                         sup: { from: 2000, base: 1000 },
+                         why: '암 <b>최초 진단 후 5년 동안</b> 연 1회씩 (최대 5회) 아래 두 가지를 지급합니다.<br>① <b>암치료급여금</b>: 수술·항암방사선·항암약물 중 하나라도 받으면 가입금액 (한 해에 여러 번 받아도 1회)<br>② <b>암치료비지원금</b>: 종합병원 암 주요치료비 연간 총액이 <b>2천만 원 이상</b>이면 지원금 가입금액의 200%, 이후 1천만 원 구간마다 100%씩 더해 최대 1,000%<br>· 총액이 2천만 원 미만이면 지원금 없음 · 기타피부암·갑상선암은 별도 보장' } } },
             2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: AMT10,
                  why: '암 <b>최초 진단 후 10년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· 기타피부암·갑상선암은 별도 보장(같은 방식, 진단 후 10년·연 1회)<br>· 연간 = 진단확정일부터 1년 단위 · 보장개시 90일' },
             3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: AMT10,
@@ -2895,7 +2896,7 @@
         }
         if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
-            h += `<label class="pp-amt">가입금액 <select data-amt="${key}">${amtOptions(t.amount, state.amt[key])}</select></label>`;
+            h += `<label class="pp-amt">${t.amtLabel || '가입금액'} <select data-amt="${key}">${amtOptions(t.amount, state.amt[key])}</select></label>`;
         } else if (t.fixed) {
             h += `<div class="pp-amt">지급 한도 <span class="fix">${t.fixed}</span></div>`;
         } else if (t.plan) {
@@ -2903,6 +2904,11 @@
             const pl = t.plan[state.amt[key]];
             h += `<label class="pp-amt">유형 <select data-amt="${key}">${Object.keys(t.plan).map(n => `<option value="${n}"${+n === state.amt[key] ? ' selected' : ''}>${n}형 · 가입금액 ${won(t.plan[n].cap)}</option>`).join('')}</select></label>`;
             h += `<table class="pp-tbl"><thead><tr><th>지급 항목</th><th>1년 미만</th><th>1년 이상</th></tr></thead><tbody>${pl.rows.map(r => `<tr><td>${r[0]}</td><td>${won(r[1])}</td><td><b>${won(r[2])}</b></td></tr>`).join('')}<tr class="cap"><td>연간 총 지급한도</td><td>${won(pl.cap / 2)}</td><td><b>${won(pl.cap)}</b></td></tr></tbody></table>`;
+        }
+        if (t.sup) {   // 암치료비지원금 구간표 (지원금 가입금액 base 기준)
+            const rows = [];
+            for (let x = t.sup.from; x <= 10000; x += 1000) rows.push([x, x / 1000 * t.sup.base]);
+            h += `<table class="pp-tbl"><thead><tr><th>연간 암주요치료비 총액<br><small>종합병원 · 본인부담(급여+비급여)</small></th><th>암치료비지원금<br><small>지원금 가입금액 ${won(t.sup.base)} 기준</small></th></tr></thead><tbody>${rows.map(r => `<tr><td>${won(r[0])} 이상${r[0] === 10000 ? '' : ''}</td><td><b>${won(r[1])}</b></td></tr>`).join('')}<tr class="cap"><td>${won(t.sup.from)} 미만</td><td>지급 없음</td></tr></tbody></table>`;
         }
         if (t.why) h += `<div class="pp-why">${t.why}</div>`;
         if (t.cl) h += `<div class="pp-cl">약관 ${t.cl}${label ? ' · ' + label : ''}</div>`;
