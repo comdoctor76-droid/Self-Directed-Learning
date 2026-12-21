@@ -378,7 +378,7 @@
         /* 한 칸 폭(462px)에서는 담보 이름이 두 줄로 접혀 잘리지 않게 */
         #ppDrawer.narrow .pp-card b { white-space:normal; line-height:1.15; font-size:11px; }
         #ppDrawer.narrow .pp-card { max-height:44px; }
-        #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),446px); gap:16px; justify-content:start; align-items:start; }
+        #ppDrawer .pp-rows { grid-template-columns:repeat(var(--cols,1),460px); gap:16px; justify-content:start; align-items:start; }
         .pp-focus-note { background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:14px 16px; font-size:13px; color:#64748b; font-weight:600; }
         .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
         @media print { #ppBar, #ppDrawer, #ppShade { display:none !important; } }
@@ -3089,7 +3089,7 @@
         // 서랍 너비 = 462px × 가입한 형 수(1·2·3). 안쪽 여백을 줄여 설명 칸이 거의 462px가 되게 함
         const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
         const dr = $('ppDrawer');
-        dr.style.width = `min(${nCols * 462}px, 96vw)`;   // 462 · 924 · 1386: 칸 수에 비례해 균일하게
+        dr.style.width = `min(${nCols * 476}px, 96vw)`;   // 476 · 952 · 1428 (카드 460 + 여백 16): 칸 수에 비례해 균일하게
         dr.classList.toggle('narrow', nCols === 1);
         dr.style.setProperty('--cols', nCols);
         document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
