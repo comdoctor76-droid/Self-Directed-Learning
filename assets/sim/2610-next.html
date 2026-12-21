@@ -312,6 +312,16 @@
         .pp-empty { text-align:center; padding:28px 12px; color:#64748b; font-weight:800; background:#fff; border:2px dashed #cbd5e1; border-radius:14px; }
         /* 주요치료통합보장을 고르지 않으면 기존 계산 화면을 숨긴다 */
         body.no-integ main > *:not(#productEmpty) { display:none !important; }
+        /* 아무 담보도 고르지 않았을 때: 전체 담보를 카드로 보여 주고 눌러서 시작 */
+        .pp-empty { padding:22px 16px 20px; }
+        .pp-empty .pp-et { font-size:15px; color:#475569; margin-bottom:14px; }
+        .pp-ebig { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; text-align:left; }
+        .pp-ecard { text-align:left; position:relative; border:2px solid #e2e8f0; background:#fff; border-radius:14px; padding:14px 12px 12px 42px; cursor:pointer; font-family:inherit; transition:border-color .15s, background .15s, box-shadow .15s, transform .15s; }
+        .pp-ecard:hover { border-color:#ff6600; background:#fff4ed; box-shadow:0 0 0 3px rgba(255,102,0,.12); transform:translateY(-1px); }
+        .pp-ecard i { position:absolute; left:12px; top:15px; width:20px; height:20px; border-radius:6px; border:2px solid #cbd5e1; background:#fff; }
+        .pp-ecard:hover i { border-color:#ff6600; }
+        .pp-ecard b { display:block; font-size:14px; font-weight:900; color:#1e293b; }
+        .pp-ecard span { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#64748b; line-height:1.4; }
         /* 고정 헤더의 선택 담보 줄 */
         #ppBar { display:flex; align-items:center; gap:8px; }
         #ppBar .pp-bl { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; animation:ppBlink 5s ease-in-out infinite; }
@@ -385,12 +395,12 @@
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2610 주요치료통합보장 특약 보험금시뮬레이션</h1>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
             </div>
             <div class="flex items-center gap-2 ml-auto">
-                <button type="button" id="manualBtn" onclick="openManual()" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-white text-slate-700 border-2 border-slate-200 hover:bg-slate-50 whitespace-nowrap">매뉴얼 보기</button>
+                <button type="button" id="manualBtn" style="display:none" onclick="openManual()" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-white text-slate-700 border-2 border-slate-200 hover:bg-slate-50 whitespace-nowrap">매뉴얼 보기</button>
                 <button id="termBtn-20" onclick="changeTerm(20)" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500 whitespace-nowrap">20년 갱신</button>
             </div>
         </div>
@@ -1032,6 +1042,7 @@
             }
             
             resetAll(); // 전체 초기화 및 UI 갱신
+            if (window.ppRefresh) window.ppRefresh();
         }
 
         // 연차 버튼 글자 — 1년 미만에는 작은 (50%감액) 표시
@@ -3070,6 +3081,13 @@
         });
         return h + '</div></div>';
     }
+    const PLANS = [['10억', '프리미엄 10억 통장', '치료당 20만 원', '통장 한도 10억 원'], ['5억', '표준형 5억 통장', '치료당 10만 원', '통장 한도 5억 원']];
+    function integPanel() {   // 주요치료통합보장: 통장(10억/5억)을 다른 담보의 형 선택과 같은 버튼으로
+        let h = '<div class="pp-panel" data-panel="integ"><h4>주요치료통합보장<small>가입한 통장을 고르세요</small></h4><div class="pp-types">';
+        PLANS.forEach(([k, nm]) => { const on = currentPlan === k; h += `<button type="button" class="pp-type${on ? ' on' : ''}" data-plan-pick="${k}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${nm}</button>`; });
+        const cur = PLANS.find(x => x[0] === currentPlan) || PLANS[0];
+        return h + `</div><div class="pp-rows"><div class="pp-row"><div class="pp-rt">주요치료통합보장 · ${cur[1]}</div><div class="pp-why">· ${cur[2]} · ${cur[3]}<br>· 연차별 계산은 메인 화면에서 합니다.<br>· 갱신 기간은 상단 <b>20년 갱신</b> 버튼입니다.<br>· 통장을 바꾸면 지금까지 입력한 시뮬레이션 내역이 초기화됩니다.</div></div></div></div>`;
+    }
     function render() {
         const gh = PRODUCTS.map(cardHtml).join('');
         if (gh !== render.lastGrid) { $('ppGrid').innerHTML = gh; render.lastGrid = gh; }   // 바뀔 때만 다시 그려 애니메이션이 반복되지 않게
@@ -3079,7 +3097,7 @@
         const fp = PRODUCTS.find(p => p.id === state.focus);
         let pan = '';
         if (!fp) pan = state.on.size ? '' : '<div class="pp-focus-note">위 카드에서 가입한 담보를 체크하세요.</div>';
-        else if (fp.id === 'integ') pan = '<div class="pp-focus-note">주요치료통합보장은 메인 화면에서 연차별로 계산합니다. 통장(10억/5억)·갱신 기간은 상단 버튼에서 고르세요.</div>';
+        else if (fp.id === 'integ') pan = integPanel();
         else pan = panelHtml(fp);
         const sig = state.focus + ':' + (fp && fp.types ? [...(state.types[fp.id] || [])].sort().join('') : '');
         $('productPanels').classList.toggle('anim', sig !== render.lastSig);
@@ -3092,11 +3110,13 @@
         dr.style.setProperty('--cols', nCols);
         document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
         $('productPick').classList.toggle('fold', !!state.focus);
-        document.body.classList.toggle('no-integ', !state.on.has('integ'));
+        // 아무 담보나 하나라도 고르면 주요치료통합보장 계산 화면을 보여 주고, 하나도 없으면 전체 담보 카드로 시작
+        const none = !state.on.size;
+        document.body.classList.toggle('no-integ', none);
         const em = $('productEmpty');
-        em.hidden = state.on.has('integ');
-        em.innerHTML = state.on.size ? '선택한 담보의 연차별 계산은 다음 단계에서 추가됩니다. 가입 내용은 <a data-open="1">담보 설정</a>에서 확인하세요.'
-                                     : '계산할 담보를 하나 이상 선택해 주세요. <a data-open="1">담보 설정 열기</a>';
+        em.hidden = !none;
+        const eh = none ? '<div class="pp-et">계산할 담보를 하나 이상 선택해 주세요</div><div class="pp-ebig">' + PRODUCTS.map(p => `<button type="button" class="pp-ecard" data-epick="${p.id}"><i></i><b>${p.name}</b><span>${p.desc || ''}</span></button>`).join('') + '</div>' : '';
+        if (eh !== render.lastEmpty) { em.innerHTML = eh; render.lastEmpty = eh; }
         $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
@@ -3121,7 +3141,7 @@
         if (p.types) {
             const sel = [...(state.types[p.id] || [])].sort();
             d = sel.length ? sel.map(n => `${rn(n)} ${amtText(p.types[n], p.id + n)}`).join(' · ') : '형 미선택';
-        } else if (p.id === 'integ') d = '';
+        } else if (p.id === 'integ') d = currentPlan;
         else d = amtText(p, p.id);
         return `<button type="button" class="pp-chip on" data-chip="${p.id}"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}</button>`;
     }
@@ -3149,6 +3169,10 @@
         if (!e.target.closest('.pp-card.focus')) $('productPick').classList.remove('open');   // 다른 카드를 고르거나 바깥을 누르면 다시 접힘
         const sp = e.target.closest('[data-spin]');
         if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
+        const pp = e.target.closest('[data-plan-pick]');
+        if (pp) { changePlan(pp.dataset.planPick); render(); return; }
+        const ep = e.target.closest('[data-epick]');
+        if (ep) { const id = ep.dataset.epick; state.on.add(id); state.focus = id; render(); if (id !== 'integ') openDrawer(id); return; }
         const ch = e.target.closest('[data-chip]');
         if (ch) { const id = ch.dataset.chip; if (!state.on.has(id)) state.on.add(id); openDrawer(id); return; }   // 미가입 칩은 가입 후 서랍으로
         if (e.target.closest('[data-open]')) { openDrawer(); return; }
@@ -3181,6 +3205,7 @@
         else { state.sim[key] = snap(e.target.value, 1, 0, state.amt[key]); state.simTouched[key] = true; }
         render();
     });
+    window.ppRefresh = render;
     render();
 })();
 </script>
