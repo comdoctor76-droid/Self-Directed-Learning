@@ -329,6 +329,19 @@
         .pc-note { flex-basis:100%; font-size:11px; color:#94a3b8; font-weight:600; line-height:1.45; }
         .pc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:12px; margin-top:12px; align-items:start; }
         .pc-card { border:1.5px solid #fcd3b6; background:#fffaf5; border-radius:14px; padding:12px 14px; }
+        .pc-yr { font-size:12px; font-weight:600; color:#64748b; margin:10px 0 0; }
+        .pc-yr b { color:#cc5200; }
+        .pc-its { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:8px; margin-top:6px; }
+        .pc-it { --c:#8A8F98; position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; font-family:inherit; cursor:pointer; background:#fff; border:1.5px solid #e2e8f0; border-left:5px solid var(--c); border-radius:10px; padding:9px 10px 9px 11px; transition:border-color .15s, background .15s, box-shadow .15s, transform .12s; }
+        .pc-it.c-surgery { --c:#B5483A; } .pc-it.c-drug { --c:#2F5D8C; } .pc-it.c-radiation { --c:#B8892A; }
+        .pc-it:hover:not(:disabled) { border-color:#ff9a4d; background:#fffaf5; }
+        .pc-it:active:not(:disabled) { transform:scale(.98); }
+        .pc-it.on { background:#fff4ed; border-color:#ff6600; box-shadow:0 0 0 2px rgba(255,102,0,.15); }
+        .pc-it:disabled { opacity:.5; cursor:not-allowed; }
+        .pc-it .nm { font-size:13px; font-weight:800; color:#1e293b; line-height:1.25; }
+        .pc-it .am { font-size:13px; font-weight:900; color:#cc5200; white-space:nowrap; }
+        .pc-it .cn { position:absolute; top:-7px; right:-6px; background:#ff6600; color:#fff; font-style:normal; font-size:10.5px; font-weight:900; border-radius:999px; padding:0 6px; min-width:18px; text-align:center; }
+        .pc-it .mn { position:absolute; bottom:-7px; right:-6px; background:#fff; color:#cc5200; border:1.5px solid #ff6600; font-size:12px; font-weight:900; line-height:14px; width:18px; height:18px; border-radius:999px; text-align:center; }
         .pc-card.sm { background:#f8fafc; border-color:#e2e8f0; }
         .pc-h { font-size:14px; font-weight:900; color:#1e293b; margin-bottom:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .pc-h small { font-size:11px; font-weight:600; color:#94a3b8; }
@@ -420,6 +433,7 @@
         .pp-empty a { color:#cc5200; font-weight:900; text-decoration:underline; cursor:pointer; }
         @media print { #ppBar, #ppDrawer, #ppShade { display:none !important; } }
         body.no-integ #yearDock { display:none !important; }
+        body.no-integsel [data-integ-only] { display:none !important; }   /* 주요치료통합보장을 고르지 않으면 통장 잔고·담보 클릭·부연설명 숨김 */
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen pb-20">
@@ -456,7 +470,7 @@
         <div id="productEmpty" class="pp-empty" hidden></div>
         <div id="ppCompose"></div>
         
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative mb-4">
+        <section data-integ-only class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative mb-4">
             <div class="p-5 md:p-7">
                 <!-- 플랜 선택 버튼 및 잔고 표시 (나란히 배치) -->
                 <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-2 mb-2">
@@ -509,12 +523,12 @@
         </div>
 
         <!-- 모바일 가로모드 권장 메시지 -->
-        <div class="block lg:hidden text-center text-[13px] font-bold text-hd-600 bg-hd-50 py-2.5 mb-4 rounded-xl border border-hd-200 shadow-sm">
+        <div data-integ-only class="block lg:hidden text-center text-[13px] font-bold text-hd-600 bg-hd-50 py-2.5 mb-4 rounded-xl border border-hd-200 shadow-sm">
             모바일에서는 화면을 가로로 돌려서 보시면 한눈에 보기 좋습니다.
         </div>
 
         <!-- 전체 보장 항목 (가로 3칸 배열) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <div data-integ-only class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
             
             <!-- 1칸: 암 보장 -->
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
@@ -823,10 +837,10 @@
         </div>
 
         <!-- 부연설명 (PC: 버튼을 켜 두면 계속 표시) -->
-        <div id="narrativeBox" class="nv-box hidden mb-6"></div>
+        <div data-integ-only id="narrativeBox" class="nv-box hidden mb-6"></div>
 
         <!-- 면책/감액 대기기간 요약 (하단) -->
-        <div class="mt-4 border-t border-slate-200 pt-4 bg-slate-50 p-4 rounded-xl text-[12px] text-slate-600 border shadow-inner">
+        <div data-integ-only class="mt-4 border-t border-slate-200 pt-4 bg-slate-50 p-4 rounded-xl text-[12px] text-slate-600 border shadow-inner">
             <h4 id="exemptTitle" class="font-bold text-slate-800 mb-2">※ 가입 직후 보장 제한 (면책/감액) 요약</h4>
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1">
@@ -841,7 +855,7 @@
         </div>
 
         <!-- 레벨업(10년 차 이후 보장 상향) 상세 설명 -->
-        <div id="levelUpGuide" class="mt-4 bg-blue-50 border border-blue-200 p-4 rounded-xl text-[12.5px] text-slate-700 shadow-inner leading-relaxed">
+        <div data-integ-only id="levelUpGuide" class="mt-4 bg-blue-50 border border-blue-200 p-4 rounded-xl text-[12.5px] text-slate-700 shadow-inner leading-relaxed">
             <h4 class="font-extrabold text-blue-800 text-[14px] mb-2">레벨업(LEVEL-UP) 상세 설명 — 10년 차 이후 보장금액 상향</h4>
             <div class="space-y-2.5">
                 <div>
@@ -1001,6 +1015,10 @@
         for(let i=1; i<=20; i++) {
             claims[i] = [];
         }
+        // 통합보장 외 새 담보(암주요치료비·전이암·하이클래스)의 지급 기록: 통장 잔고·한도·레벨업 계산에는 넣지 않고 연도별 합산 내역에만 합친다
+        const extClaims = window.extClaims = {};
+        for (let i = 1; i <= 20; i++) extClaims[i] = [];
+        const allClaims = y => (window.ppIntegOn === false ? [] : (claims[y] || [])).concat(extClaims[y] || []);   // 통합보장을 고르지 않았으면 통합보장 지급은 숨김
         
         // 연차별 라벨 설정
         const yearLabels = { 1: "1년 미만", 10: "10년 차(레벨업)" };
@@ -1126,6 +1144,7 @@
             }
 
             renderAll();
+            if (window.ppRefresh) window.ppRefresh();   // 가입 구성의 '이 연차에 지급' 표시 갱신
         }
 
         function checkLevelUp() {
@@ -1306,6 +1325,7 @@
 
         // 히스토리 항목 클릭 시 삭제 처리
         function removeItem(year, id) {
+            if (String(id).startsWith('x_')) { if (window.ppExtRemove) ppExtRemove(year, id); return; }   // 새 담보 지급 기록
             let yearArr = claims[year];
             let index = yearArr.findIndex(item => item.id === id);
             if (id === 'c2' && yearArr.some(item => item.id === 'c5')) {
@@ -1500,7 +1520,7 @@
             renderPerTxBox();
             if (window.mRender) window.mRender();   // 휴대폰 앱 화면 갱신
             if (window.renderNarrPC) window.renderNarrPC();   // PC 부연설명 갱신
-            for (let i = 1; i <= TERM; i++) { const yb = document.getElementById('btn-yr-' + i); if (yb) yb.classList.toggle('has-claim', (claims[i] || []).length > 0); }   // 보험금이 들어간 연차 = 질병 발병 표시(주황 박스)
+            for (let i = 1; i <= TERM; i++) { const yb = document.getElementById('btn-yr-' + i); if (yb) yb.classList.toggle('has-claim', allClaims(i).length > 0); }   // 보험금이 들어간 연차 = 질병 발병 표시(주황 박스)
         }
 
         function updateButtonPrices() {
@@ -1558,13 +1578,13 @@
         window.barScale = function () {
             const MIN_SEG = 1000, dispAmt = it => it.category === 'pertx' ? Math.max(it.amount, MIN_SEG) : it.amount;
             let maxItem = 0; const av = [];
-            for (let y = 1; y <= 20; y++) (claims[y] || []).forEach(it => { const a = dispAmt(it); if (a > 0) { maxItem = Math.max(maxItem, a); if (!av.includes(a)) av.push(a); } });
+            for (let y = 1; y <= 20; y++) allClaims(y).forEach(it => { const a = dispAmt(it); if (a > 0) { maxItem = Math.max(maxItem, a); if (!av.includes(a)) av.push(a); } });
             av.sort((a, b) => a - b);
             const adjA = new Map(); let prev = 0;
             av.forEach(a => { const v = Math.max(a, prev + maxItem * 0.05); adjA.set(a, v); prev = v; });
             const itemW = it => adjA.get(dispAmt(it)) || 0;
             const D = {}, dv = []; let maxD = 0;
-            for (let y = 1; y <= 20; y++) { const d = (claims[y] || []).reduce((t, it) => t + itemW(it), 0); if (d > 0) { D[y] = d; maxD = Math.max(maxD, d); if (!dv.includes(d)) dv.push(d); } }
+            for (let y = 1; y <= 20; y++) { const d = allClaims(y).reduce((t, it) => t + itemW(it), 0); if (d > 0) { D[y] = d; maxD = Math.max(maxD, d); if (!dv.includes(d)) dv.push(d); } }
             dv.sort((a, b) => a - b);
             const adjH = new Map(); let ph = 0;
             dv.forEach(d => { const h = Math.max(d / maxD * 100, ph + 10); adjH.set(d, h); ph = h; });
@@ -1583,8 +1603,8 @@
             let maxYearlySum = 0;
             let activeYearsCount = 0;
             for(let y=1; y<=20; y++) {
-                let s = claims[y].reduce((sum, item) => sum + item.amount, 0);
-                let d = claims[y].reduce((sum, item) => sum + dispAmt(item), 0);
+                let s = allClaims(y).reduce((sum, item) => sum + item.amount, 0);
+                let d = allClaims(y).reduce((sum, item) => sum + dispAmt(item), 0);
                 if(s > 0) activeYearsCount++;
                 if(d > maxYearlySum) maxYearlySum = d;
             }
@@ -1617,14 +1637,14 @@
             };
 
             for(let y=1; y<=20; y++) {
-                let yearSum = claims[y].reduce((sum, item) => sum + item.amount, 0);
+                let yearSum = allClaims(y).reduce((sum, item) => sum + item.amount, 0);
                 if(yearSum > 0) {
                     hasAnyClaim = true;
                     
                     let barsHtml = '';
                     
                     // 각 아이템별로 개별 막대 생성 (미리 그려진 배경 칸 없이 실제 비율만큼만 높이 차지)
-                    claims[y].forEach(item => {
+                    allClaims(y).forEach(item => {
                         let pct = (BS.itemW(item) / BS.yearD(y)) * BS.yearH(y);
                         let safeName = item.name.replace(/'/g, "\\'");
                         // 새로운 항목을 위로 쌓이게 하기 위해 prepending 방식으로 누적
@@ -1746,9 +1766,10 @@
         }
 
         function resetAll() {
-            for(let i=1; i<=20; i++) { claims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxSel[i] = { inj: true, oral: false }; }
+            for(let i=1; i<=20; i++) { claims[i] = []; extClaims[i] = []; perTxCounts[i] = { ...PER_TX_DEFAULT }; perTxSel[i] = { inj: true, oral: false }; }
             if (window.resetPerTxAuto) resetPerTxAuto();
             setYear(1);
+            if (window.ppRefresh) window.ppRefresh();
         }
 
         // ───────── 암추가보장 설명 툴팁 ─────────
@@ -3079,7 +3100,7 @@
             if (!label) label = t.title;
         }
         if (t.items) {
-            h += simRowHtml(t, key) + '<div class="pp-why">가입 항목·항목별 금액·지급 설명은 <b>메인 화면</b>의 가입 구성에서 설정합니다.</div>';
+            h += itemRowsHtml(t, key) + simRowHtml(t, key) + '<div class="pp-why">가입 항목·금액을 정하면 <b>메인 화면</b>에서 항목을 눌러 지급을 기록합니다.</div>';
         } else if (t.lockAmt) {
             h += `<label class="pp-amt">가입금액 <input type="number" value="${t.lockAmt}" disabled class="locked"><span class="u">만 원</span><span class="h">${t.lockNote || '자동 고정'}</span></label>`;
         } else if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
@@ -3182,24 +3203,79 @@
         if (p.id === 'integ') return currentPlan + ' 통장';
         return amtText(p, p.id);
     }
-    function composeHtml() {   // 메인 화면 가입 구성: 진단 조건 + 담보별 카드
-        if (!state.on.size) return '';
-        let cards = '';
+    // ── 메인 화면: 항목을 누르면(선택한 연차에) 금액이 지급되어 연도별 합산 내역에 쌓임 (주요치료통합보장과 같은 방식)
+    const CATMAP = { drug: 'drug', rad: 'radiation', surg: 'surgery', icu: 'other' };
+    const catOfRow = nm => /방사선/.test(nm) ? 'radiation' : /수술/.test(nm) ? 'surgery' : /약물|표적|면역/.test(nm) ? 'drug' : 'other';
+    const planRows = (key, t) => {
+        const n = state.amt[key] != null ? state.amt[key] : (t.planDef || 1), pl = t.plan[n];
+        return pl.rows.map((r, i) => ({ cid: `${key}.r${i}`, name: r[0], cat: catOfRow(r[0]), amt: y => y === 1 ? r[1] : r[2], capKey: key, capFn: y => y === 1 ? pl.cap / 2 : pl.cap }));
+    };
+    const simpleItems = (key, v) => ['drug', 'rad', 'surg'].map(id => ({ cid: `${key}.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => v }));
+    function claimGroups() {   // 지금 가입한 담보 → 클릭해서 지급을 기록할 항목들
+        const out = [];
         PRODUCTS.forEach(p => {
-            if (!state.on.has(p.id)) return;
+            if (!state.on.has(p.id) || p.id === 'integ') return;
+            const ok = counted(p.id);
             if (p.id === 'cmt') {
-                const sel = [...(state.types.cmt || [])].sort();
-                if (!sel.length) { cards += `<div class="pc-card"><div class="pc-h">암주요치료비<a data-open="1">형 선택 ▸</a></div><div class="pp-todo">서랍에서 가입한 형(Ⅱ·Ⅲ·Ⅳ)을 선택하면 항목과 금액을 여기서 설정합니다.</div></div>`; return; }
-                sel.forEach(n => {
-                    const t = p.types[n];
-                    cards += `<div class="pc-card"><div class="pc-h">암주요치료비 ${rn(n)}형<small>약관 ${t.cl}</small></div>${itemRowsHtml(t, 'cmt' + n)}</div>`;
+                [...(state.types.cmt || [])].sort().forEach(n => {
+                    const t = p.types[n], key = 'cmt' + n, on = itemsOn(key, t);
+                    out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, items: t.items.filter(i => on.has(i.id)).map(it => ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx })), empty: '서랍에서 가입 항목을 체크하세요.' });
                 });
-            } else {
-                const d = detailText(p);
-                cards += `<div class="pc-card sm"><div class="pc-h">${p.name}<a data-chip="${p.id}">설정 변경 ▸</a></div>${d ? `<div class="pc-set">${d}</div>` : ''}${condBadge(p) || ''}</div>`;
+            } else if (p.id === 'meta') {
+                const tv = variantOf(p, 'meta'), v = tv.lockAmt != null ? tv.lockAmt : (state.amt.meta != null ? state.amt.meta : tv.amount.def);
+                out.push({ pid: 'meta', key: 'meta', title: p.name, ok, items: simpleItems('meta', v) });
+            } else if (p.id === 'hc') {
+                [...(state.types.hc || [])].sort().forEach(n => {
+                    const t = p.types[n], key = 'hc' + n;
+                    if (t.plan) out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, items: planRows(key, t) });
+                    else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, items: simpleItems(key, v) }); }
+                });
+            } else if (p.id === 'hcs') {
+                out.push({ pid: 'hcs', key: 'hcs', title: p.name, ok, items: planRows('hcs', p) });
             }
         });
-        return `<div class="pc-wrap">${condBarHtml()}<div class="pc-grid">${cards}</div></div>`;
+        return out;
+    }
+    const itemIndex = () => { const m = new Map(); claimGroups().forEach(g => g.items.forEach(it => m.set(it.cid, { g, it }))); return m; };
+    const extRoom = (y, it, skipId) => it.capFn ? Math.max(0, it.capFn(y) - extClaims[y].filter(c => c.capKey === it.capKey && c.id !== skipId).reduce((a, c) => a + c.amount, 0)) : Infinity;
+    function extAdd(g, it) {
+        const y = currentYear, arr = extClaims[y], same = arr.filter(c => c.cid === it.cid);
+        if (!it.perTx && same.length) return;
+        const base = it.amt(y), room = extRoom(y, it);
+        arr.push({ id: 'x_' + it.cid + (it.perTx ? '#' + (same.length + 1) : ''), cid: it.cid, capKey: it.capKey, pid: g.pid, name: `${g.title} · ${it.name}${it.perTx ? ' (치료당)' : ''}`, baseAmount: base, amount: Math.min(base, room), category: it.cat, note: base > room ? '연간 한도까지만 지급' : '', ext: true });
+    }
+    function extSync() {   // 가입 내용(금액·항목·조건)이 바뀌면 이미 기록한 지급도 맞춰 고친다
+        const idx = itemIndex(); let changed = false;
+        for (let y = 1; y <= 20; y++) {
+            const keep = [];
+            extClaims[y].forEach(c => {
+                const f = idx.get(c.cid);
+                if (!f || !f.g.ok) { changed = true; return; }
+                const base = f.it.amt(y), room = extRoom(y, f.it, c.id), amt = Math.min(base, room);
+                if (c.baseAmount !== base || c.amount !== amt) { c.baseAmount = base; c.amount = amt; c.note = base > room ? '연간 한도까지만 지급' : ''; changed = true; }
+                keep.push(c);
+            });
+            if (keep.length !== extClaims[y].length) extClaims[y] = keep;
+        }
+        return changed;
+    }
+    window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
+    function composeHtml() {   // 메인 화면 가입 구성: 진단 조건 + 담보별 '항목을 누르면 지급' 카드
+        if (!state.on.size) return '';
+        const yl = (typeof yearLabels !== 'undefined' && yearLabels[currentYear]) || (currentYear + '년 차');
+        const mine = extClaims[currentYear] || [];
+        const btn = (g, it) => {
+            const n = mine.filter(c => c.cid === it.cid).length;
+            return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'}><span class="nm">${it.name}${it.perTx ? '<em class="pp-ptx">치료당</em>' : ''}</span><span class="am">${won(it.amt(currentYear))}</span>${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
+        };
+        let cards = '';
+        if (state.on.has('cmt') && !(state.types.cmt || new Set()).size) cards += `<div class="pc-card"><div class="pc-h">암주요치료비<a data-open="1">형 선택 ▸</a></div><div class="pp-todo">서랍에서 가입한 형(Ⅱ·Ⅲ·Ⅳ)을 선택하세요.</div></div>`;
+        claimGroups().forEach(g => {
+            const p = PRODUCTS.find(x => x.id === g.pid);
+            cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}</div>` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
+        });
+        if (state.on.has('integ')) cards += `<div class="pc-card sm"><div class="pc-h">주요치료통합보장<small>${currentPlan} 통장</small></div>${condBadge({ id: 'integ' })}<div class="pc-set">아래 통장 잔고 · 담보 클릭에서 지급을 기록합니다.</div></div>`;
+        return `<div class="pc-wrap">${condBarHtml()}<div class="pc-yr">▶ <b>${yl}</b>에 지급 기록 — 항목을 누르면 지급되고(금액 표시), 다시 누르면 취소됩니다. 연차는 위 <b>연차 선택</b>에서 바꿉니다.</div><div class="pc-grid">${cards}</div></div>`;
     }
     function panelHtml(p) {
         if (p.id === 'integ') return '';   // 기존 화면을 그대로 사용
@@ -3257,6 +3333,10 @@
         const eh = none ? '<div class="pp-et">계산할 담보를 하나 이상 선택해 주세요</div><div class="pp-ebig">' + PRODUCTS.map(p => `<button type="button" class="pp-ecard" data-epick="${p.id}"><i></i><b>${p.name}</b><span>${p.desc || ''}</span></button>`).join('') + '</div>' : '';
         if (eh !== render.lastEmpty) { em.innerHTML = eh; render.lastEmpty = eh; }
         state.counted = {}; PRODUCTS.forEach(p => { if (state.on.has(p.id)) state.counted[p.id] = counted(p.id); });
+        window.ppIntegOn = state.on.has('integ');
+        document.body.classList.toggle('no-integsel', state.on.size > 0 && !state.on.has('integ'));
+        const ch = extSync();
+        if ((ch || render.lastInteg !== window.ppIntegOn) && typeof renderAll === 'function') { render.lastInteg = window.ppIntegOn; renderAll(); }
         $('ppCompose').innerHTML = composeHtml();
         $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
     }
@@ -3306,6 +3386,14 @@
         if (!e.target.closest('.pp-card.focus')) $('productPick').classList.remove('open');   // 다른 카드를 고르거나 바깥을 누르면 다시 접힘
         const sp = e.target.closest('[data-spin]');
         if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
+        const xm = e.target.closest('[data-xm]');
+        if (xm) { const arr = extClaims[currentYear], k = arr.map(c => c.cid).lastIndexOf(xm.dataset.xm); if (k > -1) arr.splice(k, 1); renderAll(); render(); return; }
+        const xb = e.target.closest('[data-x]');
+        if (xb && !xb.disabled) {
+            const f = itemIndex().get(xb.dataset.x);
+            if (f) { const arr = extClaims[currentYear], has = arr.findIndex(c => c.cid === f.it.cid); if (has > -1 && !f.it.perTx) arr.splice(has, 1); else extAdd(f.g, f.it); renderAll(); render(); }
+            return;
+        }
         const cd = e.target.closest('[data-cond]');
         if (cd) { state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v; render(); return; }
         const pp = e.target.closest('[data-plan-pick]');
