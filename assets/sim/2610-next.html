@@ -3081,10 +3081,10 @@
         render.lastSig = sig;
         $('productPanels').innerHTML = pan;
         // 가입한 형 수만큼 서랍을 넓혀 한 번에 나란히 보이게 (1개 560 · 2개 1040 · 3개 1480)
-        const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
+        // 가입한 형이 1·2·3개 어느 쪽이든 서랍과 설명 칸을 같은 크기로 (3칸 기준 고정)
         const dr = $('ppDrawer');
-        dr.style.width = `min(${[0, 560, 1040, 1480][nCols]}px, 96vw)`;
-        dr.style.setProperty('--cols', nCols);
+        dr.style.width = 'min(1480px, 96vw)';
+        dr.style.setProperty('--cols', 3);
         document.querySelectorAll('#ppGrid .pp-card').forEach(c => c.classList.toggle('focus', c.dataset.p === state.focus));
         $('productPick').classList.toggle('fold', !!state.focus);
         document.body.classList.toggle('no-integ', !state.on.has('integ'));
