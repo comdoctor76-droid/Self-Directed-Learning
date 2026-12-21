@@ -3129,7 +3129,7 @@
             }
             if (a.icu) {   // Ⅲ형 중환자실입원(2-236-3)
                 if (!state.icuTouched[key]) state.icu[key] = icuDef(state.amt[key]);   // 기본 = 가입금액의 50% (가입금액을 바꾸면 따라 변함)
-                h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="100" max="${a.max}" step="100" value="${state.icu[key]}"><span class="u">만 원</span><span class="h">${state.icuTouched[key] ? '직접 입력 · <a data-icu-reset="' + key + '">50%로</a>' : '기본 50%'}</span></label>`;
+                h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="100" max="${a.max}" step="100" value="${state.icu[key]}"><span class="u">만 원</span><span class="h">${state.icuTouched[key] ? '직접 입력 · <a data-icu-reset="' + key + '">기본값으로</a>' : (state.amt[key] >= 3000 ? '3천 가입 시 2천' : '기본 50%')}</span></label>`;
             }
         } else if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
@@ -3151,7 +3151,7 @@
     function typeOf(key) { for (const p of PRODUCTS) if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n]; }
     const itemsOn = (key, t) => new Set(t.items.map(i => i.id));   // 항목은 모두 가입 (금액은 형 가입금액, 중환자실은 별도 금액)
     const itemAmt = (t, it) => Object.assign({}, t.amount, { sim: 0, simOpt: false, input: true, def: it.def != null ? it.def : t.amount.def });
-    const icuDef = v => Math.max(100, Math.round(v * 0.5 / 100) * 100);   // 중환자실 = 가입금액의 50%, 100만 원 단위
+    const icuDef = v => v >= 3000 ? 2000 : Math.max(100, Math.round(v * 0.5 / 100) * 100);   // 중환자실 = 가입금액 3천이면 2천, 줄이면 가입금액의 50% (100만 원 단위)
     const itemVal = (key, t, it) => it.id === 'icu' ? (state.icuTouched[key] && state.icu[key] != null ? state.icu[key] : icuDef(state.amt[key] != null ? state.amt[key] : t.amount.def)) : (state.amt[key] != null ? state.amt[key] : t.amount.def);
     function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2) 또는 항목 (예: cmt2.surg)
         const [k, iid] = key.split('.');
