@@ -278,6 +278,15 @@
         .pp-amt input { width:96px; border:2px solid #fcd3b6; border-radius:8px; padding:4px 8px; font-size:15px; font-weight:900; color:#cc5200; background:#fff; font-family:inherit; text-align:right; }
         .pp-amt .u { font-size:13px; color:#475569; }
         .pp-amt .h { font-size:11px; font-weight:600; color:#94a3b8; }
+        .pp-in { position:relative; display:inline-flex; align-items:stretch; }
+        .pp-in.big input { padding-right:30px; }
+        .pp-in.big input::-webkit-outer-spin-button, .pp-in.big input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+        .pp-in.big input { -moz-appearance:textfield; }
+        .pp-spin { position:absolute; right:4px; top:4px; bottom:4px; display:flex; flex-direction:column; width:22px; }
+        .pp-spin button { flex:1; border:0; background:#fff4ed; color:#cc5200; font-size:9px; line-height:1; cursor:pointer; border-radius:4px; padding:0; }
+        .pp-spin button + button { margin-top:2px; }
+        .pp-spin button:hover { background:#ffd9bf; }
+        .pp-amt input.locked { background:#f1f5f9; color:#64748b; border-color:#e2e8f0; }
         .pp-amt .pp-chk { display:inline-flex; align-items:center; gap:6px; cursor:pointer; margin-right:6px; }
         .pp-amt .pp-chk input { width:18px; height:18px; accent-color:#ff6b00; padding:0; border:0; }
         .pp-amt.sim input[type=number] { width:80px; font-size:14px; }
@@ -2889,24 +2898,30 @@
     };
     const PRODUCTS = [
         { id: 'cmt', name: '암주요치료비', desc: '형(Ⅱ~Ⅳ)을 골라 가입', types: {
-            2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: { min: 100, max: 3000, step: 100, def: 3000, sim: 0.2, simOpt: true },
+            2: { title: '암주요치료비Ⅱ(연간1회한, 진단후10년)', cl: '2-120', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, sim: 0.2, simOpt: true },
                  why: '암 <b>최초 진단 후 10년 동안</b> 암 주요치료(<b>수술·항암방사선·항암약물</b>)를 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 한 해에 수술·방사선·약물을 여러 번 받아도 1회만 지급<br>· 기타피부암·갑상선암은 별도 보장(같은 방식, 진단 후 10년·연 1회)<br>· 연간 = 진단확정일부터 1년 단위 · 보장개시 90일' },
-            3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: { min: 100, max: 3000, step: 100, def: 3000, sim: 0.2, simOpt: true, icu: 2000 },
+            3: { title: '암주요치료비Ⅲ(유사암제외)(연간1회한)', cl: '2-236', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, sim: 0.2, simOpt: true, icu: 2000 },
                  why: '암(<b>유사암 제외</b>)으로 <b>수술 / 항암약물(호르몬 제외) / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>중환자실입원</b>: 암(유사암 제외) 직접치료 목적으로 <b>중환자실에 입원</b>해 치료받으면 <b>연 1회 가입금액</b> (2-236-3)<br>· <b>항암호르몬치료</b>: 항암호르몬약물허가치료를 받으면 <b>연 1회 가입금액</b> (2-236-2)<br>· 연간 = 계약일부터 1년 단위 · 진단 후 지급기간 제한 없음(보험기간 내)' },
             4: { title: '암주요치료비Ⅳ(치료당, 진단후10년)', cl: '2-248', amount: { min: 10, max: 100, step: 10, def: 100, sim: 0.2 },
                  why: '암(기타피부암·갑상선암 제외) <b>최초 진단 후 10년 동안</b> 치료할 때마다 가입금액 지급.<br>· 수술: <b>수술할 때마다</b> · 항암약물(주사제): <b>입원 또는 통원 1회당</b><br>· 항암약물(주사제 외): <b>연 1회</b> · 항암방사선: <b>치료당</b>' } } },
         { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
-            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, input: true },
+            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, input: true },
                  why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
             2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
                  why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
         { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
           why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' },
-        { id: 'meta', name: '전이암 주요치료비', desc: '가입금액 선택', cl: '2-125', amount: AMT10,
-          why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일<br>· 「갑상선림프절전이제외」 형(2-124)도 있음' },
+        { id: 'meta', name: '전이암 주요치료비', desc: '갑상선 림프절 전이 제외 여부 선택',
+          excl: {   // 체크(기본) = 2-124 갑상선림프절전이제외 / 해제 = 2-125 (가입금액 1천만 고정)
+            label: '갑상선 림프절 전이 제외',
+            on: { cl: '2-124', title: '전이암주요치료비(갑상선림프절전이제외)(연간1회한)',
+                  amount: { min: 100, max: 3000, step: 100, def: 2000, big: 1000, input: true },
+                  why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 진단확정되고 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>갑상선암의 림프절 전이암은 보장 제외</b><br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일' },
+            off: { cl: '2-125', title: '전이암주요치료비(연간1회한)', lockAmt: 1000,
+                  why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 진단확정되고 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>갑상선암의 림프절 전이암도 보장</b> · 가입금액 <b>1,000만 원 고정</b><br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일' } } },
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true }
     ];
-    const state = { on: new Set(['integ']), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(['integ']), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, simOn: {}, excl: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -2921,16 +2936,38 @@
         for (let x = a.min; x <= a.max; x += a.step) h += `<option value="${x}"${x === v ? ' selected' : ''}>${won(x)}</option>`;
         return h;
     }
+    // ▲▼: 1천만 단위로 이동, 1천만 미만으로 내리면 바로 최소(100만)
+    function bigStep(a, v, dir) {
+        const B = a.big;
+        const n = dir > 0 ? (v < B ? B : (Math.floor(v / B) + 1) * B) : (v <= B ? a.min : (Math.ceil(v / B) - 1) * B);
+        return Math.min(a.max, Math.max(a.min, n));
+    }
+    function doSpin(key, dir) {
+        const a = findAmt(key);
+        state.amt[key] = bigStep(a, state.amt[key] != null ? state.amt[key] : a.def, dir);
+        render();
+        const el = document.querySelector(`[data-amt-in="${key}"]`); if (el) el.focus();
+    }
     const snap = (v, step, lo, hi) => Math.min(hi, Math.max(lo, Math.round((+v || 0) / step) * step));
     const simDef = (a, v) => Math.round(v * a.sim);   // 유사암 = 가입금액의 20% (만원 단위 반올림)
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
-    function bodyHtml(t, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
+    const exclOn = key => state.excl[key] !== false;   // 기본: 체크(제외형)
+    function variantOf(t, key) { return t.excl ? Object.assign({}, t, exclOn(key) ? t.excl.on : t.excl.off) : t; }
+    function bodyHtml(t0, key, label) {   // 형(또는 단일 담보) 하나의 가입금액·지급사유
         let h = '';
-        if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
+        const t = variantOf(t0, key);
+        if (t0.excl) {
+            h += `<div class="pp-amt"><label class="pp-chk"><input type="checkbox" data-excl="${key}"${exclOn(key) ? ' checked' : ''}> ${t0.excl.label}</label></div>`;
+            if (!label) label = t.title;
+        }
+        if (t.lockAmt) {
+            h += `<label class="pp-amt">가입금액 <input type="number" value="${t.lockAmt}" disabled class="locked"><span class="u">만 원</span><span class="h">자동 고정</span></label>`;
+        } else if (t.amount && (t.amount.input || t.amount.sim)) {   // 직접 입력 (+ 유사암 기본 20%)
             const a = t.amount;
             if (state.amt[key] == null) state.amt[key] = a.def;
             if (a.sim && !state.simTouched[key]) state.sim[key] = simDef(a, state.amt[key]);
-            h += `<label class="pp-amt">가입금액 <input type="number" inputmode="numeric" data-amt-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.amt[key]}"><span class="u">만 원</span></label>`;
+            const spin = a.big ? `<span class="pp-spin"><button type="button" data-spin="${key}" data-dir="1" aria-label="${won(a.big)} 올리기">▲</button><button type="button" data-spin="${key}" data-dir="-1" aria-label="${won(a.big)} 내리기">▼</button></span>` : '';
+            h += `<label class="pp-amt">가입금액 <span class="pp-in${a.big ? ' big' : ''}"><input type="number" inputmode="numeric" data-amt-in="${key}" min="${a.min}" max="${a.max}" step="${a.step}" value="${state.amt[key]}">${spin}</span><span class="u">만 원</span></label>`;
             if (a.sim) {
             const simBox = `<input type="number" inputmode="numeric" data-sim-in="${key}" min="0" max="${state.amt[key]}" step="1" value="${state.sim[key]}"><span class="u">만 원</span><span class="h">기본 ${Math.round(a.sim * 100)}%</span>`;
             if (a.simOpt) {   // Ⅱ·Ⅲ형: 유사암은 체크해야 별도 가입
@@ -2961,7 +2998,7 @@
     }
     function findAmt(key) {   // key = 담보id + 형번호 (예: cmt2)
         for (const p of PRODUCTS) {
-            if (p.id === key) return p.amount;
+            if (p.id === key) return p.excl ? p.excl.on.amount : p.amount;
             if (p.types) for (const n in p.types) if (p.id + n === key) return p.types[n].amount;
         }
     }
@@ -3009,7 +3046,9 @@
         $('ppChips').innerHTML = state.on.size ? PRODUCTS.filter(p => state.on.has(p.id)).map(chipHtml).join('') : '<span class="pp-chip none">담보를 선택하세요</span>';
     }
     const short = v => v >= 10000 ? (v / 10000) + '억' : v.toLocaleString() + '만';
-    function amtText(t, key) {
+    function amtText(t0, key) {
+        const t = variantOf(t0, key);
+        if (t.lockAmt) return short(t.lockAmt) + ' · 갑상선림프절 포함';
         if (t.amount) return short(state.amt[key] != null ? state.amt[key] : t.amount.def);
         if (t.plan) return (state.amt[key] || t.planDef || 1) + '형';
         return '';
@@ -3038,8 +3077,14 @@
     $('ppOpen').addEventListener('click', () => openDrawer());
     $('ppClose').addEventListener('click', closeDrawer);
     $('ppShade').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => {   // 1천 단위 칸에서 ↑↓ 키도 ▲▼와 같게
+        const k = (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.closest && e.target.closest('.pp-in.big input');
+        if (k) { e.preventDefault(); doSpin(k.getAttribute('data-amt-in'), e.key === 'ArrowUp' ? 1 : -1); }
+    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ppDrawer').classList.contains('open')) closeDrawer(); });
     document.addEventListener('click', e => {
+        const sp = e.target.closest('[data-spin]');
+        if (sp) { doSpin(sp.dataset.spin, +sp.dataset.dir); return; }
         const ch = e.target.closest('[data-chip]');
         if (ch) { openDrawer(ch.dataset.chip); return; }
         if (e.target.closest('[data-open]')) { openDrawer(); return; }
@@ -3060,6 +3105,8 @@
         if (k) { state.amt[k] = +e.target.value; render(); return; }
         const ki = e.target.getAttribute && e.target.getAttribute('data-amt-in');
         const ks = e.target.getAttribute && e.target.getAttribute('data-sim-in');
+        const ex = e.target.getAttribute && e.target.getAttribute('data-excl');
+        if (ex) { state.excl[ex] = e.target.checked; render(); return; }
         const so = e.target.getAttribute && e.target.getAttribute('data-sim-on');
         if (so) { state.simOn[so] = e.target.checked; render(); return; }
         const kc = e.target.getAttribute && e.target.getAttribute('data-icu-in');
