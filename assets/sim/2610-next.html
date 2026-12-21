@@ -3109,7 +3109,7 @@
     };
     function amtText(t0, key) {
         const t = variantOf(t0, key);
-        if (t.lockAmt) return short(t.lockAmt) + (t.lockChip || ' · 갑상선림프절 포함');
+        if (t.lockAmt) return short(t.lockAmt) + (t.lockChip != null ? t.lockChip : ' · 갑상선림프절 포함');
         if (t.amount) return short(state.amt[key] != null ? state.amt[key] : t.amount.def);
         if (t.plan) return (state.amt[key] || t.planDef || 1) + '형';
         return '';
