@@ -3112,7 +3112,7 @@
                  why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
             2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
                  why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
-        { id: 'hcs', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
+        { id: 'hcs', sub: 'hc', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
           why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' }
     ];
     // ── 암주요치료비 항목(체크로 가입 항목 선택 + 항목별 가입금액) · 금액별 지급 설명 자동 생성
@@ -3143,6 +3143,16 @@
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
+    const TYPE_DEF = { cmt: 3, hc: 2 };   // 담보를 고르면 기본으로 선택되는 형 (암주요치료비 Ⅲ형 · 하이클래스 Ⅱ형)
+    const mainId = id => (PRODUCTS.find(x => x.id === id) || {}).sub || id;   // 하이클래스 암 특정치료비는 하이클래스 암주요치료비 안에 합침
+    function turnOn(id) {
+        id = mainId(id);
+        if (!state.on.has(id) && TYPE_DEF[id]) { const s = state.types[id] || (state.types[id] = new Set()); if (!s.size) s.add(TYPE_DEF[id]); }
+        state.on.add(id);
+        return id;
+    }
+    function turnOff(id) { id = mainId(id); state.on.delete(id); PRODUCTS.forEach(x => { if (x.sub === id) state.on.delete(x.id); }); if (state.focus === id) state.focus = null; }
+    const SHOWN = () => PRODUCTS.filter(p => !p.sub);
     function cardHtml(p) {
         const on = state.on.has(p.id);
         const tag = p.ready ? '<em class="pp-tag ready">계산 가능</em>' : '<em class="pp-tag">준비 중</em>';
@@ -3550,13 +3560,17 @@
             const on = sel.has(+n);
             h += `<button type="button" class="pp-type${on ? ' on' : ''}" data-p="${p.id}" data-t="${n}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${rn(+n)}형</button>`;
         });
+        const subs = PRODUCTS.filter(x => x.sub === p.id);
+        subs.forEach(x => { const on = state.on.has(x.id); h += `<button type="button" class="pp-type${on ? ' on' : ''}" data-sub="${x.id}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>특정치료</button>`; });
         h += '</div>';
-        if (!sel.size) return h + '<div class="pp-todo">형을 선택하면 가입금액 입력과 보험금 지급사유가 나옵니다.</div></div>';
+        const subOn = subs.filter(x => state.on.has(x.id));
+        if (!sel.size && !subOn.length) return h + '<div class="pp-todo">형을 선택하면 가입금액 입력과 보험금 지급사유가 나옵니다.</div></div>';
         h += '<div class="pp-rows">';
         [...sel].sort().forEach(n => {
             const t = p.types[n];
             h += `<div class="pp-row"><div class="pp-rt">${p.name} ${rn(n)}형</div>${bodyHtml(t, p.id + n, t.title)}</div>`;
         });
+        subOn.forEach(x => { h += `<div class="pp-row"><div class="pp-rt">${x.name}</div>${bodyHtml(x, x.id)}</div>`; });
         return h + '</div></div>';
     }
     const PLANS = [['10억', '프리미엄 10억 통장', '치료당 20만 원', '통장 한도 10억 원'], ['5억', '표준형 5억 통장', '치료당 10만 원', '통장 한도 5억 원']];
@@ -3567,11 +3581,12 @@
         return h + `</div><div class="pp-rows"><div class="pp-row"><div class="pp-rt">주요치료통합보장 · ${cur[1]}</div><div class="pp-why">· ${cur[2]} · ${cur[3]}<br>· 연차별 계산은 메인 화면에서 합니다.<br>· 갱신 기간은 상단 <b>20년 갱신</b> 버튼입니다.<br>· 통장을 바꾸면 지금까지 입력한 시뮬레이션 내역이 초기화됩니다.</div></div></div></div>`;
     }
     function render() {
-        const gh = PRODUCTS.map(cardHtml).join('');
+        const gh = SHOWN().map(cardHtml).join('');
         if (gh !== render.lastGrid) { $('ppGrid').innerHTML = gh; render.lastGrid = gh; }   // 바뀔 때만 다시 그려 애니메이션이 반복되지 않게
         // 서랍 아래쪽에는 지금 고른(포커스) 담보 하나만 보여 준다
+        if (state.focus) state.focus = mainId(state.focus);
         if (state.focus && !state.on.has(state.focus)) state.focus = null;
-        if (!state.focus) state.focus = PRODUCTS.map(p => p.id).find(id => state.on.has(id) && id !== 'integ') || (state.on.has('integ') ? 'integ' : null);
+        if (!state.focus) state.focus = SHOWN().map(p => p.id).find(id => state.on.has(id) && id !== 'integ') || (state.on.has('integ') ? 'integ' : null);
         const fp = PRODUCTS.find(p => p.id === state.focus);
         let pan = '';
         if (!fp) pan = state.on.size ? '' : '<div class="pp-focus-note">위 카드에서 가입한 담보를 체크하세요.</div>';
@@ -3582,7 +3597,7 @@
         render.lastSig = sig;
         $('productPanels').innerHTML = pan;
         // 가입한 형 수만큼 서랍을 넓혀 한 번에 나란히 보이게 (1개 560 · 2개 1040 · 3개 1480)
-        const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size)) : 1;
+        const nCols = fp && fp.types ? Math.max(1, Math.min(3, (state.types[fp.id] || new Set()).size + PRODUCTS.filter(x => x.sub === fp.id && state.on.has(x.id)).length)) : 1;
         const dr = $('ppDrawer');
         dr.style.width = `min(${[0, 560, 1040, 1480][nCols]}px, 96vw)`;
         dr.style.setProperty('--cols', nCols);
@@ -3593,7 +3608,7 @@
         document.body.classList.toggle('no-integ', none);
         const em = $('productEmpty');
         em.hidden = !none;
-        const eh = none ? '<div class="pp-et">계산할 담보를 하나 이상 선택해 주세요</div><div class="pp-ebig">' + PRODUCTS.map(p => `<button type="button" class="pp-ecard" data-epick="${p.id}"><i></i><b>${p.name}</b><span>${p.desc || ''}</span></button>`).join('') + '</div>' : '';
+        const eh = none ? '<div class="pp-et">계산할 담보를 하나 이상 선택해 주세요</div><div class="pp-ebig">' + SHOWN().map(p => `<button type="button" class="pp-ecard" data-epick="${p.id}"><i></i><b>${p.name}</b><span>${p.desc || ''}</span></button>`).join('') + '</div>' : '';
         if (eh !== render.lastEmpty) { em.innerHTML = eh; render.lastEmpty = eh; }
         state.counted = {}; PRODUCTS.forEach(p => { if (state.on.has(p.id)) state.counted[p.id] = counted(p.id); });
         window.ppIntegOn = state.on.has('integ');
@@ -3611,7 +3626,7 @@
         if (sb && sm) { sb.replaceWith(ib.bal); sm.replaceWith(ib.menu); ib.bal.classList.add('in-card'); ib.menu.classList.add('in-card'); }
         else { const hold = $('ppIntegHold'); hold.appendChild(ib.bal); hold.appendChild(ib.menu); }
         ppToast();
-        $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
+        $('ppChips').innerHTML = SHOWN().map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
         fitChips();
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
@@ -3632,7 +3647,8 @@
     function chipHtml(p) {
         const on = state.on.has(p.id);
         if (!on) return `<button type="button" class="pp-chip off" data-chip="${p.id}" title="눌러서 가입"><i class="ck"></i>${p.name}</button>`;
-        const d = p.id === 'integ' ? currentPlan : detailText(p);
+        let d = p.id === 'integ' ? currentPlan : detailText(p);
+        PRODUCTS.filter(x => x.sub === p.id && state.on.has(x.id)).forEach(x => { d = (d && d !== '형 미선택' ? d + ' · ' : '') + '특정 ' + detailText(x); });
         return `<button type="button" class="pp-chip on" data-chip="${p.id}" title="체크 칸: 바로 해제 · 이름: 설정 열기"><i class="ck">✓</i>${p.name}${d ? `<small>${d}</small>` : ''}${counted(p.id) ? '' : '<em class="pp-ex">제외</em>'}</button>`;
     }
     function openDrawer(id) {
@@ -3689,12 +3705,12 @@
         const pp = e.target.closest('[data-plan-pick]');
         if (pp) { changePlan(pp.dataset.planPick); render(); return; }
         const ep = e.target.closest('[data-epick]');
-        if (ep) { const id = ep.dataset.epick; state.on.add(id); state.focus = id; render(); if (id !== 'integ') openDrawer(id); return; }
+        if (ep) { const id = turnOn(ep.dataset.epick); state.focus = id; render(); if (id !== 'integ') openDrawer(id); return; }
         const ch = e.target.closest('[data-chip]');
         if (ch) {
-            const id = ch.dataset.chip;
-            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
-            if (!state.on.has(id)) state.on.add(id); openDrawer(id); return;
+            const id = mainId(ch.dataset.chip);
+            if (e.target.closest('.ck') && state.on.has(id) && ch.closest('#ppChips')) { turnOff(id); render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
+            turnOn(id); openDrawer(id); return;
         }
         const ir = e.target.closest('[data-icu-reset]');
         if (ir) { state.icuTouched[ir.dataset.icuReset] = false; render(); return; }   // 미가입 칩은 가입 후 서랍으로
@@ -3702,13 +3718,14 @@
         const c = e.target.closest('.pp-card');
         if (c) {
             const id = c.dataset.p;
-            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
-            if (!state.on.has(id)) { state.on.add(id); state.focus = id; }          // 체크 → 그 담보만 아래에 표시
+            if (e.target.closest('.pp-ck') && state.on.has(id)) { turnOff(id); render(); return; }   // 체크 칸은 언제나 해제
+            if (!state.on.has(id)) { turnOn(id); state.focus = id; }          // 체크 → 그 담보만 아래에 표시
             else if (state.focus !== id) state.focus = id;                       // 이미 가입한 담보 → 보기만 전환 (해제는 체크 칸으로만)
             else $('productPick').classList.toggle('open');                      // 보고 있는 카드를 다시 누르면 펼치기/접기(터치 화면용)
             render(); return;
         }
         const t = e.target.closest('.pp-type');
+        if (t && t.dataset.sub) { const sid = t.dataset.sub; state.on.has(sid) ? state.on.delete(sid) : state.on.add(sid); render(); return; }   // 하이클래스 안의 '특정치료'
         if (t) { const s = state.types[t.dataset.p], n = +t.dataset.t; s.has(n) ? s.delete(n) : s.add(n); if (t.dataset.p === 'cmt' && n === 3 && s.has(3) && state.simOn.cmt3 == null) state.simOn.cmt3 = true; render(); }
     });
     document.addEventListener('focusin', e => {
