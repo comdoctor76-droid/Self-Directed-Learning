@@ -570,7 +570,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.67</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.69</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -585,7 +585,6 @@
         <div id="ppCondTop" class="max-w-7xl mx-auto px-4 pb-2"></div>
         <div id="hdMore"><div id="ppGuide" class="max-w-7xl mx-auto px-4 pb-2"></div>
         <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div></div>
-        <button type="button" id="hdTab" title="진단 조건 해설과 가입 후 경과 기간 선택을 펼칩니다">▼ 지급 해설 · 연차 선택 <b id="hdTabYr"></b></button>
     </header>
 
     <!-- ═══ 담보 설정 서랍: 고정 헤더의 '담보 설정' 또는 담보 칩을 누르면 오른쪽에서 열린다 ═══ -->
@@ -3385,10 +3384,11 @@
         body.classList.add('hd-compact');
         const open = () => { clearTimeout(t); if (body.classList.contains('hd-compact')) head.classList.add('hd-open'); };
         const close = () => { clearTimeout(t); t = setTimeout(() => head.classList.remove('hd-open'), 450); };
-        $('hdTab').addEventListener('mouseenter', open);
-        $('hdMore').addEventListener('mouseenter', open);
+        // 가입담보·진단 조건 줄에 마우스를 올리면 해설·연차 선택이 아래로 내려옴 (터치는 누르면 열림)
+        ['ppBar', 'ppCondTop', 'hdMore'].forEach(id => { $(id).addEventListener('mouseenter', open); $(id).addEventListener('focusin', open); });
+        $('ppCondTop').addEventListener('touchstart', open, { passive: true });
         head.addEventListener('mouseleave', close);
-        $('hdTab').addEventListener('click', () => { clearTimeout(t); head.classList.toggle('hd-open'); });
+        document.addEventListener('touchstart', e => { if (!head.contains(e.target)) close(); }, { passive: true });
     })();
     function condTopHtml() {
         const c = state.cond;
@@ -3636,6 +3636,14 @@
     window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
     // 주요치료통합보장이 합산 대상(비급여 또는 4기)일 때: 다른 담보에서 누른 수술·약물·방사선을 통장 메뉴에도 함께 선택/해제
     const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3', hsurg: 'h1', hicu: 'h2', hlys: 'h3', hext: 'h4', hsev: 'o1' };
+    // 심뇌혈관 담보에서 함께 지급되는 치료: 혈전용해·급여 특정중증 → 중환자실, 수술 → 급여 혈전제거술
+    const HEART_WITH = { hlys: ['hicu'], hsev: ['hicu'], hsurg: ['hext'] };
+    function autoWith(link, y = currentYear) {
+        (HEART_WITH[link] || []).forEach(l => {
+            [...itemIndex().values()].filter(x => x.g.ok && x.it.link === l).forEach(x => { if (!extClaims[y].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it, y); });
+            integLink(l, true, y);
+        });
+    }
     function autoIcu(y = currentYear) {   // 혈전용해치료 후 중환자실 입원(대부분 24시간 집중치료) → 심뇌혈관 담보 중환자실 자동 체크
         [...itemIndex().values()].filter(x => x.g.ok && x.it.link === 'hicu').forEach(x => { if (!extClaims[y].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it, y); });
         integLink('hicu', true, y);
@@ -3648,7 +3656,7 @@
         const peers = [...itemIndex().values()].filter(x => x.g.ok && x.it.link === link);
         if (!peers.length) return;
         peers.forEach(x => { if (!has) extClaims[currentYear] = extClaims[currentYear].filter(c => c.cid !== x.it.cid); else extAdd(x.g, x.it); });
-        if (has && link === 'hlys') autoIcu();
+        if (has) autoWith(link);
         renderAll(); render();
     });
     function integLink(link, add, y = currentYear) {
@@ -3882,7 +3890,7 @@
                 });
                 else {
                     peers.forEach(x => { if (x.it.perTx || !extClaims[currentYear].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it); });
-                    if (f.it.link === 'hlys') autoIcu();   // 혈전용해 → 중환자실 입원도 함께 (통합보장과 같은 방식)
+                    autoWith(f.it.link);   // 혈전용해·급여 특정중증 → 중환자실, 수술 → 급여 혈전제거술 (통합보장과 같은 방식)
                 }
                 if (f.it.link) integLink(f.it.link, !(has && !f.it.perTx));
                 ppEvents = [];   // 누를 때는 팝업하지 않음 (설명은 마우스 오버)
