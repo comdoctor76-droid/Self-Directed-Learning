@@ -3161,8 +3161,8 @@
         }
     }
     // 진단 조건에 따라 '합산 대상'인지 (체크한 담보에만 의미가 있음)
-    const COUNT_RULE = { meta: () => state.cond.stage >= 3 && state.cond.hosp === 'top', integ: () => state.cond.stage === 4 || state.cond.nonins, hc: () => state.cond.nonins, hcs: () => state.cond.nonins };
-    const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이) + 상급종합병원(국립암센터) 치료일 때 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
+    const COUNT_RULE = { meta: () => state.cond.stage >= 3, integ: () => state.cond.stage === 4 || state.cond.nonins, hc: () => state.cond.nonins, hcs: () => state.cond.nonins };
+    const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이) 선택 시 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
     const counted = id => !COUNT_RULE[id] || COUNT_RULE[id]();
     const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage}기${state.cond.nonins ? ' · 비급여' : ''}`;
     function condBadge(p) {
@@ -3177,7 +3177,7 @@
             <div class="pp-cr"><span class="l">병원급</span>${b('hosp', 'gen', '종합병원')}${b('hosp', 'top', '상급종합병원')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1기')}${b('stage', 2, '2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
-            <div class="pc-note">3·4기 + 상급종합 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 (체크한 담보만 합산)</div></div>`;
+            <div class="pc-note">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 (체크한 담보만 합산)</div></div>`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
         if (p.types) {
@@ -3213,7 +3213,7 @@
                 });
             } else if (p.id === 'meta') {
                 const tv = variantOf(p, 'meta'), v = tv.lockAmt != null ? tv.lockAmt : (state.amt.meta != null ? state.amt.meta : tv.amount.def);
-                out.push({ pid: 'meta', key: 'meta', title: p.name, ok, rule: '전이암(C77~C80) · 수술·약물·방사선 각각 연 1회 · 상급종합병원(국립암센터) 치료만 (2-127)', items: simpleItems('meta', v) });
+                out.push({ pid: 'meta', key: 'meta', title: p.name, ok, rule: '전이암(C77 림프절·C78~C80 원격전이) · 수술·약물·방사선 각각 연 1회', items: simpleItems('meta', v) });
             } else if (p.id === 'hc') {
                 [...(state.types.hc || [])].sort().forEach(n => {
                     const t = p.types[n], key = 'hc' + n;
