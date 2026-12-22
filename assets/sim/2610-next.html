@@ -356,7 +356,7 @@
         .pc-yr b { color:#cc5200; }
         .pc-its { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:8px; margin-top:6px; }
         .pc-it { --c:#8A8F98; position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; font-family:inherit; cursor:pointer; background:#fff; border:1.5px solid #e2e8f0; border-left:5px solid var(--c); border-radius:10px; padding:9px 10px 9px 11px; transition:border-color .15s, background .15s, box-shadow .15s, transform .12s; }
-        .pc-it.c-surgery { --c:#B5483A; } .pc-it.c-drug { --c:#2F5D8C; } .pc-it.c-radiation { --c:#B8892A; }
+        .pc-it.c-heart_surgery { --c:#5B4B8A; } .pc-it.c-heart_procedure { --c:#2E7D6B; } .pc-it.c-surgery { --c:#B5483A; } .pc-it.c-drug { --c:#2F5D8C; } .pc-it.c-radiation { --c:#B8892A; }
         .pc-it:hover:not(:disabled) { border-color:#ff9a4d; background:#fffaf5; }
         .pc-it:active:not(:disabled) { transform:scale(.98); }
         .pc-rule { font-size: 11.5px; color: #64748b; margin: 2px 0 8px; }
@@ -567,7 +567,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.61</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.62</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -2299,9 +2299,11 @@
                     ['surgery', '수술', '암 수술을 받으면 가입한 담보에서 수술비가 지급됩니다. 담보에 따라 <b>연 1회</b> 또는 <b>수술 1회당</b> 지급되고, 다빈치 로봇수술은 하이클래스 특정치료에서 따로 지급됩니다.'],
                     ['drug', '항암약물', '항암약물치료를 받은 해에 가입한 담보에서 지급됩니다. 대부분 <b>연 1회</b>이고, 치료당 담보(Ⅳ형 등)는 <b>입력한 횟수만큼</b> 지급됩니다. 표적·면역항암제(키트루다 등)는 하이클래스 특정치료에서 별도로 지급됩니다.'],
                     ['radiation', '항암방사선', '항암방사선치료를 받은 해에 가입한 담보에서 지급됩니다. 대부분 <b>연 1회</b>이고, 치료당 담보는 <b>입력한 횟수만큼</b>, 양성자 방사선은 하이클래스 특정치료에서 별도로 지급됩니다.'],
+                    ['heart', '뇌·심장', '뇌졸중·심장질환으로 수술·혈전용해치료·혈전제거술·중환자실 치료를 받으면 가입한 심뇌혈관·혈전 담보에서 <b>항목별로 연 1회</b> 지급됩니다.'],
                     ['other', '중환자실·기타', '암 치료로 종합병원 이상 중환자실에 입원하는 등 그 밖의 치료로 가입한 담보에서 지급됩니다.']];
                 EXT_STEP.forEach(([cat, nm, txt]) => {
-                    const its = ex.filter(c => (c.category === cat) || (cat === 'other' && !['surgery', 'drug', 'radiation'].includes(c.category)));
+                    const isHeart = c => /^heart/.test(c.category) || /^(cvd|thr)/.test(c.cid || '');
+                    const its = ex.filter(c => cat === 'heart' ? isHeart(c) : !isHeart(c) && ((c.category === cat) || (cat === 'other' && !['surgery', 'drug', 'radiation'].includes(c.category))));
                     if (!its.length) return;
                     const zero = its.some(c => !(c.amount > 0));
                     steps.push({ tag: '가입 담보', title: `${nm} — 가입한 담보에서 지급`, text: txt + (zero ? ' 같은 해에 이미 지급된 담보(연간 1회)나 지급 기간이 지난 담보는 <b>0원</b>으로 표시됩니다.' : ''), money: its.map(c => ({ label: c.name, amount: Math.max(0, c.amount || 0), note: c.note || '' })) });
@@ -3174,6 +3176,13 @@
             off: { cl: '2-125', title: '전이암주요치료비(연간1회한)', lockAmt: 1000,
                   why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 진단확정되고 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>갑상선암의 림프절 전이암도 보장</b> · 가입금액 <b>1,000만 원 고정</b><br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일' } } },
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true },
+        { id: 'cvd', name: '심뇌혈관질환주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
+            1: { title: '심뇌혈관질환주요치료비(연간1회한)', cl: '2-137', amount: { min: 100, max: 3000, step: 100, def: 1000, big: 1000, input: true },
+                 why: '<b>심뇌혈관질환</b>(별표45: 뇌혈관질환·심장질환)으로 진단확정되고 그 치료를 직접 목적으로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 혈전용해치료 = tPA·Urokinase 등 혈전용해제를 혈관에 주입 (항응고제·경구약, 혈전용해제 없는 기계적 혈전제거술은 제외)<br>· 중환자실: 같은 질환은 지급된 입원의 퇴원 후 180일이 지나야 새 입원<br>· 연간 = 계약일부터 1년 단위' },
+            2: { title: '심뇌혈관질환주요치료비Ⅱ(연간1회한)', cl: '2-242', amount: { min: 100, max: 3000, step: 100, def: 1000, big: 1000, input: true },
+                 why: '<b>심장질환</b>(별표161)과 <b>뇌혈관질환</b>(별표22)을 <b>따로</b> 보장: 질환별로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 심뇌혈관질환으로 <b>급여 특정중증치료(4종)</b>를 받으면 연 1회 가입금액 (인공호흡기는 12시간 초과 시)<br>· 연간 = 계약일부터 1년 단위' } } },
+        { id: 'thr', name: '혈전주요치료비', desc: '뇌졸중·특정심장질환 혈전 치료', cl: '2-255', title: '혈전주요치료비(연간1회한)', amount: { min: 100, max: 3000, step: 100, def: 1000, big: 1000, input: true },
+          why: '<b>뇌졸중</b>(I60~I63·I65·I66) · <b>특정심장질환</b>(협심증·심근경색 I20~I23·I25.2) · <b>특정순환계질환Ⅰ</b>으로 <b>혈전용해치료</b> 또는 <b>급여 특정 혈전제거술</b>을 받으면 질환별·치료별 <b>각각 연 1회 가입금액</b> 지급.<br>· 연간 = 계약일부터 1년 단위' },
     ];
     // ── 암주요치료비 항목(체크로 가입 항목 선택 + 항목별 가입금액) · 금액별 지급 설명 자동 생성
     const ITEM_NAME = { drug: '항암약물', rad: '항암방사선', surg: '수술', icu: '중환자실' };
@@ -3199,11 +3208,11 @@
             { id: 'surg', t: v => `<b>수술할 때마다 ${W(v)}</b> 지급` }];
         c.types[4].note = '암(기타피부암·갑상선암 제외) 최초 진단 후 10년 동안 치료할 때마다(치료당) 지급';
     })();
-    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, txN: {}, ktr: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1 }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, txN: {}, ktr: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1, cv: 'brain' }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
-    const TYPE_DEF = { cmt: 3, hc: 2 };   // 담보를 고르면 기본으로 선택되는 형 (암주요치료비 Ⅲ형 · 하이클래스 Ⅱ형)
+    const TYPE_DEF = { cmt: 3, hc: 2, cvd: 1 };   // 담보를 고르면 기본으로 선택되는 형 (암주요치료비 Ⅲ형 · 하이클래스 Ⅱ형)
     const mainId = id => (PRODUCTS.find(x => x.id === id) || {}).sub || id;   // 하이클래스 암 특정치료비는 하이클래스 암주요치료비 안에 합침
     function turnOn(id) {
         id = mainId(id);
@@ -3343,6 +3352,8 @@
             const ok = c.nonins;
             row(ok, '하이클래스 암주요치료비', ok ? `비급여(전액본인부담) 치료라 지급${sim ? ' · 유사암은 Ⅰ형 그대로, Ⅱ형은 유사암 금액' : ''}${on('hcs') ? ' · 특정치료(다빈치·표적·면역·양성자) 포함' : ''}` : '<u>비급여</u>를 체크해야 지급됩니다 — 건강보험 급여 치료만 받으면 해당 없음');
         }
+        if (on('cvd')) row(true, '심뇌혈관질환주요치료비', `암 병기·급여와 관계없이 <u>${c.cv === 'heart' ? '심장질환' : '뇌혈관질환'}</u>으로 수술·혈전용해·중환자실 치료를 받으면 지급${(state.types.cvd || new Set()).has(2) ? ' · Ⅱ형은 심장/뇌혈관을 따로 보장' : ''}`);
+        if (on('thr')) row(true, '혈전주요치료비', `<u>${c.cv === 'heart' ? '특정심장질환(협심증·심근경색)' : '뇌졸중'}</u>으로 혈전용해치료·급여 혈전제거술을 받으면 각각 연 1회 지급`);
         if (on('integ')) {
             const ok = st === 4 || c.nonins;
             row(ok, '주요치료통합보장', ok ? (c.nonins ? '비급여 치료라 통장에서 차감 지급' : '4기(원격 전이)라 통장에서 차감 지급') + (sim ? ' · 유사암(기/갑) 칸으로 표시' : '') + (st === 4 ? ' · 약물은 항암약물(4기)도 함께' : '')
@@ -3378,6 +3389,7 @@
         return `<div class="pg-bar"><span class="pp-bl2">진단 조건</span>
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)', '기타피부암·갑상선암 등 유사암')}${b('stage', 1, '1·2기', '전이 없음')}${b('stage', 3, '3기', '림프절 전이')}${b('stage', 4, '4기', '원격 전이')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk" data-need-k="nonins" title="건강보험이 안 되는 치료(전액 본인부담 포함)"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여(전액본인부담 포함) 치료</label></div>
+            ${state.on.has('cvd') || state.on.has('thr') ? `<div class="pp-cr"><span class="l">심뇌</span>${b('cv', 'brain', '뇌혈관(뇌졸중)', '뇌졸중·뇌경색·뇌출혈 등')}${b('cv', 'heart', '심장(협심증·심근경색)', '협심증·심근경색 등')}</div>` : ''}
             <div class="pp-cr"><span class="l">병원</span>${b('hosp', 'gen', '종합병원', '종합병원')}${b('hosp', 'top', '상급종합병원', '상급종합병원')}</div></div>
 `;
     }
@@ -3443,6 +3455,21 @@
                     }
                     else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 유사암 포함 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-122)', simCover: true, items: simpleItems(key, v).map(it => Object.assign(it, { pool: key, diagKey: key, half1y: true, link: (state.cond.stage === 0 ? 's' : '') + it.link })) }); }
                 });
+            } else if (p.id === 'cvd') {
+                const cv = state.cond.cv, dz = cv === 'heart' ? '심장질환' : '뇌혈관질환';
+                [...(state.types.cvd || [])].sort().forEach(n => {
+                    const key = 'cvd' + n, v = state.amt[key] != null ? state.amt[key] : p.types[n].amount.def;
+                    const mk = (id, name, cat, link) => ({ cid: `${key}.${id}`, name, cat, amt: () => v, link });
+                    const items = n == 1
+                        ? [mk('surg', '수술', 'heart_surgery', 'hsurg'), mk('lys', '혈전용해치료', 'heart_procedure', 'hlys'), mk('icu', '중환자실 입원', 'other', 'hicu')]
+                        : [mk('surg', `${dz} 수술`, 'heart_surgery', 'hsurg'), mk('lys', `${dz} 혈전용해`, 'heart_procedure', 'hlys'), mk('icu', `${dz} 중환자실`, 'other', 'hicu'), mk('sev', '급여 특정중증치료(4종)', 'other', 'hsev')];
+                    out.push({ pid: 'cvd', key, title: `${p.name} ${RN[n]}형`, ok, rule: n == 1 ? '심뇌혈관질환 · 수술·혈전용해·중환자실 각각 연 1회' : `${dz} 기준(진단 조건에서 변경) · 항목별 각각 연 1회 · 급여 특정중증(4종) 연 1회`, items });
+                });
+            } else if (p.id === 'thr') {
+                const v = state.amt.thr != null ? state.amt.thr : p.amount.def, dz = state.cond.cv === 'heart' ? '특정심장질환' : '뇌졸중';
+                out.push({ pid: 'thr', key: 'thr', title: p.name, ok, rule: `${dz} 기준(진단 조건에서 변경) · 치료별 각각 연 1회`, items: [
+                    { cid: 'thr.lys', name: `${dz} 혈전용해`, cat: 'heart_procedure', amt: () => v, link: 'hlys' },
+                    { cid: 'thr.ext', name: `${dz} 급여 혈전제거술`, cat: 'heart_procedure', amt: () => v, link: 'hext' }] });
             } else if (p.id === 'hcs') {
                 const HCS_LINK = ['surg', 'ssurg', 'drug', 'drugK', 'rad'], HCS_PRE = { surgery: '수술 · ', drug: '약물 · ', radiation: '방사선 · ' };
                 out.push({ pid: 'hcs', key: 'hcs', title: p.name, ok, ktr: true, rule: '전액본인부담(비급여 포함) · 항목별 연 1회 · 연간 한도 · 1년 미만 50% (2-253) · 다른 담보의 수술→다빈치로봇, 약물→표적항암(키트루다 체크 시 특정면역항암도), 방사선→양성자 함께 선택', items: planRows('hcs', p).map((it, i) => Object.assign(it, { name: (HCS_PRE[it.cat] || '') + it.name, link: HCS_LINK[i] || null, simOk: i === 1 })) });
@@ -3601,9 +3628,20 @@
     }
     window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
     // 주요치료통합보장이 합산 대상(비급여 또는 4기)일 때: 다른 담보에서 누른 수술·약물·방사선을 통장 메뉴에도 함께 선택/해제
-    const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3' };
+    const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3', hsurg: 'h1', hicu: 'h2', hlys: 'h3', hext: 'h4', hsev: 'o1' };
+    const HEART_LINK = { h1: 'hsurg', h2: 'hicu', h3: 'hlys', h4: 'hext', o1: 'hsev' };   // 통합보장 뇌·심 메뉴 ↔ 심뇌혈관·혈전 담보
+    document.addEventListener('click', e => {   // 통합보장 뇌·심 메뉴를 누르면 가입한 심뇌혈관·혈전 담보도 같이 체크/해제
+        const li = e.target.closest && e.target.closest('.pc-integ li.btn-item'); if (!li) return;
+        const id = li.id.replace('btn-', ''), link = HEART_LINK[id]; if (!link) return;
+        const has = (claims[currentYear] || []).some(c => c.id === id);   // 통합보장 메뉴의 선택(onclick)이 먼저 끝난 상태
+        const peers = [...itemIndex().values()].filter(x => x.g.ok && x.it.link === link);
+        if (!peers.length) return;
+        peers.forEach(x => { if (!has) extClaims[currentYear] = extClaims[currentYear].filter(c => c.cid !== x.it.cid); else extAdd(x.g, x.it); });
+        renderAll(); render();
+    });
     function integLink(link, add, y = currentYear) {
-        if (!state.on.has('integ') || !counted('integ')) return;
+        const heart = /^h/.test(link);   // 뇌·심장은 암 병기·비급여와 관계없이 연동
+        if (!state.on.has('integ') || (!heart && !counted('integ'))) return;
         const has = id => (claims[y] || []).some(c => c.id === id), tap = id => { const b = document.getElementById('btn-' + id); if (!b) return; const cy = currentYear; currentYear = y; try { toggleItem(...integArgs(b)); } finally { currentYear = cy; } };
         if (link === 'drugK') link = 'drug';
         if (link === 'drug') {   // 약물: 4기면 '항암 약물치료(4기)'를 누르면 일반 약물치료도 함께 선택됨
@@ -3665,7 +3703,7 @@
         const allG = claimGroups();
         // 카드 순서: 암주요치료비 셋 → Ⅲ·Ⅳ·Ⅱ, 둘 이하 → Ⅲ·Ⅱ·Ⅳ / 하이클래스 셋 → Ⅱ·특정·Ⅰ, 둘 이하 → Ⅰ·Ⅱ·특정
         const nC = allG.filter(g => g.pid === 'cmt' && !g.parent).length, nH = allG.filter(g => (g.pid === 'hc' || g.pid === 'hcs') && !g.parent).length;
-        const RANK = Object.assign({ meta: 30 }, nC >= 3 ? { cmt3: 0, cmt4: 1, cmt2: 2 } : { cmt3: 0, cmt2: 1, cmt4: 2 }, nH >= 3 ? { hc2: 10, hcs: 11, hc1: 12 } : { hc1: 10, hc2: 11, hcs: 12 });
+        const RANK = Object.assign({ meta: 30, cvd1: 40, cvd2: 41, thr: 45 }, nC >= 3 ? { cmt3: 0, cmt4: 1, cmt2: 2 } : { cmt3: 0, cmt2: 1, cmt4: 2 }, nH >= 3 ? { hc2: 10, hcs: 11, hc1: 12 } : { hc1: 10, hc2: 11, hcs: 12 });
         const rk = g => RANK[g.parent || g.key] != null ? RANK[g.parent || g.key] : 50;
         allG.sort((a, b) => rk(a) - rk(b));
         allG.forEach(g => {
