@@ -418,7 +418,7 @@
         .pc-integ > section.in-card #balanceDisplay { font-size: 30px; line-height: 1.1; }
         .pc-integ > section.in-card #balanceDisplay + span { font-size: 16px; }
         .pc-integ > section.in-card #progressContainer, .pc-integ > section.in-card #progressBar { height: 22px; }
-        .pc-integ > section.in-card #levelUpBanner { padding: 10px 14px; }
+        .pc-integ > section.in-card #levelUpBanner { padding: 5px 14px; }
         .pc-integ > .grid.in-card { margin: 10px 0 0 !important; }
         .pc-ktr { display: flex; align-items: center; gap: 8px; border: 1.5px dashed #c4b5fd; background: #faf5ff; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-size: 12.5px; color: #4c1d95; }
         .pc-ktr input { width: 16px; height: 16px; accent-color: #7c3aed; }
@@ -453,6 +453,16 @@
         /* 고정 헤더의 선택 담보 줄 */
         #ppBar { display:flex; align-items:center; gap:8px; }
         #hdTab { display:none; }
+        body.has-pick #ppBar .pp-bl { animation:none !important; }
+        .pc-grid .pc-h, .pc-integ .pc-h { display:block; position:relative; padding-right:74px; line-height:1.55; }
+        .pc-grid .pc-h > * { vertical-align:middle; margin-left:6px; }
+        .pc-grid .pc-h > a { position:absolute; right:0; top:1px; margin:0; }
+        .pc-h .pp-bd { display:inline; line-height:2; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+        .pc-grid .pc-h > .pc-rule.in, .pc-grid .pc-h > .pp-bd, .pc-grid .pc-h > small, .pc-grid .pc-h > em { margin-left:6px; }
+        .pc-h .pp-bd { margin:0; font-size:10.5px; padding:1px 7px; }
+        .pc-h .pp-bd[data-need] { cursor:help; }
+        .pc-h .pc-rule.in { margin:0; font-size:11px; font-weight:600; line-height:1.4; }
+        .pc-h small { font-size:11px; color:#94a3b8; font-weight:700; }
         body.hd-compact #siteHead { padding-top:6px; }
         body.hd-compact #hdMore { position:absolute; left:0; right:0; top:100%; background:var(--paper, #fff); border-bottom:1px solid var(--line, #e2e8f0); box-shadow:0 14px 24px -12px rgba(15,23,42,.35); max-height:0; overflow:hidden; opacity:0; pointer-events:none; transition:max-height .35s ease, opacity .25s ease; padding-top:0; }
         body.hd-compact #siteHead.hd-open #hdMore { max-height:520px; opacity:1; pointer-events:auto; padding-top:6px; padding-bottom:10px; }
@@ -557,7 +567,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.60</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.61</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -595,7 +605,7 @@
                 <!-- 플랜 선택 버튼 및 잔고 표시 (나란히 배치) -->
                 <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-2 mb-2">
                     <div class="flex flex-col gap-2">
-                        <span class="text-sm font-bold text-slate-500 mt-1">현재 통장 잔고</span>
+                        <span class="text-sm font-bold text-slate-500 mt-1">주요치료통합보장 현재 통장 잔고</span>
                     </div>
                     <div class="text-right flex flex-wrap items-baseline justify-end gap-x-1">
                         <span class="text-4xl md:text-5xl font-black text-hd-600 tracking-tight" id="balanceDisplay">100,000</span>
@@ -614,14 +624,14 @@
             </div>
             
             <!-- LEVEL-UP 알림 바 -->
-            <div id="levelUpBanner" class="bg-blue-50 border-t border-blue-100 p-4 transition-all hidden">
-                <div class="flex items-start gap-3">
+            <div id="levelUpBanner" class="bg-blue-50 border-t border-blue-100 px-4 py-2 transition-all hidden">
+                <div class="flex items-center gap-2">
                     <div class="bg-blue-500 text-white rounded-full p-1 mt-0.5 shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                     </div>
-                    <div class="text-sm text-blue-900">
-                        <strong class="text-blue-700 block mb-0.5">LEVEL-UP 달성 완료! (120% 상향 적용중)</strong>
-                        1~9년 차까지의 잔고가 90%(9억) 이상 유지되어, 현재 선택하신 10년 차 이상 보장부터는 약정금액의 <strong>120%</strong>가 지급(차감)됩니다.
+                    <div class="text-blue-900 flex flex-wrap items-baseline gap-x-2" style="font-size:14px">
+                        <strong class="text-blue-700">LEVEL-UP 달성 완료! (120% 상향 적용중)</strong>
+                        <span class="lv-desc" style="font-size:11px;line-height:1.4">1~9년 차까지의 잔고가 90%(9억) 이상 유지되어, 현재 선택하신 10년 차 이상 보장부터는 약정금액의 <strong>120%</strong>가 지급(차감)됩니다.</span>
                     </div>
                 </div>
             </div>
@@ -956,7 +966,7 @@
         </div>
 
         <!-- 부연설명 (PC: 버튼을 켜 두면 계속 표시) -->
-        <div data-integ-only id="narrativeBox" class="nv-box hidden mb-6"></div>
+        <div id="narrativeBox" class="nv-box hidden mb-6"></div>
 
         <!-- 면책/감액 대기기간 요약 (하단) -->
         <div data-integ-only class="mt-4 border-t border-slate-200 pt-4 bg-slate-50 p-4 rounded-xl text-[12px] text-slate-600 border shadow-inner">
@@ -2211,8 +2221,9 @@
             }
             const unit = PER_TX_UNIT[currentPlan];
             for (let y = 1; y <= 20; y++) {
-                const a = claims[y] || [];
-                if (!a.length) continue;
+                const a = window.ppIntegOn === false ? [] : (claims[y] || []);
+                const ex = (window.extClaims && window.extClaims[y]) || [];   // 주요치료통합보장 외에 선택한 담보에서 누른 지급
+                if (!a.length && !ex.length) continue;
                 const g = id => a.find(i => i.id === id);
                 const used = new Set();
                 const take = (id, label) => { const it = g(id); if (it) used.add(id); return money(it, label); };
@@ -2283,7 +2294,19 @@
                 // ── 그 밖에 선택한 항목
                 const rest = a.filter(i => !used.has(i.id));
                 if (rest.length) steps.push({ tag: '기타', title: '그 밖의 보장', text: '급여 특정중증치료·질병 비급여 수술 등 함께 선택한 보장입니다.', money: rest.map(i => money(i)) });
-                out.push({ y, label, total: a.reduce((s, i) => s + i.amount, 0), steps });
+                // ── 가입한 다른 담보(암주요치료비·하이클래스·전이암 등)에서 지급된 금액
+                const EXT_STEP = [
+                    ['surgery', '수술', '암 수술을 받으면 가입한 담보에서 수술비가 지급됩니다. 담보에 따라 <b>연 1회</b> 또는 <b>수술 1회당</b> 지급되고, 다빈치 로봇수술은 하이클래스 특정치료에서 따로 지급됩니다.'],
+                    ['drug', '항암약물', '항암약물치료를 받은 해에 가입한 담보에서 지급됩니다. 대부분 <b>연 1회</b>이고, 치료당 담보(Ⅳ형 등)는 <b>입력한 횟수만큼</b> 지급됩니다. 표적·면역항암제(키트루다 등)는 하이클래스 특정치료에서 별도로 지급됩니다.'],
+                    ['radiation', '항암방사선', '항암방사선치료를 받은 해에 가입한 담보에서 지급됩니다. 대부분 <b>연 1회</b>이고, 치료당 담보는 <b>입력한 횟수만큼</b>, 양성자 방사선은 하이클래스 특정치료에서 별도로 지급됩니다.'],
+                    ['other', '중환자실·기타', '암 치료로 종합병원 이상 중환자실에 입원하는 등 그 밖의 치료로 가입한 담보에서 지급됩니다.']];
+                EXT_STEP.forEach(([cat, nm, txt]) => {
+                    const its = ex.filter(c => (c.category === cat) || (cat === 'other' && !['surgery', 'drug', 'radiation'].includes(c.category)));
+                    if (!its.length) return;
+                    const zero = its.some(c => !(c.amount > 0));
+                    steps.push({ tag: '가입 담보', title: `${nm} — 가입한 담보에서 지급`, text: txt + (zero ? ' 같은 해에 이미 지급된 담보(연간 1회)나 지급 기간이 지난 담보는 <b>0원</b>으로 표시됩니다.' : ''), money: its.map(c => ({ label: c.name, amount: Math.max(0, c.amount || 0), note: c.note || '' })) });
+                });
+                out.push({ y, label, total: a.reduce((s, i) => s + i.amount, 0) + ex.reduce((s, c) => s + Math.max(0, c.amount || 0), 0), steps });
             }
             return out;
         }
@@ -3285,10 +3308,11 @@
     const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이) 선택 시 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
     const counted = id => !COUNT_RULE[id] || COUNT_RULE[id]();
     const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage === 0 ? '유사암(기·갑)' : (state.cond.stage < 3 ? '1·2' : state.cond.stage) + '기'}${state.cond.nonins ? ' · 비급여' : ''}`;
+    const NEED_BY_PID = { meta: 'stage:3 stage:4', hc: 'nonins', hcs: 'nonins', integ: 'stage:4 nonins' };
     function condBadge(p) {
         if (!COUNT_RULE[p.id] || !state.on.has(p.id)) return '';
         const ok = counted(p.id);
-        return `<div class="pp-bd ${ok ? 'ok' : 'no'}">${ok ? '합산 대상' : '합산 제외'} <span>· ${COUNT_WHY[p.id]}${ok ? '' : ` (지금: ${condText()})`}</span></div>`;
+        return `<div class="pp-bd ${ok ? 'ok' : 'no'}"${ok ? '' : ` data-need="${NEED_BY_PID[p.id] || ''}" title="마우스를 올리면 지급으로 바꾸는 진단 조건이 깜박입니다"`}>${ok ? '합산 대상' : '합산 제외'} <span>· ${COUNT_WHY[p.id]}${ok ? '' : ` (지금: ${condText()})`}</span></div>`;
     }
     function condBarHtml() {
         const c = state.cond;
@@ -3330,7 +3354,7 @@
     }
     // 제외 설명에 마우스를 올리면 지급으로 바꾸는 진단 조건 버튼이 깜박임
     document.addEventListener('mouseover', e => {
-        const li = e.target.closest && e.target.closest('#ppGuide li[data-need]');
+        const li = e.target.closest && e.target.closest('#ppGuide li[data-need], .pc-card .pp-bd[data-need]');
         document.querySelectorAll('#ppCondTop .need').forEach(x => { if (!li || !li.dataset.need.split(' ').some(k => x.dataset.needK === k)) x.classList.remove('need'); });
         if (li) li.dataset.need.split(' ').forEach(k => { const t = document.querySelector(`#ppCondTop [data-need-k="${k}"]`); if (t) t.classList.add('need'); });
     });
@@ -3651,14 +3675,14 @@
                 const kg = allG.filter(k => k.parent === g.key), list = kg.length ? kg.flatMap(k => k.items.map(it => [k, it])) : g.simCover ? g.items.map(it => [g, it]) : g.items.filter(it => it.simOk).map(it => [g, it]);
                 const rule = kg.length ? kg.map(k => k.rule).join(' / ') : g.simCover ? g.rule : list.length ? '갑상선암 다빈치로봇 수술만 해당' : '';
                 const none = g.key === 'cmt2' && !simIsOn('cmt2') ? '유사암 관련 담보 없음 — 서랍에서 \'유사암 별도 가입\'을 체크하면 표시됩니다.' : '유사암 관련 담보 없음';
-                cards += `<div class="pc-card"><div class="pc-h">${g.title}<em class="pc-simtag">유사암(기·갑)</em><a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${rule ? `<div class="pc-rule">${rule}</div>` : ''}${list.length ? `<div class="pc-its">${list.map(([k, it]) => btn(k, it)).join('')}</div>` : `<div class="pp-todo">${none}</div>`}</div>`;
+                cards += `<div class="pc-card"><div class="pc-h">${g.title}<em class="pc-simtag">유사암(기·갑)</em>${condBadge(p)}${rule ? `<span class="pc-rule in">${rule}</span>` : ''}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${list.length ? `<div class="pc-its">${list.map(([k, it]) => btn(k, it)).join('')}</div>` : `<div class="pp-todo">${none}</div>`}</div>`;
                 return;
             }
             const kids = '';   // 1~4기에서는 유사암 항목을 보이지 않음
             const ktr = g.ktr ? `<label class="pc-ktr${state.ktr[currentYear] ? ' on' : ''}${g.ok ? '' : ' dis'}" title="키트루다(펨브롤리주맙) 등 면역항암제를 쓴 경우: 약물을 누르면 특정면역항암약물허가치료도 함께 선택"><input type="checkbox" data-ktr${state.ktr[currentYear] ? ' checked' : ''}${g.ok ? '' : ' disabled'}><span><b>키트루다 사용</b><small>약물 선택 시 면역항암도 함께</small></span></label>` : '';
-            cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.rule ? `<div class="pc-rule">${g.rule}</div>` : ''}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>${kids}` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
+            cards += `<div class="pc-card"><div class="pc-h">${g.title}${condBadge(p)}${g.rule ? `<span class="pc-rule in">${g.rule}</span>` : ''}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>${kids}` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
         });
-        if (state.on.has('integ')) cards += `<div class="pc-card pc-integ"><div id="ppIntegSlotBal"></div><div class="pc-h">주요치료통합보장<small>${currentPlan} 통장</small><a data-chip="integ">가입 설정 ▸</a></div>${condBadge({ id: 'integ' })}<div class="pc-rule">통장형 한도 · 아래 항목을 누르면 선택한 연차에 통장에서 차감됩니다.</div><div id="ppIntegSlotMenu"></div></div>`;
+        if (state.on.has('integ')) cards += `<div class="pc-card pc-integ"><div id="ppIntegSlotBal"></div><div class="pc-h">주요치료통합보장<small>${currentPlan} 통장</small>${condBadge({ id: 'integ' })}<span class="pc-rule in">통장형 한도 · 아래 항목을 누르면 선택한 연차에 통장에서 차감됩니다.</span><a data-chip="integ">가입 설정 ▸</a></div><div id="ppIntegSlotMenu"></div></div>`;
         return `<div class="pc-wrap"><div class="pc-yr">▶ <b>${yl}</b>에 지급 기록 — 항목을 누르면 지급되고, 다시 누르면 취소됩니다. 약물·방사선·수술은 <b>가입한 다른 담보에도 함께</b> 체크됩니다. 연차는 위 <b>연차 선택</b>에서 바꿉니다.</div><div class="pc-grid">${cards}</div></div>`;
     }
     function panelHtml(p) {
@@ -3740,6 +3764,7 @@
         ppToast();
         $('ppChips').innerHTML = SHOWN().map(chipHtml).join('');
         $('ppCondTop').innerHTML = condTopHtml();
+        document.body.classList.toggle('has-pick', state.on.size > 0);
         $('ppGuide').innerHTML = condGuide();
         if ($('hdTabYr')) $('hdTabYr').textContent = currentYear === 1 ? '1년 미만' : currentYear + '년 차';   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
         fitChips();
