@@ -398,10 +398,11 @@
         #ppChips .pp-chip { font-size: var(--chf, 12.5px); padding: 3px calc(var(--chf, 12.5px) * .85); }
         #ppChips.wrap { flex-wrap: wrap; row-gap: 4px; }
         /* 통합보장 메뉴: 공간 절약 배치 */
-        .pc-integ > .grid.in-card { display: block !important; columns: 520px; column-gap: 12px; }
-        .pc-integ > .grid.in-card > div.flex.flex-col.space-y-4 { display: contents; }
-        .pc-integ > .grid.in-card .bg-white.rounded-2xl { break-inside: avoid; margin: 0 0 12px !important; padding: 10px 12px !important; display: block; }
-        .pc-integ > .grid.in-card ul:not(#perTxRows) { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 6px; }
+        .pc-integ > .grid.in-card { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch; }   /* 암 보장 · 암추가보장 / 유사암·기타 · 뇌심장 = 2x2 */
+        .pc-integ > .grid.in-card > div.flex.flex-col.space-y-4 { gap: 12px; }
+        .pc-integ > .grid.in-card > div.flex.flex-col.space-y-4 > * { margin: 0 !important; }
+        .pc-integ > .grid.in-card .bg-white.rounded-2xl { margin: 0 !important; padding: 10px 12px !important; }
+        .pc-integ > .grid.in-card ul:not(#perTxRows) { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; align-content: start; grid-auto-rows: min-content; flex: none !important; }
         .pc-integ > .grid.in-card ul:not(#perTxRows) > * { margin: 0 !important; }
         .pc-integ li.btn-item { padding: 6px 10px !important; min-height: 0; }
         .pc-integ li.btn-item br { display: none; }
