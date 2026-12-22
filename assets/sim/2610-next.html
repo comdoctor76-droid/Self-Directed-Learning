@@ -570,7 +570,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.69</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.70</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -2303,9 +2303,34 @@
                     ['radiation', '항암방사선', '항암방사선치료를 받은 해에 가입한 담보에서 지급됩니다. 대부분 <b>연 1회</b>이고, 치료당 담보는 <b>입력한 횟수만큼</b>, 양성자 방사선은 하이클래스 특정치료에서 별도로 지급됩니다.'],
                     ['heart', '뇌·심장', '뇌졸중·심장질환으로 수술·혈전용해치료·혈전제거술·중환자실 치료를 받으면 가입한 심뇌혈관·혈전 담보에서 <b>항목별로 연 1회</b> 지급됩니다.'],
                     ['other', '중환자실·기타', '암 치료로 종합병원 이상 중환자실에 입원하는 등 그 밖의 치료로 가입한 담보에서 지급됩니다.']];
+                // 같은 치료를 설명하는 단계(선항암·수술·후항암 / 혈전용해·혈전제거·수술)가 있으면 그 단계 안에 함께 넣음
+                const isHeart = c => /^heart/.test(c.category) || /^(cvd|thr)/.test(c.cid || '');
+                const hIdx = steps.findIndex(st => st.tag === '응급' || st.tag === '암환자 참고');
+                const cSteps = hIdx < 0 ? steps : steps.slice(0, hIdx), hSteps = hIdx < 0 ? [] : steps.slice(hIdx);
+                const fT = (list, ...tags) => { for (const t of tags) { const st = list.find(x => x.tag === t); if (st) return st; } return null; };
+                const placed = new Set();
+                ex.forEach(c => {
+                    let st = null;
+                    if (isHeart(c)) {
+                        const k = (c.cid || '').split('.').pop();
+                        st = k === 'lys' ? fT(hSteps, '혈전용해', '전원·제거')
+                            : k === 'ext' ? fT(hSteps, '전원·제거', '혈전제거')
+                            : k === 'icu' ? fT(hSteps, '입원', '혈전용해')
+                            : k === 'surg' ? fT(hSteps, '수술')
+                            : k === 'sev' ? fT(steps, '기타') : null;
+                    } else {
+                        st = c.category === 'drug' ? fT(cSteps, '선항암', '후항암', '추가 치료')
+                            : c.category === 'radiation' ? ((fT(cSteps, '선항암') || {}).title || '').includes('방사선') ? fT(cSteps, '선항암') : fT(cSteps, '추가 치료', '선항암')
+                            : c.category === 'surgery' ? fT(cSteps, '수술', '추가 치료')
+                            : fT(cSteps, '입원', '추가 치료');
+                    }
+                    if (!st) return;
+                    if (!st.extNote) { st.extNote = 1; st.text += ' 같은 치료로 <b>가입한 담보</b>에서도 아래 금액이 함께 지급됩니다.'; }
+                    st.money = (st.money || []).concat([{ label: c.name, amount: Math.max(0, c.amount || 0), note: c.note || '' }]);
+                    placed.add(c);
+                });
                 EXT_STEP.forEach(([cat, nm, txt]) => {
-                    const isHeart = c => /^heart/.test(c.category) || /^(cvd|thr)/.test(c.cid || '');
-                    const its = ex.filter(c => cat === 'heart' ? isHeart(c) : !isHeart(c) && ((c.category === cat) || (cat === 'other' && !['surgery', 'drug', 'radiation'].includes(c.category))));
+                    const its = ex.filter(c => !placed.has(c) && (cat === 'heart' ? isHeart(c) : !isHeart(c) && ((c.category === cat) || (cat === 'other' && !['surgery', 'drug', 'radiation'].includes(c.category)))));
                     if (!its.length) return;
                     const zero = its.some(c => !(c.amount > 0));
                     steps.push({ tag: '가입 담보', title: `${nm} — 가입한 담보에서 지급`, text: txt + (zero ? ' 같은 해에 이미 지급된 담보(연간 1회)나 지급 기간이 지난 담보는 <b>0원</b>으로 표시됩니다.' : ''), money: its.map(c => ({ label: c.name, amount: Math.max(0, c.amount || 0), note: c.note || '' })) });
