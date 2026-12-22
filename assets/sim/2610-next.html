@@ -333,7 +333,6 @@
             background: #fffaf3; border: 2px solid #f97316; border-radius: 14px; box-shadow: 0 12px 32px rgba(15,23,42,.22); padding: 12px 16px; font-size: 13px; color: #1e293b;
             transition: opacity .35s ease, transform .35s ease; }
         #ppToast.show { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; }
-        #ppToast.hold { box-shadow: 0 14px 36px rgba(194,65,12,.30); }
         #ppToast.show.fade { opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; transform: translateY(8px); }
         #ppToast .tt { display: block; color: #c2410c; font-size: 13px; margin-bottom: 6px; }
         #ppToast .ln { padding: 6px 0; border-top: 1px dashed #fed7aa; }
@@ -3131,6 +3130,8 @@
             if (a.icu) {   // Ⅲ형 중환자실입원(2-236-3)
                 if (!state.icuTouched[key]) state.icu[key] = icuDef(state.amt[key]);   // 기본 = 가입금액의 50% (가입금액을 바꾸면 따라 변함)
                 h += `<label class="pp-amt sim">중환자실입원 가입금액 <input type="number" inputmode="numeric" data-icu-in="${key}" min="100" max="${a.max}" step="100" value="${state.icu[key]}"><span class="u">만 원</span><span class="h">${state.icuTouched[key] ? '직접 입력 · <a data-icu-reset="' + key + '">기본값으로</a>' : (state.amt[key] >= 3000 ? '3천 가입 시 2천' : '기본 50%')}</span></label>`;
+                const icuIt = (t.items || []).find(i => i.id === 'icu');
+                if (icuIt) h += `<div class="pp-itxt">${icuIt.t(state.icu[key])}</div>`;
             }
         } else if (t.amount) {
             if (state.amt[key] == null) state.amt[key] = t.amount.def;
@@ -3174,11 +3175,11 @@
     function condBarHtml() {
         const c = state.cond;
         const b = (k, v, label) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
-        return `<div class="pc-cond"><div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다 · 3·4기는 전이암 담보를 자동 체크</small></div>
+        return `<div class="pc-cond"><div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다</small></div>
             <div class="pp-cr"><span class="l">병원급</span>${b('hosp', 'gen', '종합병원')}${b('hosp', 'top', '상급종합병원')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1·2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
-            <div class="pc-note">3·4기 → 전이암 자동 체크 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급</div></div>`;
+            <div class="pc-note">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 · 조건에 맞게 되면 이미 선택한 치료가 그 담보에도 자동 선택</div></div>`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
         if (p.types) {
@@ -3190,7 +3191,7 @@
     }
     // ── 메인 화면: 항목을 누르면(선택한 연차에) 금액이 지급되어 연도별 합산 내역에 쌓임 (주요치료통합보장과 같은 방식)
     // 약관 기준 지급 방식: pool = 세 치료를 합쳐 한 해 1회만 / diag10 = 최초 진단(첫 지급 연차)부터 10년까지만
-    const CMT_RULE = { 2: { pool: true, diag10: true, half1y: true, txt: '세 치료 합쳐 연 1회 · 진단 후 10년(최대 10회) · 1년 이내 발병 시 남은 기간 50% (2-120-1)' }, 3: { txt: '항목별 각각 연 1회 · 유사암 제외 (2-236)' }, 4: { diag10: true, txt: '치료할 때마다 · 진단 후 10년 (2-248)' } };
+    const CMT_RULE = { 2: { pool: true, diag10: true, half1y: true, txt: '세 치료 합쳐 연 1회 · 진단 후 10년(최대 10회) · 1년 이내 발병 시 남은 기간 50% (2-120-1)' }, 3: { txt: '항목별 각각 연 1회 · 유사암 제외 · 중환자실: 암 직접치료로 종합병원 이상 중환자실 입원 시 연 1회 (2-236)' }, 4: { diag10: true, txt: '치료할 때마다 · 진단 후 10년 (2-248)' } };
     const CATMAP = { drug: 'drug', rad: 'radiation', surg: 'surgery', icu: 'other' };
     const catOfRow = nm => /방사선/.test(nm) ? 'radiation' : /수술/.test(nm) ? 'surgery' : /약물|표적|면역/.test(nm) ? 'drug' : 'other';
     const planRows = (key, t) => {
@@ -3208,7 +3209,7 @@
                 [...(state.types.cmt || [])].sort().forEach(n => {
                     const t = p.types[n], key = 'cmt' + n, on = itemsOn(key, t);
                     const rule = CMT_RULE[n] || {};
-                    out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, rule: rule.txt, items: t.items.filter(i => on.has(i.id)).map(it => ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx, link: it.id === 'icu' ? null : it.id, pool: rule.pool ? key : null, diagKey: rule.diag10 ? key : null, half1y: !!rule.half1y })), empty: '서랍에서 가입 항목을 체크하세요.' });
+                    out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, rule: rule.txt, items: t.items.filter(i => on.has(i.id)).map(it => ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx, link: it.id === 'icu' ? null : it.id, desc: () => it.t(itemVal(key, t, it)), pool: rule.pool ? key : null, diagKey: rule.diag10 ? key : null, half1y: !!rule.half1y })), empty: '서랍에서 가입 항목을 체크하세요.' });
                     if (n == 2 && state.simOn[key] && state.sim[key] > 0)   // Ⅱ형 유사암(기타피부암·갑상선암) 별도 가입 → 별도 연 1회
                         out.push({ pid: 'cmt', key: key + 's', title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-120-2)', items: ['drug', 'rad', 'surg'].map(id => ({ cid: `${key}s.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => state.sim[key], pool: key + 's', diagKey: key + 's', half1y: true })) });
                 });
@@ -3229,8 +3230,8 @@
     }
     const itemIndex = () => { const m = new Map(); claimGroups().forEach(g => g.items.forEach(it => m.set(it.cid, { g, it }))); return m; };
     const extRoom = (y, it, skipId) => it.capFn ? Math.max(0, it.capFn(y) - extClaims[y].filter(c => c.capKey === it.capKey && c.id !== skipId).reduce((a, c) => a + c.amount, 0)) : Infinity;
-    function extAdd(g, it) {
-        const y = currentYear, arr = extClaims[y], same = arr.filter(c => c.cid === it.cid);
+    function extAdd(g, it, y = currentYear) {
+        const arr = extClaims[y], same = arr.filter(c => c.cid === it.cid);
         if (!it.perTx && same.length) return;
         let k = same.length + 1; while (arr.some(c => c.id === 'x_' + it.cid + '#' + k)) k++;
         arr.push({ id: 'x_' + it.cid + (it.perTx ? '#' + k : ''), cid: it.cid, capKey: it.capKey, pid: g.pid, name: `${g.title} · ${it.name}${it.perTx ? ' (1회)' : ''}`, baseAmount: 0, amount: -1, category: it.cat, note: '', ext: true });
@@ -3243,21 +3244,64 @@
         : /1회한도/.test(n) ? `${n} — 수술·항암약물·항암방사선을 같은 해에 여러 번 받아도 1회만 지급합니다.`
         : /10년 경과/.test(n) ? `${n} — 최초 진단 후 10년(최대 10회)까지만 지급합니다.`
         : /한도/.test(n) ? `${n} — 연간 총 지급한도(유형별 가입금액)를 넘는 금액은 지급하지 않습니다.` : n;
-    function ppToast() {
-        if (!ppEvents.length) return;
-        const ev = ppEvents.slice(-6); ppEvents = [];
+    function toastEl() {
         let t = $('ppToast');
-        if (!t) {
-            t = document.createElement('div'); t.id = 'ppToast'; t.setAttribute('role', 'status'); document.body.appendChild(t);
-            // 마우스를 올려 두면 사라지지 않고, 밖으로 빼면 천천히 사라짐
-            t.addEventListener('mouseenter', () => { if (!t.classList.contains('show')) return; clearTimeout(ppToast.t1); clearTimeout(ppToast.t2); t.classList.remove('fade'); t.classList.add('hold'); });
-            t.addEventListener('mouseleave', () => { if (!t.classList.contains('show')) return; t.classList.remove('hold'); ppToast.t1 = setTimeout(() => t.classList.add('fade'), 300); ppToast.t2 = setTimeout(() => t.classList.remove('show', 'fade'), 2000); });
-        }
-        t.innerHTML = '<b class="tt">지급 안내</b>' + ev.map(([nm, amt, why]) => `<div class="ln"><span class="nm">${nm}</span><span class="am">${amt}</span><div class="wy">${why}</div></div>`).join('');
-        t.classList.remove('show', 'fade'); void t.offsetWidth; t.classList.add('show');
-        clearTimeout(ppToast.t1); clearTimeout(ppToast.t2);
-        ppToast.t1 = setTimeout(() => t.classList.add('fade'), 3500);
-        ppToast.t2 = setTimeout(() => t.classList.remove('show', 'fade'), 5200);
+        if (!t) { t = document.createElement('div'); t.id = 'ppToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+        return t;
+    }
+    const tm = { t1: 0, t2: 0, cid: null };
+    function toastOpen(html) {
+        const t = toastEl(), was = t.classList.contains('show') && !t.classList.contains('fade');
+        clearTimeout(tm.t1); clearTimeout(tm.t2);
+        t.innerHTML = html; t.classList.remove('fade');
+        if (!was) { t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+    }
+    function toastLeave(wait) {   // wait ms 뒤 천천히 사라짐
+        const t = toastEl(); clearTimeout(tm.t1); clearTimeout(tm.t2);
+        tm.t1 = setTimeout(() => t.classList.add('fade'), wait);
+        tm.t2 = setTimeout(() => { t.classList.remove('show', 'fade'); tm.cid = null; }, wait + 1700);
+    }
+    function ppToast() {   // 진단 조건 변경 등으로 생긴 안내 (담보 버튼을 누를 때는 띄우지 않음)
+        if (!ppEvents.length) return;
+        const ev = ppEvents.slice(-6); ppEvents = []; tm.cid = null;
+        toastOpen('<b class="tt">지급 안내</b>' + ev.map(([nm, amt, why]) => `<div class="ln"><span class="nm">${nm}</span><span class="am">${amt}</span><div class="wy">${why}</div></div>`).join(''));
+        toastLeave(3500);
+    }
+    function tipHtml(cid) {   // 항목 버튼 설명
+        const f = itemIndex().get(cid); if (!f) return '';
+        const { g, it } = f, yl = yearLabels[currentYear] || currentYear + '년 차';
+        const got = (extClaims[currentYear] || []).filter(c => c.cid === cid);
+        let h = `<b class="tt">${g.title} · ${it.name}</b><div class="ln"><span class="nm">${yl} 지급액</span><span class="am">${won(it.amt(currentYear))}</span>`;
+        if (it.desc) h += `<div class="wy">${it.desc()}</div>`;
+        if (g.rule) h += `<div class="wy">${g.rule}</div>`;
+        h += '</div>';
+        if (!g.ok) h += `<div class="ln"><span class="nm">합산 제외</span><div class="wy">${COUNT_WHY[g.pid] || ''}</div></div>`;
+        else if (got.length) h += `<div class="ln"><span class="nm">${yl} 기록 ${got.length > 1 ? got.length + '회' : ''}</span><span class="am">${got.every(c => !c.amount) ? '지급 X' : won(got.reduce((a, c) => a + c.amount, 0))}</span>${got.filter(c => c.note).map(c => `<div class="wy">${WHY_NOTE(c.note)}</div>`).slice(0, 1).join('')}</div>`;
+        else h += `<div class="ln"><div class="wy">누르면 ${yl}에 지급을 기록합니다${it.link ? ' · 가입한 다른 담보의 같은 치료도 함께 선택' : ''}.</div></div>`;
+        return h;
+    }
+    function tipShow(cid) { const h = tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h); }
+    document.addEventListener('mouseover', e => {
+        const b = e.target.closest && e.target.closest('.pc-it');
+        if (b) { if (tm.cid !== b.dataset.x || toastEl().classList.contains('fade') || !toastEl().classList.contains('show')) tipShow(b.dataset.x); else { clearTimeout(tm.t1); clearTimeout(tm.t2); } return; }
+        if (e.target.closest && e.target.closest('#ppToast')) { clearTimeout(tm.t1); clearTimeout(tm.t2); toastEl().classList.remove('fade'); }
+    });
+    document.addEventListener('mouseout', e => {
+        if (!(e.target.closest && e.target.closest('.pc-it, #ppToast'))) return;
+        const to = e.relatedTarget; if (to && to.closest && to.closest('.pc-it, #ppToast')) return;
+        if (toastEl().classList.contains('show')) toastLeave(3000);   // 버튼이 아닌 곳으로 가면 3초 뒤 천천히 사라짐
+    });
+    function autoLink() {   // 합산 대상이 된 담보 → 다른 담보에 이미 기록한 약물·방사선·수술을 그 담보에도 선택
+        const gs = claimGroups(), idx = itemIndex(), prev = render.prevOk || new Set(), names = new Set();
+        render.prevOk = new Set(gs.filter(g => g.ok).map(g => g.key));
+        gs.forEach(g => {
+            if (!g.ok || prev.has(g.key)) return;
+            for (let y = 1; y <= 20; y++) g.items.forEach(it => {
+                if (!it.link || extClaims[y].some(c => c.cid === it.cid)) return;
+                if (extClaims[y].some(c => { const f = idx.get(c.cid); return f && f.it.link === it.link; })) { extAdd(g, it, y); names.add(g.title); }
+            });
+        });
+        names.forEach(n => ppEvents.push([n, '자동 선택', '조건에 맞게 되어, 다른 담보에 이미 선택한 약물·방사선·수술을 이 담보에도 함께 선택했습니다.']));
     }
     function extSync() {   // 기록한 지급을 약관 규칙으로 다시 계산 (가입 내용·조건이 바뀌어도 맞춰 고침)
         const idx = itemIndex(); let changed = false;
@@ -3364,6 +3408,7 @@
         state.counted = {}; PRODUCTS.forEach(p => { if (state.on.has(p.id)) state.counted[p.id] = counted(p.id); });
         window.ppIntegOn = state.on.has('integ');
         document.body.classList.toggle('no-integsel', state.on.size > 0 && !state.on.has('integ'));
+        autoLink();
         const ch = extSync();
         if ((ch || render.lastInteg !== window.ppIntegOn) && typeof renderAll === 'function') { render.lastInteg = window.ppIntegOn; renderAll(); }
         $('ppCompose').innerHTML = composeHtml();
@@ -3430,17 +3475,14 @@
                     else { const i = ya.map(c => c.cid).lastIndexOf(x.it.cid); if (i > -1) ya.splice(i, 1); }
                 });
                 else peers.forEach(x => { if (x.it.perTx || !extClaims[currentYear].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it); });
-                renderAll(); render();
+                ppEvents = [];   // 누를 때는 팝업하지 않음 (설명은 마우스 오버)
+                renderAll(); render(); tipShow(f.it.cid);
             }
             return;
         }
         const cd = e.target.closest('[data-cond]');
         if (cd) {
             state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v;
-            if (cd.dataset.cond === 'stage') {   // 3·4기 → 전이암 담보 자동 체크 / 1·2기로 돌아가면 자동 체크했던 것만 해제
-                if (state.cond.stage >= 3 && !state.on.has('meta')) { state.on.add('meta'); state.autoMeta = true; ppEvents.push(['전이암 주요치료비', '자동 체크', '3기(림프전이)·4기(원격전이)를 선택해 전이암 담보를 함께 체크했습니다.']); }
-                else if (state.cond.stage < 3 && state.autoMeta) { state.on.delete('meta'); state.autoMeta = false; if (state.focus === 'meta') state.focus = null; ppEvents.push(['전이암 주요치료비', '자동 해제', '1·2기로 바꿔 자동 체크했던 전이암 담보를 해제했습니다.']); }
-            }
             render(); return;
         }
         const pp = e.target.closest('[data-plan-pick]');
@@ -3450,7 +3492,7 @@
         const ch = e.target.closest('[data-chip]');
         if (ch) {
             const id = ch.dataset.chip;
-            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (id === 'meta') state.autoMeta = false; if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
+            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
             if (!state.on.has(id)) state.on.add(id); openDrawer(id); return;
         }
         const ir = e.target.closest('[data-icu-reset]');
@@ -3459,7 +3501,7 @@
         const c = e.target.closest('.pp-card');
         if (c) {
             const id = c.dataset.p;
-            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (id === 'meta') state.autoMeta = false; if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
+            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
             if (!state.on.has(id)) { state.on.add(id); state.focus = id; }          // 체크 → 그 담보만 아래에 표시
             else if (state.focus !== id) state.focus = id;                       // 이미 가입한 담보 → 보기만 전환 (해제는 체크 칸으로만)
             else $('productPick').classList.toggle('open');                      // 보고 있는 카드를 다시 누르면 펼치기/접기(터치 화면용)
