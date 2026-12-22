@@ -570,7 +570,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.70</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.71</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -3661,8 +3661,8 @@
     window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
     // 주요치료통합보장이 합산 대상(비급여 또는 4기)일 때: 다른 담보에서 누른 수술·약물·방사선을 통장 메뉴에도 함께 선택/해제
     const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3', hsurg: 'h1', hicu: 'h2', hlys: 'h3', hext: 'h4', hsev: 'o1' };
-    // 심뇌혈관 담보에서 함께 지급되는 치료: 혈전용해·급여 특정중증 → 중환자실, 수술 → 급여 혈전제거술
-    const HEART_WITH = { hlys: ['hicu'], hsev: ['hicu'], hsurg: ['hext'] };
+    // 심뇌혈관 담보에서 함께 지급되는 치료: 혈전용해·급여 특정중증 → 중환자실, 수술 ↔ 급여 혈전제거술
+    const HEART_WITH = { hlys: ['hicu'], hsev: ['hicu'], hsurg: ['hext'], hext: ['hsurg'] };   // 수술 ↔ 급여 혈전제거술 양방향
     function autoWith(link, y = currentYear) {
         (HEART_WITH[link] || []).forEach(l => {
             [...itemIndex().values()].filter(x => x.g.ok && x.it.link === l).forEach(x => { if (!extClaims[y].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it, y); });
