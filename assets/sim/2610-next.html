@@ -329,11 +329,12 @@
         .pc-note { flex-basis:100%; font-size:11px; color:#94a3b8; font-weight:600; line-height:1.45; }
         .pc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:12px; margin-top:12px; align-items:start; }
         .pc-card { border:1.5px solid #fcd3b6; background:#fffaf5; border-radius:14px; padding:12px 14px; }
-        #ppToast { position: fixed; left: 50%; top: 200px; z-index: 80; width: min(560px, 92vw); transform: translate(-50%, -10px); opacity: 0; pointer-events: none; visibility: hidden;
+        #ppToast { position: fixed; right: 24px; bottom: 24px; z-index: 80; width: min(520px, 92vw); transform: translateY(12px); opacity: 0; pointer-events: none; visibility: hidden;
             background: #fffaf3; border: 2px solid #f97316; border-radius: 14px; box-shadow: 0 12px 32px rgba(15,23,42,.22); padding: 12px 16px; font-size: 13px; color: #1e293b;
             transition: opacity .35s ease, transform .35s ease; }
-        #ppToast.show { opacity: 1; transform: translate(-50%, 0); visibility: visible; }
-        #ppToast.show.fade { opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; transform: translate(-50%, -6px); }
+        #ppToast.show { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; }
+        #ppToast.hold { box-shadow: 0 14px 36px rgba(194,65,12,.30); }
+        #ppToast.show.fade { opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; transform: translateY(8px); }
         #ppToast .tt { display: block; color: #c2410c; font-size: 13px; margin-bottom: 6px; }
         #ppToast .ln { padding: 6px 0; border-top: 1px dashed #fed7aa; }
         #ppToast .ln:first-of-type { border-top: 0; }
@@ -3164,7 +3165,7 @@
     const COUNT_RULE = { meta: () => state.cond.stage >= 3, integ: () => state.cond.stage === 4 || state.cond.nonins, hc: () => state.cond.nonins, hcs: () => state.cond.nonins };
     const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이) 선택 시 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
     const counted = id => !COUNT_RULE[id] || COUNT_RULE[id]();
-    const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage}기${state.cond.nonins ? ' · 비급여' : ''}`;
+    const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage < 3 ? '1·2' : state.cond.stage}기${state.cond.nonins ? ' · 비급여' : ''}`;
     function condBadge(p) {
         if (!COUNT_RULE[p.id] || !state.on.has(p.id)) return '';
         const ok = counted(p.id);
@@ -3173,11 +3174,11 @@
     function condBarHtml() {
         const c = state.cond;
         const b = (k, v, label) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" aria-pressed="${on}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
-        return `<div class="pc-cond"><div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다 (자동 가입 아님)</small></div>
+        return `<div class="pc-cond"><div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다 · 3·4기는 전이암 담보를 자동 체크</small></div>
             <div class="pp-cr"><span class="l">병원급</span>${b('hosp', 'gen', '종합병원')}${b('hosp', 'top', '상급종합병원')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
-            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1기')}${b('stage', 2, '2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
-            <div class="pc-note">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 (체크한 담보만 합산)</div></div>`;
+            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1·2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
+            <div class="pc-note">3·4기 → 전이암 자동 체크 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급</div></div>`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
         if (p.types) {
@@ -3245,7 +3246,13 @@
     function ppToast() {
         if (!ppEvents.length) return;
         const ev = ppEvents.slice(-6); ppEvents = [];
-        let t = $('ppToast'); if (!t) { t = document.createElement('div'); t.id = 'ppToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+        let t = $('ppToast');
+        if (!t) {
+            t = document.createElement('div'); t.id = 'ppToast'; t.setAttribute('role', 'status'); document.body.appendChild(t);
+            // 마우스를 올려 두면 사라지지 않고, 밖으로 빼면 천천히 사라짐
+            t.addEventListener('mouseenter', () => { if (!t.classList.contains('show')) return; clearTimeout(ppToast.t1); clearTimeout(ppToast.t2); t.classList.remove('fade'); t.classList.add('hold'); });
+            t.addEventListener('mouseleave', () => { if (!t.classList.contains('show')) return; t.classList.remove('hold'); ppToast.t1 = setTimeout(() => t.classList.add('fade'), 300); ppToast.t2 = setTimeout(() => t.classList.remove('show', 'fade'), 2000); });
+        }
         t.innerHTML = '<b class="tt">지급 안내</b>' + ev.map(([nm, amt, why]) => `<div class="ln"><span class="nm">${nm}</span><span class="am">${amt}</span><div class="wy">${why}</div></div>`).join('');
         t.classList.remove('show', 'fade'); void t.offsetWidth; t.classList.add('show');
         clearTimeout(ppToast.t1); clearTimeout(ppToast.t2);
@@ -3428,7 +3435,14 @@
             return;
         }
         const cd = e.target.closest('[data-cond]');
-        if (cd) { state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v; render(); return; }
+        if (cd) {
+            state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v;
+            if (cd.dataset.cond === 'stage') {   // 3·4기 → 전이암 담보 자동 체크 / 1·2기로 돌아가면 자동 체크했던 것만 해제
+                if (state.cond.stage >= 3 && !state.on.has('meta')) { state.on.add('meta'); state.autoMeta = true; ppEvents.push(['전이암 주요치료비', '자동 체크', '3기(림프전이)·4기(원격전이)를 선택해 전이암 담보를 함께 체크했습니다.']); }
+                else if (state.cond.stage < 3 && state.autoMeta) { state.on.delete('meta'); state.autoMeta = false; if (state.focus === 'meta') state.focus = null; ppEvents.push(['전이암 주요치료비', '자동 해제', '1·2기로 바꿔 자동 체크했던 전이암 담보를 해제했습니다.']); }
+            }
+            render(); return;
+        }
         const pp = e.target.closest('[data-plan-pick]');
         if (pp) { changePlan(pp.dataset.planPick); render(); return; }
         const ep = e.target.closest('[data-epick]');
@@ -3436,7 +3450,7 @@
         const ch = e.target.closest('[data-chip]');
         if (ch) {
             const id = ch.dataset.chip;
-            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
+            if (e.target.closest('.ck') && state.on.has(id)) { state.on.delete(id); if (id === 'meta') state.autoMeta = false; if (state.focus === id) state.focus = null; render(); return; }   // 칩의 체크 칸 = 서랍 없이 바로 해제
             if (!state.on.has(id)) state.on.add(id); openDrawer(id); return;
         }
         const ir = e.target.closest('[data-icu-reset]');
@@ -3445,7 +3459,7 @@
         const c = e.target.closest('.pp-card');
         if (c) {
             const id = c.dataset.p;
-            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
+            if (e.target.closest('.pp-ck') && state.on.has(id)) { state.on.delete(id); if (id === 'meta') state.autoMeta = false; if (state.focus === id) state.focus = null; render(); return; }   // 체크 칸은 언제나 해제
             if (!state.on.has(id)) { state.on.add(id); state.focus = id; }          // 체크 → 그 담보만 아래에 표시
             else if (state.focus !== id) state.focus = id;                       // 이미 가입한 담보 → 보기만 전환 (해제는 체크 칸으로만)
             else $('productPick').classList.toggle('open');                      // 보고 있는 카드를 다시 누르면 펼치기/접기(터치 화면용)
