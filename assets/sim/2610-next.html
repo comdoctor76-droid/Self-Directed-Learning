@@ -338,6 +338,9 @@
         #ppToast .ln { padding: 6px 0; border-top: 1px dashed #fed7aa; }
         #ppToast .ln:first-of-type { border-top: 0; }
         #ppToast .nm { font-weight: 700; } #ppToast .am { float: right; font-weight: 800; color: #c2410c; }
+        #ppToast.tip { width: 380px; pointer-events: none; }   /* 버튼 옆 설명은 옆 버튼을 가리지 않게 마우스 통과 */
+        #ppToast .nm small { font-weight: 500; color: #94a3b8; }
+        .pc-it .rs { margin-left: 5px; font-size: 10px; font-weight: 800; color: #b45309; background: #fef3c7; border-radius: 4px; padding: 1px 4px; }
         #ppToast .wy { color: #475569; font-size: 12px; margin-top: 2px; clear: both; }
         .pc-yr { font-size:12px; font-weight:600; color:#64748b; margin:10px 0 0; }
         .pc-yr b { color:#cc5200; }
@@ -3264,23 +3267,38 @@
     function ppToast() {   // 진단 조건 변경 등으로 생긴 안내 (담보 버튼을 누를 때는 띄우지 않음)
         if (!ppEvents.length) return;
         const ev = ppEvents.slice(-6); ppEvents = []; tm.cid = null;
+        const te = toastEl(); te.classList.remove('tip'); Object.assign(te.style, { left: '', top: '', right: '', bottom: '' });
         toastOpen('<b class="tt">지급 안내</b>' + ev.map(([nm, amt, why]) => `<div class="ln"><span class="nm">${nm}</span><span class="am">${amt}</span><div class="wy">${why}</div></div>`).join(''));
         toastLeave(3500);
     }
     function tipHtml(cid) {   // 항목 버튼 설명
         const f = itemIndex().get(cid); if (!f) return '';
-        const { g, it } = f, yl = yearLabels[currentYear] || currentYear + '년 차';
-        const got = (extClaims[currentYear] || []).filter(c => c.cid === cid);
-        let h = `<b class="tt">${g.title} · ${it.name}</b><div class="ln"><span class="nm">${yl} 지급액</span><span class="am">${won(it.amt(currentYear))}</span>`;
+        const { g, it } = f, y = currentYear, yl = YL(y), base = it.amt(y);
+        const got = (extClaims[y] || []).filter(c => c.cid === cid);
+        let h = `<b class="tt">${g.title} · ${it.name}</b><div class="ln"><span class="nm">가입 기준 지급액</span><span class="am">${won(base)}</span>`;
         if (it.desc) h += `<div class="wy">${it.desc()}</div>`;
         if (g.rule) h += `<div class="wy">${g.rule}</div>`;
         h += '</div>';
-        if (!g.ok) h += `<div class="ln"><span class="nm">합산 제외</span><div class="wy">${COUNT_WHY[g.pid] || ''}</div></div>`;
-        else if (got.length) h += `<div class="ln"><span class="nm">${yl} 기록 ${got.length > 1 ? got.length + '회' : ''}</span><span class="am">${got.every(c => !c.amount) ? '지급 X' : won(got.reduce((a, c) => a + c.amount, 0))}</span>${got.filter(c => c.note).map(c => `<div class="wy">${WHY_NOTE(c.note)}</div>`).slice(0, 1).join('')}</div>`;
-        else h += `<div class="ln"><div class="wy">누르면 ${yl}에 지급을 기록합니다${it.link ? ' · 가입한 다른 담보의 같은 치료도 함께 선택' : ''}.</div></div>`;
+        if (!g.ok) h += `<div class="ln"><span class="nm">합산 제외</span><div class="wy">${COUNT_WHY[g.pid] || ''} — 지금 진단 조건으로는 지급되지 않습니다.</div></div>`;
+        else if (got.length) {
+            const sum = got.reduce((a, c) => a + c.amount, 0), c0 = got.find(c => c.note) || got[0];
+            h += `<div class="ln"><span class="nm">${yl} 실제 지급 <small>(눌러서 기록됨${got.length > 1 ? ' · ' + got.length + '회' : ''})</small></span><span class="am">${sum ? won(sum) : '지급 X'}</span>${c0.note ? `<div class="wy">${c0.why || WHY_NOTE(c0.note)}</div>` : ''}<div class="wy">다시 누르면 기록이 취소됩니다.</div></div>`;
+        } else {
+            const pv = preview(it, y);
+            h += `<div class="ln"><span class="nm">${yl}에 누르면</span><span class="am">${pv.amt ? won(pv.amt) : '지급 X'}</span>${pv.why ? `<div class="wy">${pv.why}</div>` : ''}<div class="wy">누르면 ${yl}에 지급을 기록합니다${it.link ? ' · 가입한 다른 담보의 같은 치료도 함께 선택' : ''}.</div></div>`;
+        }
         return h;
     }
-    function tipShow(cid) { const h = tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h); }
+    function tipShow(cid) {
+        const h = tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h);
+        const b = document.querySelector(`.pc-it[data-x="${cid}"]`), t = toastEl();
+        if (!b) return;
+        const r = b.getBoundingClientRect(), W = t.offsetWidth, H = t.offsetHeight, vw = innerWidth, vh = innerHeight;
+        let x = r.right + 10; if (x + W > vw - 8) x = Math.max(8, r.left - W - 10);   // 오른쪽에 자리가 없으면 왼쪽
+        const yy = Math.min(Math.max(8, r.top - 6), vh - H - 8);
+        Object.assign(t.style, { left: x + 'px', top: yy + 'px', right: 'auto', bottom: 'auto' });
+        t.classList.add('tip');
+    }
     document.addEventListener('mouseover', e => {
         const b = e.target.closest && e.target.closest('.pc-it');
         if (b) { if (tm.cid !== b.dataset.x || toastEl().classList.contains('fade') || !toastEl().classList.contains('show')) tipShow(b.dataset.x); else { clearTimeout(tm.t1); clearTimeout(tm.t2); } return; }
@@ -3291,6 +3309,16 @@
         const to = e.relatedTarget; if (to && to.closest && to.closest('.pc-it, #ppToast')) return;
         if (toastEl().classList.contains('show')) toastLeave(3000);   // 버튼이 아닌 곳으로 가면 3초 뒤 천천히 사라짐
     });
+    const YL = y => yearLabels[y] || y + '년 차';
+    const tenWhy = dy => `처음 지급(진단)한 ${YL(dy)}부터 10년, 즉 ${YL(dy + 9)}까지만 지급하는 담보입니다 (진단 후 10년 · 최대 10회).`;
+    const poolWhy = (y, pc) => `${YL(y)}에 이미 「${pc.name.split(' · ').pop()}」로 ${won(pc.amount)}을 받았습니다. 수술·항암약물·항암방사선을 합쳐 한 해 1회만 지급합니다.`;
+    function preview(it, y) {   // 누르기 전에 미리 보는 지급액 (10년 경과·같은 해 1회·1년 이내 발병 50%)
+        const idx = itemIndex(), dy = it.diagKey ? (extSync.diag || {})[it.diagKey] : null, base = it.amt(y);
+        if (dy != null && y > dy + 9) return { amt: 0, tag: '10년 경과', why: tenWhy(dy) };
+        if (it.pool) { const pc = (extClaims[y] || []).find(c => c.cid !== it.cid && c.amount > 0 && (idx.get(c.cid) || {}).it && idx.get(c.cid).it.pool === it.pool); if (pc) return { amt: 0, tag: '1회 지급됨', why: poolWhy(y, pc) }; }
+        if (it.half1y && (dy === 1 || (dy == null && y === 1))) return { amt: Math.round(base * 0.5), tag: '50%', why: WHY_NOTE('1년 이내 발병 · 50% 감액') };
+        return { amt: base };
+    }
     function autoLink() {   // 합산 대상이 된 담보 → 다른 담보에 이미 기록한 약물·방사선·수술을 그 담보에도 선택
         const gs = claimGroups(), idx = itemIndex(), prev = render.prevOk || new Set(), names = new Set();
         render.prevOk = new Set(gs.filter(g => g.ok).map(g => g.key));
@@ -3311,22 +3339,24 @@
         }
         const diag = {};   // 진단 연차 = 그 보장을 처음 지급받은 연차
         for (let y = 1; y <= 20; y++) extClaims[y].forEach(c => { const k = idx.get(c.cid).it.diagKey; if (k && diag[k] == null) diag[k] = y; });
+        extSync.diag = diag;
         for (let y = 1; y <= 20; y++) {
             const paid = {}, used = {};
             extClaims[y].forEach(c => {
                 const it = idx.get(c.cid).it, base = it.amt(y);
-                let amt = base, note = '';
-                if (it.diagKey && y > diag[it.diagKey] + 9) { amt = 0; note = '진단 후 10년 경과 · 지급 X'; }
-                else if (it.pool && paid[it.pool]) { amt = 0; note = '같은 해 1회만 지급 · 연간 1회한도 초과'; }
+                let amt = base, note = '', why = '';
+                if (it.diagKey && y > diag[it.diagKey] + 9) { amt = 0; note = '진단 후 10년 경과 · 지급 X'; why = tenWhy(diag[it.diagKey]); }
+                else if (it.pool && paid[it.pool]) { amt = 0; note = '같은 해 1회만 지급 · 연간 1회한도 초과'; why = poolWhy(y, paid[it.pool]); }
                 else if (it.half1y && diag[it.diagKey] === 1) { amt = Math.round(base * 0.5); note = y === 1 ? '1년 이내 발병 · 50% 감액' : '1년 이내 발병 · 진단 후 10년 동안 50% 감액'; }
                 if (amt > 0 && it.capFn) { const room = Math.max(0, it.capFn(y) - (used[it.capKey] || 0)); if (amt > room) { amt = room; note = room ? '연간 한도까지만 지급' : '연간 한도 소진 · 지급 X'; } }
                 if (it.capFn && y === 1 && amt > 0 && !note) note = '최초계약 1년 미만 50% 금액';
-                if (it.pool && amt > 0) paid[it.pool] = 1;
+                if (it.pool && amt > 0) paid[it.pool] = c;
                 if (it.capKey) used[it.capKey] = (used[it.capKey] || 0) + amt;
                 if (c.baseAmount !== base || c.amount !== amt || c.note !== note) {
                     if (note && note !== c.note) ppEvents.push([c.name, `${yearLabels[y] || y + '년 차'} ${amt ? won(amt) : '지급 X'}`, WHY_NOTE(note)]);
                     c.baseAmount = base; c.amount = amt; c.note = note; changed = true;
                 }
+                c.why = why;
             });
         }
         return changed;
@@ -3338,8 +3368,11 @@
         const mine = extClaims[currentYear] || [];
         const btn = (g, it) => {
             const n = mine.filter(c => c.cid === it.cid).length;
-            const got = mine.filter(c => c.cid === it.cid), zero = n && got.every(c => c.amount === 0);
-            return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'} title="${zero ? got[0].note : ''}"><span class="nm">${it.name}${it.perTx && !/1회당/.test(it.name) ? '<em class="pp-ptx">치료당</em>' : ''}</span><span class="am">${zero ? '지급 X' : won(n && !it.perTx ? got[0].amount : it.amt(currentYear))}</span>${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
+            const got = mine.filter(c => c.cid === it.cid), pv = n ? null : preview(it, currentYear);
+            const zero = n ? got.every(c => c.amount === 0) : (g.ok && pv.amt === 0);
+            const amtTxt = zero ? '지급 X' : won(n ? (it.perTx ? it.amt(currentYear) : got[0].amount) : pv.amt);
+            const tag = !n && g.ok && pv.tag ? `<small class="rs">${pv.tag}</small>` : '';
+            return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'}><span class="nm">${it.name}${it.perTx && !/1회당/.test(it.name) ? '<em class="pp-ptx">치료당</em>' : ''}${tag}</span><span class="am">${amtTxt}</span>${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
         };
         let cards = '';
         if (state.on.has('cmt') && !(state.types.cmt || new Set()).size) cards += `<div class="pc-card"><div class="pc-h">암주요치료비<a data-open="1">형 선택 ▸</a></div><div class="pp-todo">서랍에서 가입한 형(Ⅱ·Ⅲ·Ⅳ)을 선택하세요.</div></div>`;
