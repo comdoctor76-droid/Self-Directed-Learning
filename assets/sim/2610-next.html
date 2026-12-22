@@ -367,6 +367,20 @@
         .pc-card.sm { background:#f8fafc; border-color:#e2e8f0; }
         .pc-it .nm { min-width: 0; overflow-wrap: anywhere; }
         .pc-it .am { flex-shrink: 0; }
+        .pc-rule b.rr, .pc-simh b.rr { color: #dc2626; font-weight: 900; }
+        .pc-it.blk { cursor: not-allowed; background: #f8fafc; border-color: #e2e8f0; }
+        .pc-it.blk:hover { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+        .pc-it.blk .am { color: #94a3b8; }
+        .pc-it.blk { flex-wrap: wrap; row-gap: 3px; }
+        .pc-it .rs.blk { flex-basis: 100%; margin: 0; padding: 1px 0; color: #64748b; background: none; font-size: 10px; font-weight: 700; }
+        .pc-sim .pp-ptx { display: none; }
+        .pc-sim { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #fcd3b6; }
+        .pc-simh { font-size: 11.5px; font-weight: 900; color: #9a3412; margin-bottom: 5px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .pc-simh small { font-size: 10.5px; font-weight: 600; color: #94a3b8; }
+        .pc-sim .pc-its { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin-top: 0; }
+        .pc-sim .pc-it { padding: 5px 8px 5px 9px; border-left-width: 4px; border-radius: 8px; }
+        .pc-sim .pc-it .nm, .pc-sim .pc-it .am { font-size: 11.5px; }
+        .pc-sim .pc-it .cn { font-size: 9.5px; top: -6px; }
         .pc-card.pc-integ { grid-column: 1 / -1; background: #fff; border-color: #fed7aa; }
         .pc-integ > section.in-card { margin: 0 0 12px !important; box-shadow: none; border-color: #fde3cf; }
         .pc-integ > section.in-card > .p-5 { padding: 12px 14px !important; }
@@ -3125,6 +3139,7 @@
         const el = document.querySelector(`[data-amt-in="${key}"]`); if (el) el.focus();
     }
     const snap = (v, step, lo, hi) => Math.min(hi, Math.max(lo, Math.round((+v || 0) / step) * step));
+    const simIsOn = key => state.simOn[key] != null ? !!state.simOn[key] : (key === 'cmt2' || key === 'cmt3');   // Ⅱ·Ⅲ형 유사암 별도 가입은 기본 체크
     const simDef = (a, v) => Math.round(v * a.sim);   // 유사암 = 가입금액의 20% (만원 단위 반올림)
     const won = v => v >= 10000 ? (v / 10000) + '억 원' : v.toLocaleString() + '만 원';
     const exclOn = key => state.excl[key] !== false;   // 기본: 체크(제외형)
@@ -3151,7 +3166,7 @@
             if (a.sim) {
             const simBox = `<input type="number" inputmode="numeric" data-sim-in="${key}" min="0" max="${state.amt[key]}" step="1" value="${state.sim[key]}"><span class="u">만 원</span><span class="h">기본 ${Math.round(a.sim * 100)}%</span>`;
             if (a.simOpt) {   // Ⅱ·Ⅲ형: 유사암은 체크해야 별도 가입
-                const on = !!state.simOn[key];
+                const on = simIsOn(key);
                 h += `<div class="pp-amt sim"><label class="pp-chk"><input type="checkbox" data-sim-on="${key}"${on ? ' checked' : ''}> 유사암 별도 가입</label>${on ? simBox : ''}</div>`;
             } else h += `<label class="pp-amt sim">유사암 가입금액(별도) ${simBox}</label>`;
             }
@@ -3221,7 +3236,7 @@
     // 약관 기준 지급 방식: pool = 세 치료를 합쳐 한 해 1회만 / diag10 = 최초 진단(첫 지급 연차)부터 10년까지만
     const TXN_DEF = { 'cmt4.drug': 17, 'cmt4.rad': 30 };   // Ⅳ형 약물·방사선 기본 횟수
     const txCount = (cid, y) => { const v = state.txN[y + ':' + cid]; return v != null ? v : TXN_DEF[cid]; };
-    const CMT_RULE = { 2: { pool: true, diag10: true, half1y: true, txt: '세 치료 합쳐 연 1회 · 진단 후 10년(최대 10회) · 1년 이내 발병 시 남은 기간 50% (2-120-1)' }, 3: { txt: '항목별 각각 연 1회 · 유사암 제외 · 중환자실: 암 직접치료로 종합병원 이상 중환자실 입원 시 연 1회 (2-236)' }, 4: { diag10: true, txt: '치료할 때마다 · 진단 후 10년 · 항암약물(주사제) 입원·통원 1회당(기본 17회) · 항암방사선 치료당(기본 30회) · 횟수는 버튼 안 숫자를 눌러 입력 (2-248)' } };
+    const CMT_RULE = { 2: { pool: true, diag10: true, half1y: true, txt: '세 치료 합쳐 연 1회 · 진단 후 10년(최대 10회) · 1년 이내 발병 시 남은 기간 50%' }, 3: { txt: '항목별 각각 연 1회 · 유사암 제외 · 중환자실: 암 직접치료로 종합병원 이상 중환자실 입원 시 연 1회 (2-236)' }, 4: { diag10: true, txt: '치료할 때마다 · 진단 후 10년 · 항암약물(주사제) 입원·통원 1회당(기본 17회) · 항암방사선 치료당(기본 30회) · 횟수는 버튼 안 숫자를 눌러 입력 (2-248)' } };
     const CATMAP = { drug: 'drug', rad: 'radiation', surg: 'surgery', icu: 'other' };
     const catOfRow = nm => /방사선/.test(nm) ? 'radiation' : /수술/.test(nm) ? 'surgery' : /약물|표적|면역/.test(nm) ? 'drug' : 'other';
     const planRows = (key, t) => {
@@ -3242,10 +3257,14 @@
                     const rule = CMT_RULE[n] || {};
                     out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, rule: rule.txt, items: t.items.filter(i => on.has(i.id)).map(it => TXN_DEF[`${key}.${it.id}`] ? ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], cnt: true, unit: () => itemVal(key, t, it), amt: y => itemVal(key, t, it) * txCount(`${key}.${it.id}`, y), link: it.id, diagKey: rule.diag10 ? key : null, desc: () => it.t(itemVal(key, t, it)) + ` · 횟수를 입력하면 <b>${won(itemVal(key, t, it))} × 횟수</b>로 계산` }) : ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx, link: it.id === 'icu' ? null : it.id, desc: () => it.t(itemVal(key, t, it)), pool: rule.pool ? key : null, diagKey: rule.diag10 ? key : null, half1y: !!rule.half1y })), empty: '서랍에서 가입 항목을 체크하세요.' });
                     const sv = state.simTouched[key] && state.sim[key] != null ? state.sim[key] : simDef(t.amount, itemVal(key, t, { id: 'x' }));
-                    if (n == 3 && state.simOn[key] && sv > 0)   // Ⅲ형 유사암 별도 가입(2-238) → 항목별 각각 연 1회
-                        out.push({ pid: 'cmt', key: key + 's', title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '유사암(기타피부암·갑상선암·제자리암·경계성종양) · 항목별 각각 연 1회 (2-238)', items: ['drug', 'rad', 'surg'].map(id => ({ cid: `${key}s.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => sv, desc: () => `유사암으로 ${ITEM_NAME[id]}을(를) 받으면 <b>연 1회 ${won(sv)}</b> 지급` })) });
-                    if (n == 2 && state.simOn[key] && state.sim[key] > 0)   // Ⅱ형 유사암(기타피부암·갑상선암) 별도 가입 → 별도 연 1회
-                        out.push({ pid: 'cmt', key: key + 's', title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-120-2)', items: ['drug', 'rad', 'surg'].map(id => ({ cid: `${key}s.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => state.sim[key], pool: key + 's', diagKey: key + 's', half1y: true })) });
+                    const sIt = (id, o) => Object.assign({ cid: `${key}s.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => sv, link: 's' + id }, o);
+                    const sDesc = (id, how) => () => `유사암으로 ${ITEM_NAME[id]}을(를) 받으면 <b>${how} ${won(sv)}</b> 지급`;
+                    if (n == 2 && simIsOn(key) && sv > 0)   // Ⅱ형 유사암(기타피부암·갑상선암) → 세 치료 합쳐 연 1회 · 진단 후 10년
+                        out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 세 치료 합쳐 연 1회 · 진단 후 10년', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { pool: key + 's', diagKey: key + 's', half1y: true, desc: sDesc(id, '연 1회(세 치료 합쳐)') })) });
+                    if (n == 3 && simIsOn(key) && sv > 0)   // Ⅲ형 유사암(2-238) → 항목별 각각 연 1회
+                        out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '항목별 각각 연 1회', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { desc: sDesc(id, '연 1회') })) });
+                    if (n == 4 && sv > 0)   // Ⅳ형 기타피부암·갑상선암(2-248-2) → 치료할 때마다 · 진단 후 10년
+                        out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 치료할 때마다 · 진단 후 10년', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { perTx: true, diagKey: key + 's', desc: sDesc(id, '치료할 때마다') })) });
                 });
             } else if (p.id === 'meta') {
                 const tv = variantOf(p, 'meta'), v = tv.lockAmt != null ? tv.lockAmt : (state.amt.meta != null ? state.amt.meta : tv.amount.def);
@@ -3253,13 +3272,17 @@
             } else if (p.id === 'hc') {
                 [...(state.types.hc || [])].sort().forEach(n => {
                     const t = p.types[n], key = 'hc' + n;
-                    if (t.plan) out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 수술은 1회당, 약물·방사선 연 1회 · 연간 한도 · 1년 미만 50% (2-251)', items: planRows(key, t).map(it => Object.assign(it, { perTx: /1회당/.test(it.name), link: /^암\(유사암 제외\)/.test(it.name) ? LINK_OF[it.cat] : null })) });
+                    if (t.plan) out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 수술은 1회당, 약물·방사선 연 1회 · 연간 한도 · 1년 미만 50% (2-251)', items: planRows(key, t).map(it => Object.assign(it, { perTx: /1회당/.test(it.name), link: /^암\(유사암 제외\)/.test(it.name) ? LINK_OF[it.cat] : /^(유사암|기타피부암)/.test(it.name) ? 's' + LINK_OF[it.cat] : null })) });
                     else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 유사암 포함 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-122)', items: simpleItems(key, v).map(it => Object.assign(it, { pool: key, diagKey: key, half1y: true })) }); }
                 });
             } else if (p.id === 'hcs') {
                 const HCS_LINK = ['surg', null, 'drug', 'drugK', 'rad'], HCS_PRE = { surgery: '수술 · ', drug: '약물 · ', radiation: '방사선 · ' };
                 out.push({ pid: 'hcs', key: 'hcs', title: p.name, ok, ktr: true, rule: '전액본인부담(비급여 포함) · 항목별 연 1회 · 연간 한도 · 1년 미만 50% (2-253) · 다른 담보의 수술→다빈치로봇, 약물→표적항암(키트루다 체크 시 특정면역항암도), 방사선→양성자 함께 선택', items: planRows('hcs', p).map((it, i) => Object.assign(it, { name: (HCS_PRE[it.cat] || '') + it.name, link: HCS_LINK[i] || null })) });
             }
+        });
+        out.forEach(g => {
+            g.rule = (g.rule || '').replace(/\s*\(\d-\d+(?:-\d+)?\)/g, '');   // (2-120-1) 같은 조항 번호는 표시하지 않음
+            if (/세 치료 합쳐 연 1회/.test(g.rule)) g.rule = g.rule.replace(/ · 1년 이내 발병 시 남은 기간 50%/, currentYear === 1 ? ' · <b class="rr">1년 이내 발병 시 남은 기간 50%</b>' : '').replace(/세 치료 합쳐 연 1회 · 진단 후 10년(\(최대 10회\))?/, m => `<b class="rr">${m}</b>`);
         });
         return out;
     }
@@ -3268,6 +3291,7 @@
     function extAdd(g, it, y = currentYear) {
         const arr = extClaims[y], same = arr.filter(c => c.cid === it.cid);
         if (!it.perTx && same.length) return;
+        if (it.pool) { const idx = itemIndex(); if (arr.some(c => c.cid !== it.cid && (idx.get(c.cid) || {}).it && idx.get(c.cid).it.pool === it.pool)) return; }   // 연간 세 가지 중 한 번만 → 그 해에는 선택 안 됨
         let k = same.length + 1; while (arr.some(c => c.id === 'x_' + it.cid + '#' + k)) k++;
         arr.push({ id: 'x_' + it.cid + (it.perTx ? '#' + k : ''), cid: it.cid, capKey: it.capKey, pid: g.pid, name: `${g.title} · ${it.name}${it.perTx ? ' (1회)' : ''}`, baseAmount: 0, amount: -1, category: it.cat, note: '', ext: true });
         extSync();
@@ -3343,11 +3367,11 @@
     });
     const YL = y => yearLabels[y] || y + '년 차';
     const tenWhy = dy => `처음 지급(진단)한 ${YL(dy)}부터 10년, 즉 ${YL(dy + 9)}까지만 지급하는 담보입니다 (진단 후 10년 · 최대 10회).`;
-    const poolWhy = (y, pc) => `연간 1회: ${YL(y)}에 「${pc.name.split(' · ').pop()}」(${won(pc.amount)})이 먼저 지급되어 부지급됩니다. (수술·항암약물·항암방사선 합쳐 한 해 1회)`;
+    const poolWhy = (y, pc) => `연간 세 가지(수술·항암약물·항암방사선) 중 한 번만 지급: ${YL(y)}에 「${pc.name.split(' · ').pop()}」(${won(pc.amount)})이 먼저 지급되어 이 연차에는 선택되지 않습니다.`;
     function preview(it, y) {   // 누르기 전에 미리 보는 지급액 (10년 경과·같은 해 1회·1년 이내 발병 50%)
         const idx = itemIndex(), dy = it.diagKey ? (extSync.diag || {})[it.diagKey] : null, base = it.amt(y);
         if (dy != null && y > dy + 9) return { amt: 0, tag: '10년 경과', why: tenWhy(dy) };
-        if (it.pool) { const pc = (extClaims[y] || []).find(c => c.cid !== it.cid && c.amount > 0 && (idx.get(c.cid) || {}).it && idx.get(c.cid).it.pool === it.pool); if (pc) return { amt: 0, tag: '부지급', why: poolWhy(y, pc) }; }
+        if (it.pool) { const pc = (extClaims[y] || []).find(c => c.cid !== it.cid && c.amount > 0 && (idx.get(c.cid) || {}).it && idx.get(c.cid).it.pool === it.pool); if (pc) return { amt: 0, tag: '부지급', block: true, why: poolWhy(y, pc) }; }
         if (it.half1y && (dy === 1 || (dy == null && y === 1))) return { amt: Math.round(base * 0.5), tag: '50%', why: WHY_NOTE('1년 이내 발병 · 50% 감액') };
         return { amt: base };
     }
@@ -3395,6 +3419,20 @@
         return changed;
     }
     window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
+    // 주요치료통합보장이 합산 대상(비급여 또는 4기)일 때: 다른 담보에서 누른 수술·약물·방사선을 통장 메뉴에도 함께 선택/해제
+    const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3' };
+    function integLink(link, add) {
+        if (!state.on.has('integ') || !counted('integ')) return;
+        const y = currentYear, has = id => (claims[y] || []).some(c => c.id === id), tap = id => { const b = document.getElementById('btn-' + id); if (b) b.click(); };
+        if (link === 'drug') {   // 약물: 4기면 '항암 약물치료(4기)'를 누르면 일반 약물치료도 함께 선택됨
+            if (add) { if (state.cond.stage === 4) { if (!has('c5')) tap('c5'); } else if (!has('c2')) tap('c2'); }
+            else { if (has('c5')) tap('c5'); if (has('c2')) tap('c2'); }
+            return;
+        }
+        const id = INTEG_OF[link]; if (!id) return;
+        if (add) { if (!has(id)) tap(id); if (id === 'c1' && state.cond.nonins && !has('o3')) tap('o3'); }   // 암 수술 + 비급여 → 기타질병 비급여 수술(상급)도
+        else { if (has(id)) tap(id); if (id === 'c1' && has('o3') && !has('c1') && !has('c8_1')) tap('o3'); }
+    }
     function integNodes() {
         if (!integNodes.n) {
             const bal = $('balanceDisplay').closest('section'), menu = $('btn-c1').closest('.grid');
@@ -3412,19 +3450,23 @@
             const got = mine.filter(c => c.cid === it.cid), pv = n ? null : preview(it, currentYear);
             const zero = n ? got.every(c => c.amount === 0) : (g.ok && pv.amt === 0);
             const amtTxt = zero ? '지급 X' : won(n ? (it.perTx ? it.amt(currentYear) : got[0].amount) : pv.amt);
-            const tag = !n && g.ok && pv.tag ? `<small class="rs">${pv.tag}</small>` : '';
+            const blk = !n && g.ok && pv.block;
+            const tag = blk ? '' : !n && g.ok && pv.tag ? `<small class="rs">${pv.tag}</small>` : '';
             if (it.cnt) {   // Ⅳ형 약물·방사선: 버튼 안에 횟수 입력칸
                 const k = txCount(it.cid, currentYear);
                 return `<div role="button" tabindex="0" class="pc-it has-cnt c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}${g.ok ? '' : ' dis'}" data-x="${it.cid}" aria-disabled="${!g.ok}"><span class="nm">${it.name}<em class="pp-ptx">치료당</em>${tag}</span><span class="am">${amtTxt}</span><span class="cntl"><input class="pc-cnt" data-cnt="${it.cid}" type="text" inputmode="numeric" maxlength="2" value="${k}" aria-label="${it.name} 횟수"${g.ok ? '' : ' disabled'}>회 <span>× ${won(it.unit())}</span></span>${n ? '<i class="cn">✓</i>' : ''}</div>`;
             }
-            return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'}><span class="nm">${it.name}${it.perTx && !/1회당/.test(it.name) ? '<em class="pp-ptx">치료당</em>' : ''}${tag}</span><span class="am">${amtTxt}</span>${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
+            return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}${blk ? ' blk' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'}${blk ? ' aria-disabled="true"' : ''}><span class="nm">${it.name}${it.perTx && !/1회당/.test(it.name) ? '<em class="pp-ptx">치료당</em>' : ''}${tag}</span><span class="am">${amtTxt}</span>${blk ? '<small class="rs blk">연간 세가지 중 한번만 지급</small>' : ''}${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
         };
         let cards = '';
         if (state.on.has('cmt') && !(state.types.cmt || new Set()).size) cards += `<div class="pc-card"><div class="pc-h">암주요치료비<a data-open="1">형 선택 ▸</a></div><div class="pp-todo">서랍에서 가입한 형(Ⅱ·Ⅲ·Ⅳ)을 선택하세요.</div></div>`;
-        claimGroups().forEach(g => {
+        const allG = claimGroups();
+        allG.forEach(g => {
+            if (g.parent) return;   // 유사암은 본 카드 안에 작게 표시
             const p = PRODUCTS.find(x => x.id === g.pid);
+            const kids = allG.filter(k => k.parent === g.key).map(k => `<div class="pc-sim"><div class="pc-simh">유사암<small>${k.rule}</small></div><div class="pc-its">${k.items.map(it => btn(k, it)).join('')}</div></div>`).join('');
             const ktr = g.ktr ? `<label class="pc-ktr${state.ktr[currentYear] ? ' on' : ''}${g.ok ? '' : ' dis'}" title="키트루다(펨브롤리주맙) 등 면역항암제를 쓴 경우: 약물을 누르면 특정면역항암약물허가치료도 함께 선택"><input type="checkbox" data-ktr${state.ktr[currentYear] ? ' checked' : ''}${g.ok ? '' : ' disabled'}><span><b>키트루다 사용</b><small>약물 선택 시 면역항암도 함께</small></span></label>` : '';
-            cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.rule ? `<div class="pc-rule">${g.rule}</div>` : ''}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
+            cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.rule ? `<div class="pc-rule">${g.rule}</div>` : ''}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>${kids}` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
         });
         if (state.on.has('integ')) cards += `<div class="pc-card pc-integ"><div id="ppIntegSlotBal"></div><div class="pc-h">주요치료통합보장<small>${currentPlan} 통장</small><a data-chip="integ">가입 설정 ▸</a></div>${condBadge({ id: 'integ' })}<div class="pc-rule">통장형 한도 · 아래 항목을 누르면 선택한 연차에 통장에서 차감됩니다.</div><div id="ppIntegSlotMenu"></div></div>`;
         return `<div class="pc-wrap">${condBarHtml()}<div class="pc-yr">▶ <b>${yl}</b>에 지급 기록 — 항목을 누르면 지급되고, 다시 누르면 취소됩니다. 약물·방사선·수술은 <b>가입한 다른 담보에도 함께</b> 체크됩니다. 연차는 위 <b>연차 선택</b>에서 바꿉니다.</div><div class="pc-grid">${cards}</div></div>`;
@@ -3559,6 +3601,7 @@
                     else { const i = ya.map(c => c.cid).lastIndexOf(x.it.cid); if (i > -1) ya.splice(i, 1); }
                 });
                 else peers.forEach(x => { if (x.it.perTx || !extClaims[currentYear].some(c => c.cid === x.it.cid)) extAdd(x.g, x.it); });
+                if (f.it.link) integLink(f.it.link, !(has && !f.it.perTx));
                 ppEvents = [];   // 누를 때는 팝업하지 않음 (설명은 마우스 오버)
                 renderAll(); render(); tipShow(f.it.cid);
             }
