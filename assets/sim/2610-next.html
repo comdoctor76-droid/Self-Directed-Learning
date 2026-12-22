@@ -327,7 +327,9 @@
         .pp-cr .pp-chk { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:#334155; cursor:pointer; }
         .pp-cr .pp-chk input { accent-color:#ff6b00; width:15px; height:15px; }
         .pc-note { flex-basis:100%; font-size:11px; color:#94a3b8; font-weight:600; line-height:1.45; }
-        .pc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:12px; margin-top:12px; align-items:start; }
+        .pc-grid { display:block; columns:360px; column-gap:12px; margin-top:12px; }
+        .pc-grid > .pc-card { break-inside:avoid; margin-bottom:12px; display:block; width:100%; }
+        .pc-grid > .pc-card.pc-integ { column-span:all; }
         .pc-card { border:1.5px solid #fcd3b6; background:#fffaf5; border-radius:14px; padding:12px 14px; }
         #ppToast { position: fixed; right: 24px; bottom: 24px; z-index: 80; width: min(520px, 92vw); transform: translateY(12px); opacity: 0; pointer-events: none; visibility: hidden;
             background: #fffaf3; border: 2px solid #f97316; border-radius: 14px; box-shadow: 0 12px 32px rgba(15,23,42,.22); padding: 12px 16px; font-size: 13px; color: #1e293b;
@@ -379,7 +381,6 @@
         .pc-simh small { font-size: 10.5px; font-weight: 600; color: #94a3b8; }
         .pc-sim .pc-its { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 0; }
         .pc-sim .pc-it .nm { white-space: nowrap; }
-        .pc-sim .pc-it.has-cnt { grid-column: span 2; }
         .pc-sim .pc-it.has-cnt .cntl { font-size: 11px; }
         .pc-sim .pc-it .pc-cnt { width: 30px; height: 21px; font-size: 12px; }
         .pc-sim .pc-it { padding: 5px 8px 5px 9px; border-left-width: 4px; border-radius: 8px; }
@@ -391,6 +392,21 @@
         .pc-integ li.btn-item:hover { border-color: #ff9a4d !important; border-left-color: var(--c) !important; background: #fffaf5 !important; }
         .pc-integ li.btn-item.is-on { background: #fff4ed !important; border-color: #ff6600 !important; border-left-color: #ff6600 !important; box-shadow: 0 0 0 2px rgba(255,102,0,.15) !important; }
         .pc-integ li.btn-item.is-on::after { content: '✓'; position: absolute; top: -7px; right: -6px; width: 18px; height: 18px; line-height: 18px; text-align: center; background: #ff6600; color: #fff; border-radius: 999px; font-size: 10.5px; font-weight: 900; z-index: 20; }
+        #ppTitle { padding-left: max(0px, calc(70px - max(0px, (100vw - 1280px) / 2) - 16px)); }   /* 왼쪽 위 펜 버튼(52px)에 가리지 않게 */
+        .year-btn .yr-half { display: block; margin-top: 1px; font-size: 7px !important; line-height: 1 !important; letter-spacing: -.2px; }
+        .ydock .year-btn:has(.yr-half) { line-height: 1.05 !important; padding-top: 1px !important; padding-bottom: 1px !important; }
+        #ppChips .pp-chip { font-size: var(--chf, 12.5px); padding: 3px calc(var(--chf, 12.5px) * .85); }
+        #ppChips.wrap { flex-wrap: wrap; row-gap: 4px; }
+        /* 통합보장 메뉴: 공간 절약 배치 */
+        .pc-integ > .grid.in-card { display: block !important; columns: 520px; column-gap: 12px; }
+        .pc-integ > .grid.in-card > div.flex.flex-col.space-y-4 { display: contents; }
+        .pc-integ > .grid.in-card .bg-white.rounded-2xl { break-inside: avoid; margin: 0 0 12px !important; padding: 10px 12px !important; display: block; }
+        .pc-integ > .grid.in-card ul:not(#perTxRows) { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 6px; }
+        .pc-integ > .grid.in-card ul:not(#perTxRows) > * { margin: 0 !important; }
+        .pc-integ li.btn-item { padding: 6px 10px !important; min-height: 0; }
+        .pc-integ li.btn-item br { display: none; }
+        .pc-integ li.btn-item .price-number { font-size: 15px !important; }
+        .pc-integ > .grid.in-card h3 { margin-bottom: 6px !important; font-size: 13.5px !important; }
         .pc-card.pc-integ { grid-column: 1 / -1; background: #fff; border-color: #fed7aa; }
         .pc-integ > section.in-card { margin: 0 0 12px !important; box-shadow: none; border-color: #fde3cf; }
         .pc-integ > section.in-card > .p-5 { padding: 12px 14px !important; }
@@ -504,7 +520,7 @@
 
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션</h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션</h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -1162,7 +1178,7 @@
 
         // 연차 버튼 글자 — 1년 미만에는 작은 (50%감액) 표시
         function yearBtnHtml(i) {
-            if (i === 1) return `${yearLabels[1]}<span class="block md:inline md:ml-1 text-[9px] md:text-[10px] leading-tight text-red-500 font-bold">(50%감액)</span>`;
+            if (i === 1) return `${yearLabels[1]}<span class="yr-half block text-[6px] md:text-[7px] leading-none text-red-500 font-bold">(50%감액)</span>`;
             return yearLabels[i];
         }
 
@@ -3462,6 +3478,13 @@
             links.forEach(l => integLink(l, true, y));
         }
     }
+    function fitChips() {
+        const c = $('ppChips'); if (!c) return;
+        c.classList.remove('wrap'); let f = 12.5; c.style.setProperty('--chf', f + 'px');
+        while (c.scrollWidth > c.clientWidth + 1 && f > 9.5) { f -= .5; c.style.setProperty('--chf', f + 'px'); }
+        if (c.scrollWidth > c.clientWidth + 1) c.classList.add('wrap');
+    }
+    window.addEventListener('resize', () => fitChips());
     function integNodes() {
         if (!integNodes.n) {
             const bal = $('balanceDisplay').closest('section'), menu = $('btn-c1').closest('.grid');
@@ -3571,6 +3594,7 @@
         else { const hold = $('ppIntegHold'); hold.appendChild(ib.bal); hold.appendChild(ib.menu); }
         ppToast();
         $('ppChips').innerHTML = PRODUCTS.map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
+        fitChips();
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
     const short = v => {
