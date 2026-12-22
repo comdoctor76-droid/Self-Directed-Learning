@@ -452,6 +452,20 @@
         .pp-ecard span { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#64748b; line-height:1.4; }
         /* 고정 헤더의 선택 담보 줄 */
         #ppBar { display:flex; align-items:center; gap:8px; }
+        .pp-ver { font-size:0.34em; font-weight:800; color:#94a3b8; margin-left:6px; letter-spacing:0; vertical-align:middle; }   /* 버전: 수정할 때마다 0.01씩 올림 */
+        #ppCondTop { display:flex; flex-direction:column; gap:5px; }
+        #ppCondTop .pg-bar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; }
+        #ppCondTop .pp-bl2 { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; }
+        #ppCondTop .pp-type { padding:3px 10px; font-size:12px; }
+        .pg-list { display:flex; flex-wrap:wrap; gap:4px 8px; margin:0; padding:0; list-style:none; }
+        .pg-list li { display:flex; align-items:baseline; gap:6px; font-size:11.5px; line-height:1.35; border-radius:8px; padding:3px 9px; border:1px solid; }
+        .pg-list li b { font-size:10.5px; font-weight:900; border-radius:5px; padding:0 5px; color:#fff; flex:none; }
+        .pg-list li em { font-style:normal; font-weight:900; flex:none; }
+        .pg-list li span { font-weight:600; color:#475569; }
+        .pg-list li u { text-decoration:none; font-weight:900; color:#c2410c; }
+        .pg-list li.ok { background:#ecfdf5; border-color:#a7f3d0; } .pg-list li.ok b { background:#059669; } .pg-list li.ok em { color:#047857; }
+        .pg-list li.no { background:#fff7ed; border-color:#fed7aa; } .pg-list li.no b { background:#94a3b8; } .pg-list li.no em { color:#9a3412; }
+        .pg-empty { font-size:11.5px; color:#94a3b8; font-weight:600; }
         #ppBar .pp-bl { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; animation:ppBlink 5s ease-in-out infinite; }
         /* 5초에 한 번 반짝: 대부분 평상시, 4.2~5초 사이에 주황빛으로 밝아졌다 돌아옴 */
         @keyframes ppBlink { 0%,82%,100% { color:#64748b; text-shadow:none; transform:none; } 90% { color:#ff6600; text-shadow:0 0 10px rgba(255,102,0,.55); transform:scale(1.08); } }
@@ -525,7 +539,7 @@
 
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션</h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.56</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -537,6 +551,7 @@
         </div>
         <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
         <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">가입담보를 체크하세요</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500" title="담보 설정 열기">⚙ 설정</button></div>
+        <div id="ppCondTop" class="max-w-7xl mx-auto px-4 pb-2"></div>
         <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
     </header>
 
@@ -3100,6 +3115,14 @@
                  why: '암(<b>유사암 제외</b>)으로 <b>수술 / 항암약물(호르몬 제외) / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>중환자실입원</b>: 암(유사암 제외) 직접치료 목적으로 <b>중환자실에 입원</b>해 치료받으면 <b>연 1회 가입금액</b> (2-236-3)<br>· <b>항암호르몬치료</b>: 항암호르몬약물허가치료를 받으면 <b>연 1회 가입금액</b> (2-236-2)<br>· 연간 = 계약일부터 1년 단위 · 진단 후 지급기간 제한 없음(보험기간 내)' },
             4: { title: '암주요치료비Ⅳ(치료당, 진단후10년)', cl: '2-248', amount: { min: 10, max: 100, step: 10, def: 100, sim: 0.2 },
                  why: '암(기타피부암·갑상선암 제외) <b>최초 진단 후 10년 동안</b> 치료할 때마다 가입금액 지급.<br>· 수술: <b>수술할 때마다</b> · 항암약물(주사제): <b>입원 또는 통원 1회당</b><br>· 항암약물(주사제 외): <b>연 1회</b> · 항암방사선: <b>치료당</b>' } } },
+        { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
+            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, input: true },
+                 pairLock: { with: 2, amt: 2000 },   // Ⅱ형을 함께 가입하면 Ⅰ형은 2천만 원 고정
+                 why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
+            2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
+                 why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
+        { id: 'hcs', sub: 'hc', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
+          why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' },
         { id: 'meta', name: '전이암 주요치료비', desc: '갑상선 림프절 전이 제외 여부 선택',
           excl: {   // 체크(기본) = 2-124 갑상선림프절전이제외 / 해제 = 2-125 (가입금액 1천만 고정)
             label: '갑상선 림프절 전이 제외',
@@ -3109,14 +3132,6 @@
             off: { cl: '2-125', title: '전이암주요치료비(연간1회한)', lockAmt: 1000,
                   why: '<b>전이암</b>(림프절전이 C77, 특정전이암 C78·C79·C80)으로 진단확정되고 <b>수술 / 항암약물 / 항암방사선</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· <b>갑상선암의 림프절 전이암도 보장</b> · 가입금액 <b>1,000만 원 고정</b><br>· 연간 = 계약일부터 1년 단위 · 보장개시 90일' } } },
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true },
-        { id: 'hc', name: '하이클래스 암주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
-            1: { title: '하이클래스암주요치료비(연간1회한, 진단후10년)', cl: '2-122', amount: { min: 100, max: 3000, step: 100, def: 3000, big: 1000, input: true },
-                 pairLock: { with: 2, amt: 2000 },   // Ⅱ형을 함께 가입하면 Ⅰ형은 2천만 원 고정
-                 why: '암·기타피부암·갑상선암 <b>최초 진단 후 10년 동안</b> <b>전액본인부담(비급여 포함)</b> 수술·항암방사선·항암약물을 받으면 <b>연 1회 가입금액</b> 지급 (최대 10회).<br>· 연간 = 진단확정일부터 1년 단위' },
-            2: { title: '하이클래스암주요치료비Ⅱ', cl: '2-251', plan: HC2, planDef: 3,
-                 why: '<b>전액본인부담(비급여 포함)</b> 수술·항암약물·항암방사선을 받으면 유형별 금액 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> (한도도 50%) · 연간 = 계약일부터 1년 단위' } } },
-        { id: 'hcs', sub: 'hc', name: '하이클래스 암 특정치료비', desc: '유형(1·2·3형) 선택', cl: '2-253', plan: HCS, planDef: 3,
-          why: '<b>전액본인부담(비급여 포함)</b> 다빈치로봇 암수술 · 표적항암 · 특정면역항암 · 양성자방사선 치료를 받으면 항목별 <b>연 1회</b> 지급, <b>연간 총 지급한도</b> = 가입금액.<br>· 최초계약 <b>1년 미만은 50%</b> · 연간 = 계약일부터 1년 단위' }
     ];
     // ── 암주요치료비 항목(체크로 가입 항목 선택 + 항목별 가입금액) · 금액별 지급 설명 자동 생성
     const ITEM_NAME = { drug: '항암약물', rad: '항암방사선', surg: '수술', icu: '중환자실' };
@@ -3250,7 +3265,7 @@
     const COUNT_RULE = { meta: () => state.cond.stage >= 3, integ: () => state.cond.stage === 4 || state.cond.nonins, hc: () => state.cond.nonins, hcs: () => state.cond.nonins };
     const COUNT_WHY = { meta: '3기(림프전이)·4기(원격전이) 선택 시 해당', integ: '4기(원격전이) 또는 비급여 선택 시 해당', hc: '비급여(전액본인부담 포함) 선택 시 해당', hcs: '비급여(전액본인부담 포함) 선택 시 해당' };
     const counted = id => !COUNT_RULE[id] || COUNT_RULE[id]();
-    const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage < 3 ? '1·2' : state.cond.stage}기${state.cond.nonins ? ' · 비급여' : ''}`;
+    const condText = () => `${state.cond.hosp === 'top' ? '상급종합병원' : '종합병원'} · ${state.cond.stage === 0 ? '유사암(기·갑)' : (state.cond.stage < 3 ? '1·2' : state.cond.stage) + '기'}${state.cond.nonins ? ' · 비급여' : ''}`;
     function condBadge(p) {
         if (!COUNT_RULE[p.id] || !state.on.has(p.id)) return '';
         const ok = counted(p.id);
@@ -3264,6 +3279,38 @@
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)')}${b('stage', 1, '1·2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
             <div class="pc-note">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 · 조건에 맞게 되면 이미 선택한 치료가 그 담보에도 자동 선택</div></div>`;
+    }
+    // 선택한 담보마다: 지금 진단 조건에서 지급되는지, 무엇을 바꾸면 지급되는지 쉬운 말로
+    function condGuide() {
+        const c = state.cond, on = id => state.on.has(id), st = c.stage, sim = st === 0;
+        const L = [];
+        const row = (ok, name, txt) => L.push(`<li class="${ok === null ? 'na' : ok ? 'ok' : 'no'}"><b>${ok === null ? '–' : ok ? '지급' : '제외'}</b><em>${name}</em><span>${txt}</span></li>`);
+        if (on('cmt')) {
+            const t = [...(state.types.cmt || [])].sort();
+            row(true, '암주요치료비', sim ? `유사암(기·갑)은 각 형의 <u>유사암 금액</u>으로 지급${t.includes(2) && !simIsOn('cmt2') ? ' · Ⅱ형은 유사암 별도 가입을 체크해야 나옵니다' : ''}`
+                : `병기·급여와 관계없이 수술·약물·방사선을 받으면 지급${t.includes(3) ? ' · Ⅲ형 중환자실은 암 치료로 종합병원 이상 중환자실 입원 시' : ''}`);
+        }
+        if (on('meta')) row(sim ? false : st >= 3, '전이암 주요치료비', sim ? '유사암은 해당 담보가 없습니다' : st >= 3 ? `${st}기(${st === 4 ? '원격' : '림프절'} 전이)라 지급 대상` : '<u>3기(림프절 전이) 또는 4기(원격 전이)</u>를 골라야 지급됩니다 — 지금 1·2기');
+        if (on('hc')) {
+            const ok = c.nonins;
+            row(ok, '하이클래스 암주요치료비', ok ? `비급여(전액본인부담) 치료라 지급${sim ? ' · 유사암은 Ⅰ형 그대로, Ⅱ형은 유사암 금액' : ''}${on('hcs') ? ' · 특정치료(다빈치·표적·면역·양성자) 포함' : ''}` : '<u>비급여</u>를 체크해야 지급됩니다 — 건강보험 급여 치료만 받으면 해당 없음');
+        }
+        if (on('integ')) {
+            const ok = st === 4 || c.nonins;
+            row(ok, '주요치료통합보장', ok ? (c.nonins ? '비급여 치료라 통장에서 차감 지급' : '4기(원격 전이)라 통장에서 차감 지급') + (sim ? ' · 유사암(기/갑) 칸으로 표시' : '') + (st === 4 ? ' · 약물은 항암약물(4기)도 함께' : '')
+                : '<u>4기</u>를 고르거나 <u>비급여</u>를 체크해야 지급됩니다');
+        }
+        if (!L.length) return '<div class="pg-empty">위에서 가입담보를 체크하면, 지금 고른 진단 조건으로 담보마다 지급되는지 여기에서 바로 알려 드립니다.</div>';
+        return `<ul class="pg-list">${L.join('')}</ul>`;
+    }
+    function condTopHtml() {
+        const c = state.cond;
+        const b = (k, v, label, tip) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" aria-pressed="${on}" title="${tip}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
+        return `<div class="pg-bar"><span class="pp-bl2">진단 조건</span>
+            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)', '기타피부암·갑상선암 등 유사암')}${b('stage', 1, '1·2기', '전이 없음')}${b('stage', 3, '3기', '림프절 전이')}${b('stage', 4, '4기', '원격 전이')}</div>
+            <div class="pp-cr"><span class="l">급여</span><label class="pp-chk" title="건강보험이 안 되는 치료(전액 본인부담 포함)"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 치료</label></div>
+            <div class="pp-cr"><span class="l">병원</span>${b('hosp', 'gen', '종합병원', '종합병원')}${b('hosp', 'top', '상급종합병원', '상급종합병원')}</div></div>
+            ${condGuide()}`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
         if (p.types) {
@@ -3560,7 +3607,7 @@
             cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.rule ? `<div class="pc-rule">${g.rule}</div>` : ''}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>${kids}` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
         });
         if (state.on.has('integ')) cards += `<div class="pc-card pc-integ"><div id="ppIntegSlotBal"></div><div class="pc-h">주요치료통합보장<small>${currentPlan} 통장</small><a data-chip="integ">가입 설정 ▸</a></div>${condBadge({ id: 'integ' })}<div class="pc-rule">통장형 한도 · 아래 항목을 누르면 선택한 연차에 통장에서 차감됩니다.</div><div id="ppIntegSlotMenu"></div></div>`;
-        return `<div class="pc-wrap">${condBarHtml()}<div class="pc-yr">▶ <b>${yl}</b>에 지급 기록 — 항목을 누르면 지급되고, 다시 누르면 취소됩니다. 약물·방사선·수술은 <b>가입한 다른 담보에도 함께</b> 체크됩니다. 연차는 위 <b>연차 선택</b>에서 바꿉니다.</div><div class="pc-grid">${cards}</div></div>`;
+        return `<div class="pc-wrap"><div class="pc-yr">▶ <b>${yl}</b>에 지급 기록 — 항목을 누르면 지급되고, 다시 누르면 취소됩니다. 약물·방사선·수술은 <b>가입한 다른 담보에도 함께</b> 체크됩니다. 연차는 위 <b>연차 선택</b>에서 바꿉니다.</div><div class="pc-grid">${cards}</div></div>`;
     }
     function panelHtml(p) {
         if (p.id === 'integ') return '';   // 기존 화면을 그대로 사용
@@ -3639,7 +3686,8 @@
         if (sb && sm) { sb.replaceWith(ib.bal); sm.replaceWith(ib.menu); ib.bal.classList.add('in-card'); ib.menu.classList.add('in-card'); }
         else { const hold = $('ppIntegHold'); hold.appendChild(ib.bal); hold.appendChild(ib.menu); }
         ppToast();
-        $('ppChips').innerHTML = SHOWN().map(chipHtml).join('');   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
+        $('ppChips').innerHTML = SHOWN().map(chipHtml).join('');
+        $('ppCondTop').innerHTML = condTopHtml();   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
         fitChips();
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
