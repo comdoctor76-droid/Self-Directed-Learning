@@ -409,6 +409,9 @@
         .pc-integ li.btn-item br { display: none; }
         .pc-integ li.btn-item .price-number { font-size: 15px !important; }
         .pc-integ > .grid.in-card h3 { margin-bottom: 6px !important; font-size: 13.5px !important; }
+        .pc-simtag { margin-left: 6px; font-style: normal; font-size: 11px; font-weight: 900; color: #9a3412; background: #ffedd5; border-radius: 6px; padding: 1px 6px; }
+        body:not(.sim-mode) .pc-integ .ig-sim, body.sim-mode .pc-integ .ig-cancer { display: none !important; }
+        body:not(.sim-mode) .pc-integ #ptrow-sim, body.sim-mode .pc-integ #perTxRows > :not(#ptrow-sim) { display: none !important; }
         .pc-card.pc-integ { grid-column: 1 / -1; background: #fff; border-color: #fed7aa; }
         .pc-integ > section.in-card { margin: 0 0 12px !important; box-shadow: none; border-color: #fde3cf; }
         .pc-integ > section.in-card > .p-5 { padding: 12px 14px !important; }
@@ -3259,7 +3262,7 @@
         return `<div class="pc-cond"><div class="pp-ct">진단 조건<small>체크한 담보를 합산할지 정합니다</small></div>
             <div class="pp-cr"><span class="l">병원급</span>${b('hosp', 'gen', '종합병원')}${b('hosp', 'top', '상급종합병원')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여 (전액본인부담 포함)</label></div>
-            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 1, '1·2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
+            <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)')}${b('stage', 1, '1·2기')}${b('stage', 3, '3기 · 림프전이')}${b('stage', 4, '4기 · 원격전이')}</div>
             <div class="pc-note">3·4기 → 전이암 · 4기 → 주요치료통합보장 · 비급여 → 하이클래스·주요치료통합보장 · 암주요치료비는 조건과 관계없이 지급 · 조건에 맞게 되면 이미 선택한 치료가 그 담보에도 자동 선택</div></div>`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
@@ -3322,11 +3325,11 @@
                         const sr = rows.filter(r => r.sim);
                         if (sr.length) out.push({ pid: 'hc', key: key + 's', parent: key, title: `${p.name} ${RN[n]}형 · 유사암`, ok, rule: '유사암 수술 1회당 · 기타피부암·갑상선암 약물·방사선 연 1회', items: sr });
                     }
-                    else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 유사암 포함 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-122)', items: simpleItems(key, v).map(it => Object.assign(it, { pool: key, diagKey: key, half1y: true })) }); }
+                    else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 유사암 포함 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-122)', simCover: true, items: simpleItems(key, v).map(it => Object.assign(it, { pool: key, diagKey: key, half1y: true, link: (state.cond.stage === 0 ? 's' : '') + it.link })) }); }
                 });
             } else if (p.id === 'hcs') {
-                const HCS_LINK = ['surg', null, 'drug', 'drugK', 'rad'], HCS_PRE = { surgery: '수술 · ', drug: '약물 · ', radiation: '방사선 · ' };
-                out.push({ pid: 'hcs', key: 'hcs', title: p.name, ok, ktr: true, rule: '전액본인부담(비급여 포함) · 항목별 연 1회 · 연간 한도 · 1년 미만 50% (2-253) · 다른 담보의 수술→다빈치로봇, 약물→표적항암(키트루다 체크 시 특정면역항암도), 방사선→양성자 함께 선택', items: planRows('hcs', p).map((it, i) => Object.assign(it, { name: (HCS_PRE[it.cat] || '') + it.name, link: HCS_LINK[i] || null })) });
+                const HCS_LINK = ['surg', 'ssurg', 'drug', 'drugK', 'rad'], HCS_PRE = { surgery: '수술 · ', drug: '약물 · ', radiation: '방사선 · ' };
+                out.push({ pid: 'hcs', key: 'hcs', title: p.name, ok, ktr: true, rule: '전액본인부담(비급여 포함) · 항목별 연 1회 · 연간 한도 · 1년 미만 50% (2-253) · 다른 담보의 수술→다빈치로봇, 약물→표적항암(키트루다 체크 시 특정면역항암도), 방사선→양성자 함께 선택', items: planRows('hcs', p).map((it, i) => Object.assign(it, { name: (HCS_PRE[it.cat] || '') + it.name, link: HCS_LINK[i] || null, simOk: i === 1 })) });
             }
         });
         out.forEach(g => {
@@ -3515,6 +3518,8 @@
     function integNodes() {
         if (!integNodes.n) {
             const bal = $('balanceDisplay').closest('section'), menu = $('btn-c1').closest('.grid');
+            const cancer = $('btn-c1').closest('.bg-white'), sim = $('btn-c8_1').closest('.bg-white');
+            cancer.classList.add('ig-cancer'); sim.classList.add('ig-sim'); menu.insertBefore(sim, menu.firstElementChild);   // 유사암 선택 시 암 보장 자리에 유사암(기/갑)
             const hold = document.createElement('div'); hold.id = 'ppIntegHold'; hold.hidden = true; $('ppCompose').after(hold);
             integNodes.n = { bal, menu };
         }
@@ -3543,7 +3548,14 @@
         allG.forEach(g => {
             if (g.parent) return;   // 유사암은 본 카드 안에 작게 표시
             const p = PRODUCTS.find(x => x.id === g.pid);
-            const kids = allG.filter(k => k.parent === g.key).map(k => `<div class="pc-sim"><div class="pc-simh">유사암<small>${k.rule}</small></div><div class="pc-its">${k.items.map(it => btn(k, it)).join('')}</div></div>`).join('');
+            if (state.cond.stage === 0) {   // 유사암(기·갑): 각 담보의 유사암 항목만, 1~4기와 같은 버튼 크기로
+                const kg = allG.filter(k => k.parent === g.key), list = kg.length ? kg.flatMap(k => k.items.map(it => [k, it])) : g.simCover ? g.items.map(it => [g, it]) : g.items.filter(it => it.simOk).map(it => [g, it]);
+                const rule = kg.length ? kg.map(k => k.rule).join(' / ') : g.simCover ? g.rule : list.length ? '갑상선암 다빈치로봇 수술만 해당' : '';
+                const none = g.key === 'cmt2' && !simIsOn('cmt2') ? '유사암 관련 담보 없음 — 서랍에서 \'유사암 별도 가입\'을 체크하면 표시됩니다.' : '유사암 관련 담보 없음';
+                cards += `<div class="pc-card"><div class="pc-h">${g.title}<em class="pc-simtag">유사암(기·갑)</em><a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${rule ? `<div class="pc-rule">${rule}</div>` : ''}${list.length ? `<div class="pc-its">${list.map(([k, it]) => btn(k, it)).join('')}</div>` : `<div class="pp-todo">${none}</div>`}</div>`;
+                return;
+            }
+            const kids = '';   // 1~4기에서는 유사암 항목을 보이지 않음
             const ktr = g.ktr ? `<label class="pc-ktr${state.ktr[currentYear] ? ' on' : ''}${g.ok ? '' : ' dis'}" title="키트루다(펨브롤리주맙) 등 면역항암제를 쓴 경우: 약물을 누르면 특정면역항암약물허가치료도 함께 선택"><input type="checkbox" data-ktr${state.ktr[currentYear] ? ' checked' : ''}${g.ok ? '' : ' disabled'}><span><b>키트루다 사용</b><small>약물 선택 시 면역항암도 함께</small></span></label>` : '';
             cards += `<div class="pc-card"><div class="pc-h">${g.title}<a data-chip="${g.pid}">가입 설정 ▸</a></div>${condBadge(p)}${g.rule ? `<div class="pc-rule">${g.rule}</div>` : ''}${g.items.length ? `<div class="pc-its">${g.items.map(it => btn(g, it)).join('')}${ktr}</div>${kids}` : `<div class="pp-todo">${g.empty || '지급 항목이 없습니다.'}</div>`}</div>`;
         });
@@ -3612,6 +3624,7 @@
         if (eh !== render.lastEmpty) { em.innerHTML = eh; render.lastEmpty = eh; }
         state.counted = {}; PRODUCTS.forEach(p => { if (state.on.has(p.id)) state.counted[p.id] = counted(p.id); });
         window.ppIntegOn = state.on.has('integ');
+        document.body.classList.toggle('sim-mode', state.cond.stage === 0);
         document.body.classList.toggle('no-integsel', state.on.size > 0 && !state.on.has('integ'));
         autoLink();
         const ch = extSync();
