@@ -570,7 +570,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.64</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.65</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -3184,9 +3184,9 @@
         { id: 'integ', name: '주요치료통합보장', desc: '통장형 한도(10억/5억)로 연차별 계산', ready: true },
         { id: 'cvd', name: '심뇌혈관질환주요치료비', desc: '형(Ⅰ·Ⅱ)을 골라 가입', types: {
             1: { title: '심뇌혈관질환주요치료비(연간1회한)', cl: '2-137', amount: { min: 100, max: 5000, step: 100, def: 3000, big: 1000, input: true },
-                 why: '<b>심뇌혈관질환</b>(별표45: 뇌혈관질환·심장질환)으로 진단확정되고 그 치료를 직접 목적으로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 혈전용해치료 = tPA·Urokinase 등 혈전용해제를 혈관에 주입 (항응고제·경구약, 혈전용해제 없는 기계적 혈전제거술은 제외)<br>· 중환자실: 같은 질환은 지급된 입원의 퇴원 후 180일이 지나야 새 입원<br>· 연간 = 계약일부터 1년 단위' },
+                 why: '<b>심뇌혈관질환</b>(별표45: 뇌혈관질환·심장질환)으로 진단확정되고 그 치료를 직접 목적으로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 혈전용해치료 = tPA·Urokinase 등 혈전용해제를 혈관에 주입 (항응고제·경구약, 혈전용해제 없는 기계적 혈전제거술은 제외)<br>· 중환자실: 같은 질환은 지급된 입원의 퇴원 후 180일이 지나야 새 입원<br>· <b style="color:#c2410c">Ⅱ형과 차이</b>: 뇌혈관·심장을 <b>한 묶음</b>으로 봐서 같은 해 뇌·심장 치료가 겹쳐도 치료 종류별 <b>1회</b>만 지급 (예: 뇌경색·심근경색 혈전용해를 같은 해 받으면 1회). Ⅱ형은 뇌·심장 각각 지급 + 급여 특정중증(4종) 추가<br>· 연간 = 계약일부터 1년 단위' },
             2: { title: '심뇌혈관질환주요치료비Ⅱ(연간1회한)', cl: '2-242', amount: { min: 100, max: 5000, step: 100, def: 3000, big: 1000, input: true },
-                 why: '<b>심장질환</b>(별표161)과 <b>뇌혈관질환</b>(별표22)을 <b>따로</b> 보장: 질환별로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 심뇌혈관질환으로 <b>급여 특정중증치료(4종)</b>를 받으면 연 1회 가입금액 (인공호흡기는 12시간 초과 시)<br>· 연간 = 계약일부터 1년 단위' } } },
+                 why: '<b>심장질환</b>(별표161)과 <b>뇌혈관질환</b>(별표22)을 <b>따로</b> 보장: 질환별로 <b>수술 / 혈전용해치료 / 중환자실(종합병원 이상) 입원</b>을 받으면 <b>각각 연 1회 가입금액</b> 지급.<br>· 심뇌혈관질환으로 <b>급여 특정중증치료(4종)</b>를 받으면 연 1회 가입금액 (인공호흡기는 12시간 초과 시)<br>· <b style="color:#c2410c">Ⅰ형과 차이</b>: Ⅰ형은 뇌·심장을 한 묶음으로 봐서 같은 해 겹치면 치료 종류별 1회만, Ⅱ형은 <b>뇌·심장 각각</b> 지급<br>· 연간 = 계약일부터 1년 단위' } } },
         { id: 'thr', name: '혈전주요치료비', desc: '뇌졸중·특정심장질환 혈전 치료', cl: '2-255', title: '혈전주요치료비(연간1회한)', amount: { min: 100, max: 5000, step: 100, def: 3000, big: 1000, input: true },
           why: '<b>뇌졸중</b>(I60~I63·I65·I66) · <b>특정심장질환</b>(협심증·심근경색 I20~I23·I25.2) · <b>특정순환계질환Ⅰ</b>으로 <b>혈전용해치료</b> 또는 <b>급여 특정 혈전제거술</b>을 받으면 질환별·치료별 <b>각각 연 1회 가입금액</b> 지급.<br>· 연간 = 계약일부터 1년 단위' },
     ];
@@ -3469,7 +3469,7 @@
                     const items = n == 1
                         ? [mk('surg', '수술', 'heart_surgery', 'hsurg'), mk('lys', '혈전용해치료', 'heart_procedure', 'hlys'), mk('icu', '중환자실 입원', 'other', 'hicu')]
                         : [mk('surg', `${dz} 수술`, 'heart_surgery', 'hsurg'), mk('lys', `${dz} 혈전용해`, 'heart_procedure', 'hlys'), mk('icu', `${dz} 중환자실`, 'other', 'hicu'), mk('sev', '급여 특정중증치료(4종)', 'other', 'hsev')];
-                    out.push({ pid: 'cvd', key, title: `${p.name} ${RN[n]}형`, ok, rule: n == 1 ? '심뇌혈관질환 · 수술·혈전용해·중환자실 각각 연 1회' : `${dz} 기준(진단 조건에서 변경) · 항목별 각각 연 1회 · 급여 특정중증(4종) 연 1회`, items });
+                    out.push({ pid: 'cvd', key, title: `${p.name} ${RN[n]}형`, ok, rule: n == 1 ? '심뇌혈관질환 · 수술·혈전용해·중환자실 각각 연 1회 · 뇌·심장은 한 묶음(같은 해 겹치면 1회)' : `${dz} 기준(진단 조건에서 변경) · 항목별 각각 연 1회 · 급여 특정중증(4종) 연 1회`, items });
                 });
             } else if (p.id === 'thr') {
                 const v = state.amt.thr != null ? state.amt.thr : p.amount.def, dz = state.cond.cv === 'heart' ? '특정심장질환' : '뇌졸중';
