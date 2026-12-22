@@ -372,15 +372,25 @@
         .pc-it.blk:hover { background: #f8fafc !important; border-color: #e2e8f0 !important; }
         .pc-it.blk .am { color: #94a3b8; }
         .pc-it.blk { flex-wrap: wrap; row-gap: 3px; }
-        .pc-it .rs.blk { flex-basis: 100%; margin: 0; padding: 1px 0; color: #64748b; background: none; font-size: 10px; font-weight: 700; }
+        .pc-it .rs.blk { flex-basis: 100%; margin: 0; padding: 1px 0; color: #64748b; background: none; font-size: 8px; font-weight: 700; }
         .pc-sim .pp-ptx { display: none; }
         .pc-sim { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #fcd3b6; }
         .pc-simh { font-size: 11.5px; font-weight: 900; color: #9a3412; margin-bottom: 5px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
         .pc-simh small { font-size: 10.5px; font-weight: 600; color: #94a3b8; }
-        .pc-sim .pc-its { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin-top: 0; }
+        .pc-sim .pc-its { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 0; }
+        .pc-sim .pc-it .nm { white-space: nowrap; }
+        .pc-sim .pc-it.has-cnt { grid-column: span 2; }
+        .pc-sim .pc-it.has-cnt .cntl { font-size: 11px; }
+        .pc-sim .pc-it .pc-cnt { width: 30px; height: 21px; font-size: 12px; }
         .pc-sim .pc-it { padding: 5px 8px 5px 9px; border-left-width: 4px; border-radius: 8px; }
         .pc-sim .pc-it .nm, .pc-sim .pc-it .am { font-size: 11.5px; }
         .pc-sim .pc-it .cn { font-size: 9.5px; top: -6px; }
+        .pc-integ li.btn-item { --c: #8A8F98; background: #fff !important; border: 1.5px solid #e2e8f0 !important; border-left: 5px solid var(--c) !important; border-radius: 10px !important; overflow: visible !important; box-shadow: none !important; }
+        .pc-integ li.btn-item[data-category="surgery"] { --c: #B5483A; } .pc-integ li.btn-item[data-category="drug"] { --c: #2F5D8C; } .pc-integ li.btn-item[data-category="radiation"] { --c: #B8892A; }
+        .pc-integ li.btn-item[data-category="heart_surgery"] { --c: #6D5A9C; } .pc-integ li.btn-item[data-category="heart_procedure"] { --c: #2F7D6D; }
+        .pc-integ li.btn-item:hover { border-color: #ff9a4d !important; border-left-color: var(--c) !important; background: #fffaf5 !important; }
+        .pc-integ li.btn-item.is-on { background: #fff4ed !important; border-color: #ff6600 !important; border-left-color: #ff6600 !important; box-shadow: 0 0 0 2px rgba(255,102,0,.15) !important; }
+        .pc-integ li.btn-item.is-on::after { content: '✓'; position: absolute; top: -7px; right: -6px; width: 18px; height: 18px; line-height: 18px; text-align: center; background: #ff6600; color: #fff; border-radius: 999px; font-size: 10.5px; font-weight: 900; z-index: 20; }
         .pc-card.pc-integ { grid-column: 1 / -1; background: #fff; border-color: #fed7aa; }
         .pc-integ > section.in-card { margin: 0 0 12px !important; box-shadow: none; border-color: #fde3cf; }
         .pc-integ > section.in-card > .p-5 { padding: 12px 14px !important; }
@@ -1718,7 +1728,7 @@
                             <span class="text-xs md:text-sm font-black text-slate-700 mb-1.5 whitespace-nowrap">${yearSum.toLocaleString()}만</span>
                             ${barsHtml}
                         </div>
-                        <span class="text-xs font-bold text-slate-700 mt-2.5 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-sm">${yearLabels[y]}</span>
+                        <span class="text-xs font-bold text-slate-700 mt-2.5 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-sm">발병 후 ${y}년차</span>
                     </div>`;
                 }
             }
@@ -1801,7 +1811,7 @@
 
         function renderBottomButtons() {
             document.querySelectorAll('.btn-item').forEach(btn => {
-                btn.classList.remove('ring-2', 'ring-offset-2', 'ring-red-400', 'ring-blue-400', 'ring-yellow-400', 'ring-purple-400', 'ring-teal-400', 'ring-slate-400', 'shadow-md');
+                btn.classList.remove('is-on', 'ring-2', 'ring-offset-2', 'ring-red-400', 'ring-blue-400', 'ring-yellow-400', 'ring-purple-400', 'ring-teal-400', 'ring-slate-400', 'shadow-md');
             });
             // 현재 활성화된 연차의 아이템만 탭에서 활성 상태로 표시
             claims[currentYear].forEach(item => {
@@ -1816,7 +1826,7 @@
                         heart_procedure: 'ring-teal-400',
                         other: 'ring-slate-400'
                     };
-                    btn.classList.add('ring-2', 'ring-offset-2', ringColors[category] || 'ring-hd-500', 'shadow-md');
+                    btn.classList.add('ring-2', 'ring-offset-2', ringColors[category] || 'ring-hd-500', 'shadow-md', 'is-on');
                 }
             });
         }
@@ -3234,8 +3244,8 @@
     }
     // ── 메인 화면: 항목을 누르면(선택한 연차에) 금액이 지급되어 연도별 합산 내역에 쌓임 (주요치료통합보장과 같은 방식)
     // 약관 기준 지급 방식: pool = 세 치료를 합쳐 한 해 1회만 / diag10 = 최초 진단(첫 지급 연차)부터 10년까지만
-    const TXN_DEF = { 'cmt4.drug': 17, 'cmt4.rad': 30 };   // Ⅳ형 약물·방사선 기본 횟수
-    const txCount = (cid, y) => { const v = state.txN[y + ':' + cid]; return v != null ? v : TXN_DEF[cid]; };
+    const txDef = cid => /\.drug$/.test(cid) ? 17 : /\.rad$/.test(cid) ? 30 : 1;   // 횟수 기본값: 약물 17회 · 방사선 30회 · 수술 1회
+    const txCount = (cid, y) => { const v = state.txN[y + ':' + cid]; return v != null ? v : txDef(cid); };
     const CMT_RULE = { 2: { pool: true, diag10: true, half1y: true, txt: '세 치료 합쳐 연 1회 · 진단 후 10년(최대 10회) · 1년 이내 발병 시 남은 기간 50%' }, 3: { txt: '항목별 각각 연 1회 · 유사암 제외 · 중환자실: 암 직접치료로 종합병원 이상 중환자실 입원 시 연 1회 (2-236)' }, 4: { diag10: true, txt: '치료할 때마다 · 진단 후 10년 · 항암약물(주사제) 입원·통원 1회당(기본 17회) · 항암방사선 치료당(기본 30회) · 횟수는 버튼 안 숫자를 눌러 입력 (2-248)' } };
     const CATMAP = { drug: 'drug', rad: 'radiation', surg: 'surgery', icu: 'other' };
     const catOfRow = nm => /방사선/.test(nm) ? 'radiation' : /수술/.test(nm) ? 'surgery' : /약물|표적|면역/.test(nm) ? 'drug' : 'other';
@@ -3255,7 +3265,7 @@
                 [...(state.types.cmt || [])].sort().forEach(n => {
                     const t = p.types[n], key = 'cmt' + n, on = itemsOn(key, t);
                     const rule = CMT_RULE[n] || {};
-                    out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, rule: rule.txt, items: t.items.filter(i => on.has(i.id)).map(it => TXN_DEF[`${key}.${it.id}`] ? ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], cnt: true, unit: () => itemVal(key, t, it), amt: y => itemVal(key, t, it) * txCount(`${key}.${it.id}`, y), link: it.id, diagKey: rule.diag10 ? key : null, desc: () => it.t(itemVal(key, t, it)) + ` · 횟수를 입력하면 <b>${won(itemVal(key, t, it))} × 횟수</b>로 계산` }) : ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx, link: it.id === 'icu' ? null : it.id, desc: () => it.t(itemVal(key, t, it)), pool: rule.pool ? key : null, diagKey: rule.diag10 ? key : null, half1y: !!rule.half1y })), empty: '서랍에서 가입 항목을 체크하세요.' });
+                    out.push({ pid: 'cmt', key, title: `암주요치료비 ${RN[n]}형`, ok, rule: rule.txt, items: t.items.filter(i => on.has(i.id)).map(it => n == 4 && it.id !== 'icu' ? ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], cnt: true, unit: () => itemVal(key, t, it), amt: y => itemVal(key, t, it) * txCount(`${key}.${it.id}`, y), link: it.id, diagKey: rule.diag10 ? key : null, desc: () => it.t(itemVal(key, t, it)) + ` · 횟수를 입력하면 <b>${won(itemVal(key, t, it))} × 횟수</b>로 계산` }) : ({ cid: `${key}.${it.id}`, name: ITEM_NAME[it.id], cat: CATMAP[it.id], amt: () => itemVal(key, t, it), perTx: !!t.perTx, link: it.id === 'icu' ? null : it.id, desc: () => it.t(itemVal(key, t, it)), pool: rule.pool ? key : null, diagKey: rule.diag10 ? key : null, half1y: !!rule.half1y })), empty: '서랍에서 가입 항목을 체크하세요.' });
                     const sv = state.simTouched[key] && state.sim[key] != null ? state.sim[key] : simDef(t.amount, itemVal(key, t, { id: 'x' }));
                     const sIt = (id, o) => Object.assign({ cid: `${key}s.${id}`, name: ITEM_NAME[id], cat: CATMAP[id], amt: () => sv, link: 's' + id }, o);
                     const sDesc = (id, how) => () => `유사암으로 ${ITEM_NAME[id]}을(를) 받으면 <b>${how} ${won(sv)}</b> 지급`;
@@ -3264,7 +3274,7 @@
                     if (n == 3 && simIsOn(key) && sv > 0)   // Ⅲ형 유사암(2-238) → 항목별 각각 연 1회
                         out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '항목별 각각 연 1회', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { desc: sDesc(id, '연 1회') })) });
                     if (n == 4 && sv > 0)   // Ⅳ형 기타피부암·갑상선암(2-248-2) → 치료할 때마다 · 진단 후 10년
-                        out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 치료할 때마다 · 진단 후 10년', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { perTx: true, diagKey: key + 's', desc: sDesc(id, '치료할 때마다') })) });
+                        out.push({ pid: 'cmt', key: key + 's', parent: key, title: `암주요치료비 ${RN[n]}형 · 유사암`, ok, rule: '기타피부암·갑상선암 · 치료할 때마다 · 진단 후 10년', items: ['drug', 'rad', 'surg'].map(id => sIt(id, { cnt: true, unit: () => sv, amt: y => sv * txCount(`${key}s.${id}`, y), diagKey: key + 's', desc: sDesc(id, '치료할 때마다') })) });
                 });
             } else if (p.id === 'meta') {
                 const tv = variantOf(p, 'meta'), v = tv.lockAmt != null ? tv.lockAmt : (state.amt.meta != null ? state.amt.meta : tv.amount.def);
@@ -3272,7 +3282,18 @@
             } else if (p.id === 'hc') {
                 [...(state.types.hc || [])].sort().forEach(n => {
                     const t = p.types[n], key = 'hc' + n;
-                    if (t.plan) out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 수술은 1회당, 약물·방사선 연 1회 · 연간 한도 · 1년 미만 50% (2-251)', items: planRows(key, t).map(it => Object.assign(it, { perTx: /1회당/.test(it.name), link: /^암\(유사암 제외\)/.test(it.name) ? LINK_OF[it.cat] : /^(유사암|기타피부암)/.test(it.name) ? 's' + LINK_OF[it.cat] : null })) });
+                    if (t.plan) {
+                        const ORD = { drug: 0, radiation: 1, surgery: 2 }, NM = { drug: '항암약물', radiation: '항암방사선', surgery: '수술' };
+                        const rows = planRows(key, t).map(it => {
+                            const full = it.name, base = it.amt, sim = !/^암\(유사암 제외\)/.test(full), per = /1회당/.test(full);
+                            const o = Object.assign(it, { name: NM[it.cat] || full, full, sim, link: (sim ? 's' : '') + LINK_OF[it.cat], desc: () => `${full} · <b>${won(base(currentYear))}</b>` });
+                            if (per) Object.assign(o, { cnt: true, unit: () => base(currentYear), amt: y => base(y) * txCount(it.cid, y) });
+                            return o;
+                        }).sort((a, b) => ORD[a.cat] - ORD[b.cat]);
+                        out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 수술은 1회당, 약물·방사선 연 1회 · 연간 한도 · 1년 미만 50% (2-251)', items: rows.filter(r => !r.sim) });
+                        const sr = rows.filter(r => r.sim);
+                        if (sr.length) out.push({ pid: 'hc', key: key + 's', parent: key, title: `${p.name} ${RN[n]}형 · 유사암`, ok, rule: '유사암 수술 1회당 · 기타피부암·갑상선암 약물·방사선 연 1회', items: sr });
+                    }
                     else { const tv = variantOf(t, key), v = tv.lockAmt != null ? tv.lockAmt : (state.amt[key] != null ? state.amt[key] : t.amount.def); out.push({ pid: 'hc', key, title: `${p.name} ${RN[n]}형`, ok, rule: '전액본인부담(비급여 포함) · 유사암 포함 · 세 치료 합쳐 연 1회 · 진단 후 10년 · 1년 이내 발병 시 남은 기간 50% (2-122)', items: simpleItems(key, v).map(it => Object.assign(it, { pool: key, diagKey: key, half1y: true })) }); }
                 });
             } else if (p.id === 'hcs') {
@@ -3421,9 +3442,9 @@
     window.ppExtRemove = (y, id) => { extClaims[y] = extClaims[y].filter(c => c.id !== id); renderAll(); render(); };
     // 주요치료통합보장이 합산 대상(비급여 또는 4기)일 때: 다른 담보에서 누른 수술·약물·방사선을 통장 메뉴에도 함께 선택/해제
     const INTEG_OF = { surg: 'c1', rad: 'c3', ssurg: 'c8_1', sdrug: 'c8_2', srad: 'c8_3' };
-    function integLink(link, add) {
+    function integLink(link, add, y = currentYear) {
         if (!state.on.has('integ') || !counted('integ')) return;
-        const y = currentYear, has = id => (claims[y] || []).some(c => c.id === id), tap = id => { const b = document.getElementById('btn-' + id); if (b) b.click(); };
+        const has = id => (claims[y] || []).some(c => c.id === id), tap = id => { const b = document.getElementById('btn-' + id); if (!b) return; const cy = currentYear; currentYear = y; try { toggleItem(...integArgs(b)); } finally { currentYear = cy; } };
         if (link === 'drug') {   // 약물: 4기면 '항암 약물치료(4기)'를 누르면 일반 약물치료도 함께 선택됨
             if (add) { if (state.cond.stage === 4) { if (!has('c5')) tap('c5'); } else if (!has('c2')) tap('c2'); }
             else { if (has('c5')) tap('c5'); if (has('c2')) tap('c2'); }
@@ -3432,6 +3453,14 @@
         const id = INTEG_OF[link]; if (!id) return;
         if (add) { if (!has(id)) tap(id); if (id === 'c1' && state.cond.nonins && !has('o3')) tap('o3'); }   // 암 수술 + 비급여 → 기타질병 비급여 수술(상급)도
         else { if (has(id)) tap(id); if (id === 'c1' && has('o3') && !has('c1') && !has('c8_1')) tap('o3'); }
+    }
+    const integArgs = b => { const m = /toggleItem\(([\s\S]*)\)/.exec(b.getAttribute('onclick') || ''); return m ? Function('return [' + m[1] + ']')() : []; };
+    function integSyncAll() {   // 통합보장이 합산 대상이 되는 순간: 연차마다 이미 누른 수술·약물·방사선을 통장 메뉴에도 선택
+        const idx = itemIndex();
+        for (let y = 1; y <= 20; y++) {
+            const links = new Set((extClaims[y] || []).map(c => idx.get(c.cid)).filter(f => f && f.g.ok && f.it.link).map(f => f.it.link.replace('drugK', 'drug')));
+            links.forEach(l => integLink(l, true, y));
+        }
     }
     function integNodes() {
         if (!integNodes.n) {
@@ -3454,7 +3483,7 @@
             const tag = blk ? '' : !n && g.ok && pv.tag ? `<small class="rs">${pv.tag}</small>` : '';
             if (it.cnt) {   // Ⅳ형 약물·방사선: 버튼 안에 횟수 입력칸
                 const k = txCount(it.cid, currentYear);
-                return `<div role="button" tabindex="0" class="pc-it has-cnt c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}${g.ok ? '' : ' dis'}" data-x="${it.cid}" aria-disabled="${!g.ok}"><span class="nm">${it.name}<em class="pp-ptx">치료당</em>${tag}</span><span class="am">${amtTxt}</span><span class="cntl"><input class="pc-cnt" data-cnt="${it.cid}" type="text" inputmode="numeric" maxlength="2" value="${k}" aria-label="${it.name} 횟수"${g.ok ? '' : ' disabled'}>회 <span>× ${won(it.unit())}</span></span>${n ? '<i class="cn">✓</i>' : ''}</div>`;
+                return `<div role="button" tabindex="0" class="pc-it has-cnt c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}${g.ok ? '' : ' dis'}" data-x="${it.cid}" aria-disabled="${!g.ok}"><span class="nm">${it.name}<em class="pp-ptx">${it.full && /1회당/.test(it.full) ? '1회당' : '치료당'}</em>${tag}</span><span class="am">${amtTxt}</span><span class="cntl"><input class="pc-cnt" data-cnt="${it.cid}" type="text" inputmode="numeric" maxlength="2" value="${k}" aria-label="${it.name} 횟수"${g.ok ? '' : ' disabled'}>회 <span>× ${won(it.unit())}</span></span>${n ? '<i class="cn">✓</i>' : ''}</div>`;
             }
             return `<button type="button" class="pc-it c-${it.cat}${n ? ' on' : ''}${zero ? ' zero' : ''}${blk ? ' blk' : ''}" data-x="${it.cid}"${g.ok ? '' : ' disabled'}${blk ? ' aria-disabled="true"' : ''}><span class="nm">${it.name}${it.perTx && !/1회당/.test(it.name) ? '<em class="pp-ptx">치료당</em>' : ''}${tag}</span><span class="am">${amtTxt}</span>${blk ? '<small class="rs blk">연간 세가지 중 한번만 지급</small>' : ''}${it.perTx && n ? `<i class="cn">×${n}</i><span class="mn" data-xm="${it.cid}" title="한 번 취소">−</span>` : (n ? '<i class="cn">✓</i>' : '')}</button>`;
         };
@@ -3532,6 +3561,9 @@
         autoLink();
         const ch = extSync();
         if ((ch || render.lastInteg !== window.ppIntegOn) && typeof renderAll === 'function') { render.lastInteg = window.ppIntegOn; renderAll(); }
+        const il = state.on.has('integ') && counted('integ');
+        if (il && !render.integLinked) { render.integLinked = true; integSyncAll(); if (typeof renderAll === 'function') renderAll(); }
+        render.integLinked = il;
         const ib = integNodes();   // 다시 그리기 전에 통장·메뉴(기존 화면 노드)를 떼어 두었다가 새 카드 안에 다시 넣음
         $('ppCompose').innerHTML = composeHtml();
         const sb = $('ppIntegSlotBal'), sm = $('ppIntegSlotMenu');
