@@ -452,6 +452,14 @@
         .pp-ecard span { display:block; margin-top:4px; font-size:12px; font-weight:600; color:#64748b; line-height:1.4; }
         /* 고정 헤더의 선택 담보 줄 */
         #ppBar { display:flex; align-items:center; gap:8px; }
+        #hdTab { display:none; }
+        body.hd-compact #hdTitle { display:none !important; }
+        body.hd-compact #siteHead { padding-top:6px; }
+        body.hd-compact #hdMore { position:absolute; left:0; right:0; top:100%; background:#fff; box-shadow:0 14px 24px -12px rgba(15,23,42,.35); max-height:0; overflow:hidden; opacity:0; pointer-events:none; transition:max-height .35s ease, opacity .25s ease; padding-top:0; }
+        body.hd-compact #siteHead.hd-open #hdMore { max-height:520px; opacity:1; pointer-events:auto; padding-top:6px; padding-bottom:10px; }
+        body.hd-compact #hdTab { display:block; position:absolute; left:50%; top:100%; transform:translateX(-50%); z-index:2; font-size:11.5px; font-weight:800; color:#fff !important; background:#1e293b !important; border:0 !important; border-radius:0 0 10px 10px !important; padding:3px 14px 4px; box-shadow:0 4px 10px rgba(15,23,42,.25) !important; cursor:pointer; white-space:nowrap; }
+        body.hd-compact #hdTab b { color:#fdba74; margin-left:4px; }
+        body.hd-compact #siteHead.hd-open #hdTab { top:auto; bottom:auto; display:none; }
         .pp-ver { font-size:0.34em; font-weight:800; color:#94a3b8; margin-left:6px; letter-spacing:0; vertical-align:middle; }   /* 버전: 수정할 때마다 0.01씩 올림 */
         #ppCondTop { display:flex; flex-direction:column; gap:5px; }
         #ppCondTop .pg-bar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; }
@@ -467,6 +475,7 @@
         .pg-list li.no { background:#fff7ed; border-color:#fed7aa; } .pg-list li.no b { background:#94a3b8; } .pg-list li.no em { color:#9a3412; }
         .pg-list li.now { background:#f1f5f9; border-color:#cbd5e1; } .pg-list li.now b { background:#475569; } .pg-list li.now span { font-weight:800; color:#334155; }
         .pg-list li.no { cursor:help; }
+        #ppGuide:empty { display:none; }
         .pg-list li.no b { animation:pgBlink 3s ease-in-out infinite; }
         #ppChips .pp-ex { animation:pgBlink 3s ease-in-out infinite; }
         @keyframes pgBlink { 0%, 72%, 100% { background:#94a3b8; color:#fff; box-shadow:none; } 80%, 90% { background:#dc2626; color:#fff; box-shadow:0 0 0 3px rgba(220,38,38,.25); } }
@@ -547,9 +556,9 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen pb-20">
 
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.58</span></h1>
+    <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
+        <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.59</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -562,7 +571,9 @@
         <!-- PC(md 이상): 가입 후 경과 기간 선택이 이 자리로 옮겨 와서 스크롤해도 고정 / 모바일은 본문 원래 자리 -->
         <div id="ppBar" class="max-w-7xl mx-auto px-4 pb-2"><span class="pp-bl">가입담보를 체크하세요</span><div id="ppChips"></div><button type="button" id="ppOpen" class="pp-open bg-hd-500" title="담보 설정 열기">⚙ 설정</button></div>
         <div id="ppCondTop" class="max-w-7xl mx-auto px-4 pb-2"></div>
-        <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div>
+        <div id="hdMore"><div id="ppGuide" class="max-w-7xl mx-auto px-4 pb-2"></div>
+        <div id="yearDock" class="hidden md:block max-w-7xl mx-auto px-4 pb-2"></div></div>
+        <button type="button" id="hdTab" title="진단 조건 해설과 가입 후 경과 기간 선택을 펼칩니다">▼ 지급 해설 · 연차 선택 <b id="hdTabYr"></b></button>
     </header>
 
     <!-- ═══ 담보 설정 서랍: 고정 헤더의 '담보 설정' 또는 담보 칩을 누르면 오른쪽에서 열린다 ═══ -->
@@ -3320,10 +3331,23 @@
     }
     // 제외 설명에 마우스를 올리면 지급으로 바꾸는 진단 조건 버튼이 깜박임
     document.addEventListener('mouseover', e => {
-        const li = e.target.closest && e.target.closest('#ppCondTop li[data-need]');
+        const li = e.target.closest && e.target.closest('#ppGuide li[data-need]');
         document.querySelectorAll('#ppCondTop .need').forEach(x => { if (!li || !li.dataset.need.split(' ').some(k => x.dataset.needK === k)) x.classList.remove('need'); });
         if (li) li.dataset.need.split(' ').forEach(k => { const t = document.querySelector(`#ppCondTop [data-need-k="${k}"]`); if (t) t.classList.add('need'); });
     });
+    // 스크롤하면 상단은 가입담보·진단 조건 두 줄만 고정, 해설·연차 선택은 위에서 내려오는 서랍(마우스 오버/클릭)
+    (function () {
+        const head = $('siteHead'), body = document.body;
+        let t = null;
+        const set = () => { const y = window.scrollY; if (!body.classList.contains('hd-compact') && y > 160) body.classList.add('hd-compact'); else if (body.classList.contains('hd-compact') && y < 20) { body.classList.remove('hd-compact'); head.classList.remove('hd-open'); } };
+        window.addEventListener('scroll', set, { passive: true }); set();
+        const open = () => { clearTimeout(t); if (body.classList.contains('hd-compact')) head.classList.add('hd-open'); };
+        const close = () => { clearTimeout(t); t = setTimeout(() => head.classList.remove('hd-open'), 450); };
+        $('hdTab').addEventListener('mouseenter', open);
+        $('hdMore').addEventListener('mouseenter', open);
+        head.addEventListener('mouseleave', close);
+        $('hdTab').addEventListener('click', () => { clearTimeout(t); head.classList.toggle('hd-open'); });
+    })();
     function condTopHtml() {
         const c = state.cond;
         const b = (k, v, label, tip) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" data-need-k="${k}:${v}" aria-pressed="${on}" title="${tip}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
@@ -3331,7 +3355,7 @@
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)', '기타피부암·갑상선암 등 유사암')}${b('stage', 1, '1·2기', '전이 없음')}${b('stage', 3, '3기', '림프절 전이')}${b('stage', 4, '4기', '원격 전이')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk" data-need-k="nonins" title="건강보험이 안 되는 치료(전액 본인부담 포함)"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여(전액본인부담 포함) 치료</label></div>
             <div class="pp-cr"><span class="l">병원</span>${b('hosp', 'gen', '종합병원', '종합병원')}${b('hosp', 'top', '상급종합병원', '상급종합병원')}</div></div>
-            ${condGuide()}`;
+`;
     }
     function detailText(p) {   // 담보 한 줄 요약 (칩·메인 카드 공통)
         if (p.types) {
@@ -3715,7 +3739,9 @@
         else { const hold = $('ppIntegHold'); hold.appendChild(ib.bal); hold.appendChild(ib.menu); }
         ppToast();
         $('ppChips').innerHTML = SHOWN().map(chipHtml).join('');
-        $('ppCondTop').innerHTML = condTopHtml();   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
+        $('ppCondTop').innerHTML = condTopHtml();
+        $('ppGuide').innerHTML = condGuide();
+        if ($('hdTabYr')) $('hdTabYr').textContent = currentYear === 1 ? '1년 미만' : currentYear + '년 차';   // 전체 담보를 늘 보여 주고, 가입한 것만 주황색 체크
         fitChips();
     }
     // 칩용 짧은 금액: 만원 단위 → 3천 · 1천5백 · 1백 · 6십 (공간 절약)
