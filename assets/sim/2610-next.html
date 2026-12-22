@@ -336,6 +336,7 @@
             transition: opacity .35s ease, transform .35s ease; }
         #ppToast.show { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; }
         #ppToast.show.fade { opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; transform: translateY(8px); }
+        #ppToast.tip.show.fade { transition: opacity .6s ease, transform .6s ease; }
         #ppToast .tt { display: block; color: #c2410c; font-size: 13px; margin-bottom: 6px; }
         #ppToast .ln { padding: 6px 0; border-top: 1px dashed #fed7aa; }
         #ppToast .ln:first-of-type { border-top: 0; }
@@ -3356,7 +3357,7 @@
     function toastLeave(wait) {   // wait ms 뒤 천천히 사라짐
         const t = toastEl(); clearTimeout(tm.t1); clearTimeout(tm.t2);
         tm.t1 = setTimeout(() => t.classList.add('fade'), wait);
-        tm.t2 = setTimeout(() => { t.classList.remove('show', 'fade'); tm.cid = null; }, wait + 1700);
+        tm.t2 = setTimeout(() => { t.classList.remove('show', 'fade'); tm.cid = null; }, wait + (t.classList.contains('tip') ? 650 : 1700));
     }
     function ppToast() {   // 진단 조건 변경 등으로 생긴 안내 (담보 버튼을 누를 때는 띄우지 않음)
         if (!ppEvents.length) return;
@@ -3383,9 +3384,22 @@
         }
         return h;
     }
+    function integTipHtml(li) {   // 주요치료통합보장 메뉴 버튼 설명
+        const id = li.id.replace('btn-', ''), it = PLAN_DATA[currentPlan].items[id]; if (!it) return '';
+        const a = integArgs(li), nm = a[1] || id, yl = YL(currentYear), got = (claims[currentYear] || []).find(c => c.id === id);
+        const shown = (li.querySelector('.price-number') || {}).textContent || '', note = ((li.querySelector('.note-display') || {}).textContent || '').trim();
+        let h = `<b class="tt">주요치료통합보장 · ${nm}</b><div class="ln"><span class="nm">${yl} 지급액${note ? ' <small>' + note + '</small>' : ''}</span><span class="am">${shown}만 원</span><div class="wy">${it.desc || ''}</div></div>`;
+        if (!counted('integ')) h += `<div class="ln"><span class="nm">합산 제외</span><div class="wy">${COUNT_WHY.integ || ''} — 지금 진단 조건으로는 합산되지 않습니다.</div></div>`;
+        h += got ? `<div class="ln"><span class="nm">${yl} 실제 지급 <small>(눌러서 기록됨)</small></span><span class="am">${won(got.amount)}</span><div class="wy">통장에서 차감되었습니다. 다시 누르면 취소됩니다.</div></div>`
+                 : `<div class="ln"><div class="wy">누르면 ${yl}에 통장에서 차감합니다.${state.cond.stage === 4 || state.cond.nonins ? ' · 다른 담보에서 수술·약물·방사선을 누르면 여기도 함께 선택됩니다.' : ''}</div></div>`;
+        return h;
+    }
+    const _origItemTip = window.showItemTooltip;
+    window.showItemTooltip = (e, id) => { if (e && e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('.pc-integ')) return; if (_origItemTip) _origItemTip(e, id); };   // 통합보장 카드 안에서는 옛 툴팁 대신 버튼 옆 설명 팝업
     function tipShow(cid) {
-        const h = tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h);
-        const b = document.querySelector(`.pc-it[data-x="${cid}"]`), t = toastEl();
+        const isI = cid.startsWith('integ:'), li = isI ? document.getElementById('btn-' + cid.slice(6)) : null;
+        const h = isI ? (li ? integTipHtml(li) : '') : tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h);
+        const b = isI ? li : document.querySelector(`.pc-it[data-x="${cid}"]`), t = toastEl();
         if (!b) return;
         const r = b.getBoundingClientRect(), W = t.offsetWidth, H = t.offsetHeight, vw = innerWidth, vh = innerHeight;
         let x = r.right + 10; if (x + W > vw - 8) x = Math.max(8, r.left - W - 10);   // 오른쪽에 자리가 없으면 왼쪽
@@ -3394,14 +3408,14 @@
         t.classList.add('tip');
     }
     document.addEventListener('mouseover', e => {
-        const b = e.target.closest && e.target.closest('.pc-it');
-        if (b) { if (tm.cid !== b.dataset.x || toastEl().classList.contains('fade') || !toastEl().classList.contains('show')) tipShow(b.dataset.x); else { clearTimeout(tm.t1); clearTimeout(tm.t2); } return; }
+        const b = e.target.closest && e.target.closest('.pc-it, .pc-integ li.btn-item');
+        if (b) { const k = b.dataset.x || 'integ:' + b.id.replace('btn-', ''); if (tm.cid !== k || toastEl().classList.contains('fade') || !toastEl().classList.contains('show')) tipShow(k); else { clearTimeout(tm.t1); clearTimeout(tm.t2); } return; }
         if (e.target.closest && e.target.closest('#ppToast')) { clearTimeout(tm.t1); clearTimeout(tm.t2); toastEl().classList.remove('fade'); }
     });
     document.addEventListener('mouseout', e => {
-        if (!(e.target.closest && e.target.closest('.pc-it, #ppToast'))) return;
-        const to = e.relatedTarget; if (to && to.closest && to.closest('.pc-it, #ppToast')) return;
-        if (toastEl().classList.contains('show')) toastLeave(3000);   // 버튼이 아닌 곳으로 가면 3초 뒤 천천히 사라짐
+        if (!(e.target.closest && e.target.closest('.pc-it, .pc-integ li.btn-item, #ppToast'))) return;
+        const to = e.relatedTarget; if (to && to.closest && to.closest('.pc-it, .pc-integ li.btn-item, #ppToast')) return;
+        if (toastEl().classList.contains('show')) toastLeave(toastEl().classList.contains('tip') ? 150 : 3000);   // 버튼에서 벗어나면 1초 안에 사라짐
     });
     const YL = y => yearLabels[y] || y + '년 차';
     const tenWhy = dy => `처음 지급(진단)한 ${YL(dy)}부터 10년, 즉 ${YL(dy + 9)}까지만 지급하는 담보입니다 (진단 후 10년 · 최대 10회).`;
@@ -3462,6 +3476,7 @@
     function integLink(link, add, y = currentYear) {
         if (!state.on.has('integ') || !counted('integ')) return;
         const has = id => (claims[y] || []).some(c => c.id === id), tap = id => { const b = document.getElementById('btn-' + id); if (!b) return; const cy = currentYear; currentYear = y; try { toggleItem(...integArgs(b)); } finally { currentYear = cy; } };
+        if (link === 'drugK') link = 'drug';
         if (link === 'drug') {   // 약물: 4기면 '항암 약물치료(4기)'를 누르면 일반 약물치료도 함께 선택됨
             if (add) { if (state.cond.stage === 4) { if (!has('c5')) tap('c5'); } else if (!has('c2')) tap('c2'); }
             else { if (has('c5')) tap('c5'); if (has('c2')) tap('c2'); }
@@ -3486,6 +3501,7 @@
         if (c.scrollWidth > c.clientWidth + 1) c.classList.add('wrap');
     }
     window.addEventListener('resize', () => fitChips());
+    document.addEventListener('click', e => { const li = e.target.closest && e.target.closest('.pc-integ li.btn-item'); if (li) setTimeout(() => tipShow('integ:' + li.id.replace('btn-', '')), 0); });
     function integNodes() {
         if (!integNodes.n) {
             const bal = $('balanceDisplay').closest('section'), menu = $('btn-c1').closest('.grid');
@@ -3586,8 +3602,9 @@
         const ch = extSync();
         if ((ch || render.lastInteg !== window.ppIntegOn) && typeof renderAll === 'function') { render.lastInteg = window.ppIntegOn; renderAll(); }
         const il = state.on.has('integ') && counted('integ');
-        if (il && !render.integLinked) { render.integLinked = true; integSyncAll(); if (typeof renderAll === 'function') renderAll(); }
-        render.integLinked = il;
+        const isig = il ? 'on:' + state.cond.stage : '';   // 통합보장이 합산 대상이 되거나 병기가 바뀌면(예: 4기) 이미 누른 치료를 통장에도 맞춤
+        if (il && isig !== render.integSig) { render.integSig = isig; integSyncAll(); if (typeof renderAll === 'function') renderAll(); }
+        if (!il) render.integSig = '';
         const ib = integNodes();   // 다시 그리기 전에 통장·메뉴(기존 화면 노드)를 떼어 두었다가 새 카드 안에 다시 넣음
         $('ppCompose').innerHTML = composeHtml();
         const sb = $('ppIntegSlotBal'), sm = $('ppIntegSlotMenu');
