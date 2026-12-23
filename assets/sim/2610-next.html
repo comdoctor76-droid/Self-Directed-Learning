@@ -570,7 +570,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.71</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.72</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -2214,9 +2214,18 @@
                 if (!firstMeta && a.some(i => i.id === 'c5')) firstMeta = y;
                 if (!firstSim && a.some(i => SIM.includes(i.id))) firstSim = y;
             }
+            let firstRectal = 0;   // 직장암: 통합보장 암 항목 또는 가입 담보(암) 중 처음 지급된 해
+            for (let y = 1; y <= 20 && !firstRectal; y++) {
+                const a = claims[y] || [], ex = (window.extClaims && window.extClaims[y]) || [];
+                if (a.some(i => CANCER.includes(i.id)) || ex.some(c => !/^heart/.test(c.category) && !/^(cvd|thr)/.test(c.cid || '') && !/^cmt\d?s\./.test(c.cid || ''))) firstRectal = y;
+            }
             const baseYear = y => y === 1 ? '1년 미만' : y + '년차';
             function yearTitle(y) {
-                const parts = onsetParts(y);
+                let parts = onsetParts(y);
+                if ((window.ppCond || {}).ctype === 'rectal' && firstRectal && y >= firstRectal) {
+                    parts = parts.map(p => p.replace('암발병', '직장암 발병').replace('4기 전이암', '4기 전이 직장암').replace('4기 재발암', '4기 재발 직장암'));
+                    if (!parts.some(p => p.includes('직장암'))) parts.unshift(`직장암 발병 ${y - firstRectal + 1}년차`);
+                }
                 let s = '가입 후 ' + baseYear(y);
                 if (parts.length) s += '(' + parts.join(' · ') + ')';
                 return s;
@@ -2233,6 +2242,62 @@
                 const steps = [];
                 const label = yearTitle(y);
 
+                // ── 직장암 (국가암정보센터 대장암 치료방법·진행단계, 2026.8.7 수정 기준) — 진단 조건(병기·비급여)에 따라 설명이 바뀜
+                const CT = window.ppCond || {};
+                const exC = ex.filter(c => !/^heart/.test(c.category) && !/^(cvd|thr)/.test(c.cid || '') && !/^cmt\d?s\./.test(c.cid || ''));
+                if (CT.ctype === 'rectal' && (a.some(i => CANCER.includes(i.id)) || exC.length)) {
+                    const st = CT.stage, ni = !!CT.nonins, first = y === firstRectal;
+                    const has = cat => exC.some(c => c.category === cat);
+                    const drug = g('c2') || g('c5'), inj = g('pt_c_inj'), oral = g('pt_c_oral');
+                    const D = !!(drug || inj || oral || has('drug')), Rd = !!(g('c3') || g('pt_c_rad') || has('radiation')), S = !!(g('c1') || has('surgery')), I = !!(g('c4') || exC.some(c => !['drug', 'radiation', 'surgery'].includes(c.category)));
+                    const pay = ni
+                        ? ' 비급여(전액본인부담)로 치료받는 경우라 <b>하이클래스 암주요치료비</b>와 <b>주요치료통합보장</b>도 지급 대상입니다.'
+                        : ' 건강보험 급여 표준치료는 암 <b>산정특례</b>로 본인부담이 <b>5%</b>입니다.';
+                    const ktru = '면역항암제 <b>키트루다</b>(펨브롤리주맙)는 MSI-H/dMMR 전이성 대장암에서 급여가 됩니다. 약값은 100mg 1병 210만 556원(2026년 4월 약가)으로, 3주마다 200mg(2병)씩 1년 17회면 약값만 약 7,140만 원이고, 급여 기준을 충족하면 본인부담 5%(연 약 365만 원)입니다.';
+                    const injT = inj ? ` 암추가보장(치료당)은 주사 항암을 맞은 <b>${ptCount(inj)}회</b>만큼 지급됩니다(${ptUnitTxt(inj)}).` : '';
+                    const oralT = oral ? ` 먹는 항암제(카페시타빈 등)는 주사제 외라 치료당 담보가 <b>연간 1회</b> 지급됩니다(${ptUnitTxt(oral, '연 1회')}).` : '';
+                    if (first) {
+                        const dir = st >= 4
+                            ? '<b>4기(원격 전이)</b>는 간·폐·복막 등으로 퍼진 상태로, <b>전신 항암치료</b>가 중심입니다. 간이나 폐에 국한된 전이는 먼저 항암으로 크기를 줄인 뒤 원발암과 전이암을 함께 <b>절제</b>할 수 있습니다.'
+                            : st === 3
+                                ? '<b>3기(림프절 전이)</b>는 재발 위험이 높아 <b>수술 전 항암방사선</b> → <b>수술</b> → <b>수술 후 보조항암(6개월)</b> 순서로 치료합니다. 최근에는 수술 전에 항암방사선과 항암을 강화해 모두 끝내는 <b>전체 수술전치료(TNT)</b>도 쓰입니다.'
+                                : st === 0
+                                    ? '유사암(기타피부암·갑상선암 등)은 직장암 치료 흐름과 다르므로 아래 직장암 설명은 참고용입니다.'
+                                    : '<b>1기</b>(근육층까지, 림프절 전이 없음)는 <b>수술만</b>으로 치료하고 보조항암을 하지 않습니다. 항문에서 8cm 이내·4cm 이하의 조기 직장암은 항문을 통한 <b>국소절제</b>도 가능합니다. <b>2기</b>(근육층을 뚫음, 림프절 전이 없음)는 재발 위험이 높아 <b>수술 전 항암방사선</b> → 수술 → 보조항암을 하는 경우가 많습니다.';
+                        steps.push({ tag: '진단', title: '직장암 병기와 치료 방향', text: dir + pay, money: [] });
+                        if (D || Rd) {
+                            let t, ttl;
+                            if (st >= 4) {
+                                ttl = '1차 전신 항암 (표적·면역 항암제)';
+                                t = '먼저 유전자 검사(RAS·BRAF·MSI)를 보고 약을 고릅니다. 기본은 <b>폴폭스(FOLFOX)</b> 또는 <b>폴피리(FOLFIRI)</b>로 2주마다 주사하며, 표적치료제 <b>베바시주맙</b>(아바스틴, RAS와 관계없이 1·2차 급여) 또는 <b>세툭시맙</b>(얼비툭스, RAS 정상이면 FOLFIRI와 1차 급여)을 함께 씁니다. BRAF V600E 변이는 엔코라페닙+세툭시맙+FOLFOX, MSI-H/dMMR이면 면역항암제를 씁니다. ' + ktru + ' 치료 기간은 정해져 있지 않고 반응·부작용에 따라 1년 이상 이어지기도 합니다.' + (Rd ? ' 4기라도 절제할 수 있는 원격 전이라면 보조적으로 <b>방사선치료</b>를 하기도 합니다.' : '');
+                                if (ni) t += ' 급여 기준 밖의 약(예: HER2 표적치료, 니볼루맙+이필리무맙, 급여 협상 중인 프루퀸티닙)이나 기준을 벗어난 차수로 쓰면 <b>전액 본인부담</b>입니다.';
+                            } else {
+                                ttl = st === 3 ? '수술 전 항암방사선 (TNT 포함)' : '수술 전 항암방사선 (2기)';
+                                t = '직장에 남은 암을 줄여 <b>항문을 보존</b>하고 국소 재발을 낮추기 위해, 먹는 항암제 <b>카페시타빈</b>(또는 주사 5-FU)과 <b>방사선</b>을 함께 <b>25~30회</b>(약 5~6주) 받습니다. 단기 방사선(5회)만 하기도 합니다.' + (st === 3 ? ' <b>TNT</b>는 여기에 폴폭스·캡옥스 항암을 더해 수술 전에 모두 끝내며, 암이 완전히 사라지면 일부 환자는 수술 없이 <b>관찰(Watch & Wait)</b>하기도 합니다.' : '') + (ni ? ' MSI-H/dMMR 환자는 수술 전 면역항암제(도스타릴맙·키트루다 등)를 쓰기도 하는데, 국내 급여는 전이성 1차 치료 중심이라 수술 전 사용은 대부분 <b>전액 본인부담</b>입니다. 건강보험이 안 되는 <b>양성자 방사선</b>을 받으면 방사선 비용도 전액 본인부담입니다.' : '');
+                            }
+                            if (drug) t += ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.' + (g('c5') ? ' 4기로 진단되어 <b>4기 항암약물치료</b> 보험금도 함께 지급됩니다.' : '');
+                            if (g('c3')) t += ' 항암 방사선치료 보험금은 <b>연 1회</b> 지급됩니다' + (g('pt_c_rad') ? `(치료당 방사선 ${ptCount(g('pt_c_rad'))}회분 포함)` : '') + '.';
+                            steps.push({ tag: '선항암', title: ttl, text: t + injT + oralT, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), take('pt_c_inj'), take('pt_c_oral'), take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad')].filter(Boolean) });
+                        }
+                        if (S) {
+                            const t = (st >= 4 ? '항암으로 전이암이 줄어 <b>절제가 가능해지면</b> 원발 직장암과 간·폐 전이를 함께(또는 나눠) 절제합니다. ' : '')
+                                + '직장암 수술은 암 위치에 따라 다릅니다. 항문에서 <b>6~12cm</b>면 항문을 살리는 <b>저위·초저위 전방절제술</b>을 하고, 이음부를 보호하려고 임시 <b>회장루</b>를 만들었다가 회복 후 복원합니다. 항문에서 <b>3~5cm</b>로 괄약근을 침범했다면 <b>복회음절제술</b>로 영구 <b>장루</b>를 만듭니다. <b>로봇수술</b>은 배뇨·성기능 신경 보존과 항문 보존율을 높이는 장점이 있습니다.'
+                                + (ni ? ' 로봇 사용료는 건강보험이 안 되는 <b>비급여</b>라 전액 본인부담이며, 이때 질병 비급여 수술비도 지급됩니다.' : ' 개복·복강경 수술은 급여이고, 로봇수술은 로봇 사용료가 비급여입니다.')
+                                + ' 암 수술비는 <b>수술 1회당</b> 지급됩니다.';
+                            steps.push({ tag: '수술', title: st >= 4 ? '원발암·전이암 절제 수술' : '직장 절제 수술 (로봇·복강경)', text: t, money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급) · 회당')].filter(Boolean) });
+                        }
+                        if (I) steps.push({ tag: '입원', title: '수술 후 중환자실', text: '큰 수술 직후 상태를 지켜보기 위해 종합병원 이상 <b>중환자실</b>에 입원하면 중환자실 보험금(연 1회)이 지급됩니다.', money: [take('c4', '종합병원 중환자실 · 연 1회')].filter(Boolean) });
+                        if (D && st >= 1) {
+                            const t = st >= 4
+                                ? '1차 항암에 내성이 생기면 <b>2차</b>로 바꿉니다: FOLFIRI+<b>아플리버셉트</b>(잘트랩, 2차 급여) 또는 반대 계열 항암+베바시주맙. <b>3차 이후</b>에는 먹는 항암제 <b>론서프+베바시주맙</b>, 표적치료제 <b>레고라페닙</b>(스티바가) 등을 씁니다.' + (ni ? ' 프루퀸티닙(프루자클라)은 2025년 국내 시판, 급여 협상 중이라 현재 <b>전액 본인부담</b>입니다.' : '')
+                                : (st === 1 ? '1기는 보조항암을 하지 않습니다. <b>2기</b>에서 재발 위험이 높으면 ' : '') + '수술 후 숨어 있는 암세포를 없애기 위해 <b>보조항암을 6개월</b> 합니다: <b>캡옥스(CAPOX)</b>(3주마다 옥살리플라틴 주사 + 카페시타빈 2주 복용, 8회) 또는 <b>폴폭스(FOLFOX)</b>(2주마다 주사, 12회).';
+                            steps.push({ tag: '후항암', title: st >= 4 ? '2차 이후 항암' : '수술 후 보조항암 (6개월)', text: t + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 앞 단계 금액에 포함됩니다.', money: [] });
+                        }
+                    } else {
+                        if (D) steps.push({ tag: '후항암', title: st >= 4 ? '항암 계속 (유지·2차 이후)' : '보조항암·추적 관찰', text: (st >= 4 ? '전이성 직장암은 반응을 보며 항암을 이어갑니다. 내성이 생기면 2차(FOLFIRI+아플리버셉트 등), 3차 이후(론서프+베바시주맙, 레고라페닙)로 바꿉니다. ' + (ni ? '급여 기준 밖의 약·차수는 <b>전액 본인부담</b>입니다. ' : '') : '보조항암 6개월이 끝난 뒤에는 정기 검사로 재발을 확인합니다. 재발·전이가 생기면 다시 항암을 시작합니다. ') + '항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.' + injT + oralT, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), take('pt_c_inj'), take('pt_c_oral')].filter(Boolean) });
+                        if (S || Rd || I) steps.push({ tag: '추가 치료', title: '재발·전이로 추가 치료', text: '직장암은 골반 안 <b>국소 재발</b>이나 간·폐 <b>전이</b>가 생길 수 있습니다. 절제할 수 있으면 다시 수술하고, 수술이 어려우면 방사선치료를 합니다.' + (g('c1') ? ' 수술비는 회당 지급됩니다.' : ''), money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급)'), take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad'), take('c4', '종합병원 중환자실')].filter(Boolean) });
+                    }
+                } else
                 // ── 암 (폐암 표준치료 흐름)
                 if (a.some(i => CANCER.includes(i.id))) {
                     const first = y === firstCancer;
@@ -2344,7 +2409,7 @@
         }
         window.buildNarrative = build;
 
-        const NOTE = '※ 폐암 표준치료와 뇌·심장 응급치료 흐름을 바탕으로 한 교육용 예시이며, 암 환자의 뇌·심장 위험 수치는 연구마다 대상·기간이 달라 참고용이고, 실제 치료와 보험금 지급은 진단·약관·심사 기준에 따릅니다.';
+        const NOTE = '※ 직장암 설명은 국가암정보센터 대장암 치료방법·진행단계(2026.8.7 수정, 대한암학회·대한대장항문학회·대한종양내과학회·대한방사선종양학회 참여)와 2026년 4월 약가 기준이고, 폐암 표준치료와 뇌·심장 응급치료 흐름을 바탕으로 한 교육용 예시이며, 암 환자의 뇌·심장 위험 수치는 연구마다 대상·기간이 달라 참고용이고, 실제 치료와 보험금 지급은 진단·약관·심사 기준에 따릅니다.';
         window.NARR_NOTE = NOTE;
         function moneyHtml(m) {
             return `<li><span>${m.label}</span><b>${fmt(m.amount)}만 원</b>${m.note ? `<em>${m.note}</em>` : ''}</li>`;
@@ -3238,7 +3303,8 @@
             { id: 'surg', t: v => `<b>수술할 때마다 ${W(v)}</b> 지급` }];
         c.types[4].note = '암(기타피부암·갑상선암 제외) 최초 진단 후 10년 동안 치료할 때마다(치료당) 지급';
     })();
-    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, txN: {}, ktr: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1, cv: 'brain' }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, txN: {}, ktr: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1, cv: 'brain', ctype: 'lung' }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
+    Object.defineProperty(window, 'ppCond', { get: () => state.cond, configurable: true });   // 부연설명(다른 스크립트)에서 진단 조건(암종·병기·비급여)을 읽음
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -3419,6 +3485,7 @@
         const c = state.cond;
         const b = (k, v, label, tip) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" data-need-k="${k}:${v}" aria-pressed="${on}" title="${tip}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
         return `<div class="pg-bar"><span class="pp-bl2">진단 조건</span>
+            ${['cmt', 'hc', 'meta', 'integ'].some(id => state.on.has(id)) ? `<div class="pp-cr"><span class="l">암종</span>${b('ctype', 'lung', '폐암', '부연설명을 폐암 표준치료 흐름으로')}${b('ctype', 'rectal', '직장암', '부연설명을 직장암 표준치료 흐름으로 (국가암정보센터 기준)')}</div>` : ''}
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)', '기타피부암·갑상선암 등 유사암')}${b('stage', 1, '1·2기', '전이 없음')}${b('stage', 3, '3기', '림프절 전이')}${b('stage', 4, '4기', '원격 전이')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk" data-need-k="nonins" title="건강보험이 안 되는 치료(전액 본인부담 포함)"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여(전액본인부담 포함) 치료</label></div>
             ${state.on.has('cvd') || state.on.has('thr') ? `<div class="pp-cr"><span class="l">심뇌</span>${b('cv', 'brain', '뇌혈관(뇌졸중)', '뇌졸중·뇌경색·뇌출혈 등')}${b('cv', 'heart', '심장(협심증·심근경색)', '협심증·심근경색 등')}</div>` : ''}
@@ -3799,6 +3866,7 @@
         return h + `</div><div class="pp-rows"><div class="pp-row"><div class="pp-rt">주요치료통합보장 · ${cur[1]}</div><div class="pp-why">· ${cur[2]} · ${cur[3]}<br>· 연차별 계산은 메인 화면에서 합니다.<br>· 갱신 기간은 상단 <b>20년 갱신</b> 버튼입니다.<br>· 통장을 바꾸면 지금까지 입력한 시뮬레이션 내역이 초기화됩니다.</div></div></div></div>`;
     }
     function render() {
+        if (window.renderNarrPC) { const k = JSON.stringify(state.cond); if (k !== render.lastCond) { render.lastCond = k; window.renderNarrPC(); } }   // 진단 조건(암종·병기·비급여)이 바뀌면 부연설명도 다시
         const gh = SHOWN().map(cardHtml).join('');
         if (gh !== render.lastGrid) { $('ppGrid').innerHTML = gh; render.lastGrid = gh; }   // 바뀔 때만 다시 그려 애니메이션이 반복되지 않게
         // 서랍 아래쪽에는 지금 고른(포커스) 담보 하나만 보여 준다
