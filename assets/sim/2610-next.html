@@ -476,6 +476,8 @@
         #ppCondTop { display:flex; flex-direction:column; gap:5px; }
         #ppCondTop .pg-bar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; }
         #ppCondTop .pp-bl2 { font-size:12px; font-weight:900; color:#64748b; white-space:nowrap; }
+        #ppCondTop .pp-bl2 .cy { color:#c2410c; margin-left:3px; }
+        #ppCondTop .pp-bl2 .cy-s { display:block; font-size:10px; font-weight:700; color:#94a3b8; margin-top:1px; }
         #ppCondTop .pp-type { padding:3px 10px; font-size:12px; }
         .pg-list { display:flex; flex-wrap:wrap; gap:4px 8px; margin:0; padding:0; list-style:none; }
         .pg-list li { display:flex; align-items:baseline; gap:6px; font-size:11.5px; line-height:1.35; border-radius:8px; padding:3px 9px; border:1px solid; }
@@ -570,7 +572,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.72</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.73</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -2243,7 +2245,8 @@
                 const label = yearTitle(y);
 
                 // ── 직장암 (국가암정보센터 대장암 치료방법·진행단계, 2026.8.7 수정 기준) — 진단 조건(병기·비급여)에 따라 설명이 바뀜
-                const CT = window.ppCond || {};
+                const stTxt0 = c => c.stage === 0 ? '유사암' : c.stage === 1 ? '1·2기' : c.stage + '기';
+                const CT = (window.ppCondAt ? window.ppCondAt(y) : window.ppCond) || {};
                 const exC = ex.filter(c => !/^heart/.test(c.category) && !/^(cvd|thr)/.test(c.cid || '') && !/^cmt\d?s\./.test(c.cid || ''));
                 if (CT.ctype === 'rectal' && (a.some(i => CANCER.includes(i.id)) || exC.length)) {
                     const st = CT.stage, ni = !!CT.nonins, first = y === firstRectal;
@@ -2294,6 +2297,9 @@
                             steps.push({ tag: '후항암', title: st >= 4 ? '2차 이후 항암' : '수술 후 보조항암 (6개월)', text: t + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 앞 단계 금액에 포함됩니다.', money: [] });
                         }
                     } else {
+                        const prev = window.ppCondAt ? window.ppCondAt(y - 1) : CT;
+                        if (st > (prev.stage || 0) && st >= 3) steps.push({ tag: '진단', title: st >= 4 ? '병기 변경 · 원격 전이 확인 (4기)' : '병기 변경 · 림프절 전이 확인 (3기)', text: `작년까지 ${stTxt0(prev)}였는데 올해 검사에서 ${st >= 4 ? '<b>간·폐 등 원격 전이</b>가 확인되어 <b>4기</b>' : '<b>림프절 전이</b>가 확인되어 <b>3기</b>'}로 바뀐 경우입니다. ${st >= 4 ? '치료 목표가 <b>전신 항암치료</b>(FOLFOX/FOLFIRI ± 베바시주맙·세툭시맙, MSI-H면 면역항암제)로 바뀌고, 전이가 간·폐에 국한되면 항암으로 줄인 뒤 절제를 시도합니다.' : '수술 후 보조항암을 6개월 이어갑니다.'}` + (ni !== !!prev.nonins ? (ni ? ' 올해부터 <b>비급여(전액본인부담)</b> 치료를 받는 것으로 바뀌었습니다.' : ' 올해는 급여 치료(산정특례 5%)로 받습니다.') : ''), money: [] });
+                        else if (ni && !prev.nonins) steps.push({ tag: '진단', title: '올해부터 비급여 치료', text: '같은 병기지만 올해부터 급여 기준을 벗어난 약·차수나 로봇 사용료처럼 <b>전액본인부담</b> 치료를 받는 경우입니다. 이 해에는 하이클래스 암주요치료비와 주요치료통합보장도 지급 대상이 됩니다.', money: [] });
                         if (D) steps.push({ tag: '후항암', title: st >= 4 ? '항암 계속 (유지·2차 이후)' : '보조항암·추적 관찰', text: (st >= 4 ? '전이성 직장암은 반응을 보며 항암을 이어갑니다. 내성이 생기면 2차(FOLFIRI+아플리버셉트 등), 3차 이후(론서프+베바시주맙, 레고라페닙)로 바꿉니다. ' + (ni ? '급여 기준 밖의 약·차수는 <b>전액 본인부담</b>입니다. ' : '') : '보조항암 6개월이 끝난 뒤에는 정기 검사로 재발을 확인합니다. 재발·전이가 생기면 다시 항암을 시작합니다. ') + '항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.' + injT + oralT, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), take('pt_c_inj'), take('pt_c_oral')].filter(Boolean) });
                         if (S || Rd || I) steps.push({ tag: '추가 치료', title: '재발·전이로 추가 치료', text: '직장암은 골반 안 <b>국소 재발</b>이나 간·폐 <b>전이</b>가 생길 수 있습니다. 절제할 수 있으면 다시 수술하고, 수술이 어려우면 방사선치료를 합니다.' + (g('c1') ? ' 수술비는 회당 지급됩니다.' : ''), money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급)'), take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad'), take('c4', '종합병원 중환자실')].filter(Boolean) });
                     }
@@ -3304,7 +3310,23 @@
         c.types[4].note = '암(기타피부암·갑상선암 제외) 최초 진단 후 10년 동안 치료할 때마다(치료당) 지급';
     })();
     const state = { on: new Set(), types: {}, amt: {}, sim: {}, simTouched: {}, icu: {}, icuTouched: {}, txN: {}, ktr: {}, simOn: {}, excl: {}, items: {}, cond: { hosp: 'gen', nonins: false, stage: 1, cv: 'brain', ctype: 'lung' }, counted: {} };   // types[pid] = Set(형 번호), amt[pid+형] = 만원
-    Object.defineProperty(window, 'ppCond', { get: () => state.cond, configurable: true });   // 부연설명(다른 스크립트)에서 진단 조건(암종·병기·비급여)을 읽음
+    Object.defineProperty(window, 'ppCond', { get: () => state.cond, configurable: true });
+    /* 진단 조건은 가입 후 경과 연차별로 따로 저장 — 바꾼 연차부터 뒤 연차까지 이어지고, 뒤에서 따로 바꾼 연차가 있으면 그 연차부터는 그 값 (예: 2기로 시작 → 3년 차에 4기 전이) */
+    const COND0 = { ...state.cond };
+    state.condY = {};
+    const condAt = y => { for (let k = y; k >= 1; k--) if (state.condY[k]) return state.condY[k]; return COND0; };
+    const curY = () => (typeof currentYear !== 'undefined' ? currentYear : 11);
+    function saveCond(k) {
+        if (k === 'ctype') { COND0.ctype = state.cond.ctype; Object.values(state.condY).forEach(c => { c.ctype = state.cond.ctype; }); }   // 암종은 연차와 관계없이 같게
+        else state.condY[curY()] = { ...state.cond };
+    }
+    window.ppCondAt = y => condAt(y);
+    window.ppCondSetYears = () => Object.keys(state.condY).map(Number).sort((a, b) => a - b);
+    (function hookYear() {
+        const orig = window.setYear;
+        if (typeof orig !== 'function') return;
+        window.setYear = function (y) { state.cond = { ...condAt(y) }; orig.apply(this, arguments); if (typeof render === 'function') try { render(); } catch (e) {} };
+    })();   // 부연설명(다른 스크립트)에서 진단 조건(암종·병기·비급여)을 읽음
     window.PRODUCT_STATE = state;   // 다음 단계(담보별 계산)에서 사용
 
     const $ = id => document.getElementById(id);
@@ -3481,10 +3503,13 @@
         head.addEventListener('mouseleave', close);
         document.addEventListener('touchstart', e => { if (!head.contains(e.target)) close(); }, { passive: true });
     })();
+    const stTxt = c => (c.stage === 0 ? '유사암' : c.stage === 1 ? '1·2기' : c.stage + '기') + (c.nonins ? '·비급여' : '');
     function condTopHtml() {
         const c = state.cond;
         const b = (k, v, label, tip) => { const on = c[k] === v; return `<button type="button" class="pp-type${on ? ' on' : ''}" data-cond="${k}" data-v="${v}" data-need-k="${k}:${v}" aria-pressed="${on}" title="${tip}"><i class="ck">${on ? '✓' : ''}</i>${label}</button>`; };
-        return `<div class="pg-bar"><span class="pp-bl2">진단 조건</span>
+        const yy = curY(), yl = yy === 1 ? '1년 미만' : yy + '년 차', ys = window.ppCondSetYears().filter(k => k > 1 || state.condY[k]);
+        const ylab = `<span class="pp-bl2">진단 조건 <b class="cy">${yl}</b><small class="cy-s" title="조건을 바꾸면 이 연차부터 뒤 연차까지 적용됩니다">${ys.length ? '변경: ' + ys.map(k => (k === 1 ? '1년 미만' : k + '년') + ' ' + stTxt(state.condY[k])).join(' → ') : '이 연차부터 뒤까지 적용'}</small></span>`;
+        return `<div class="pg-bar">${ylab}
             ${['cmt', 'hc', 'meta', 'integ'].some(id => state.on.has(id)) ? `<div class="pp-cr"><span class="l">암종</span>${b('ctype', 'lung', '폐암', '부연설명을 폐암 표준치료 흐름으로')}${b('ctype', 'rectal', '직장암', '부연설명을 직장암 표준치료 흐름으로 (국가암정보센터 기준)')}</div>` : ''}
             <div class="pp-cr"><span class="l">암 병기</span>${b('stage', 0, '유사암(기·갑)', '기타피부암·갑상선암 등 유사암')}${b('stage', 1, '1·2기', '전이 없음')}${b('stage', 3, '3기', '림프절 전이')}${b('stage', 4, '4기', '원격 전이')}</div>
             <div class="pp-cr"><span class="l">급여</span><label class="pp-chk" data-need-k="nonins" title="건강보험이 안 되는 치료(전액 본인부담 포함)"><input type="checkbox" data-cond-nonins${c.nonins ? ' checked' : ''}> 비급여(전액본인부담 포함) 치료</label></div>
@@ -3994,7 +4019,7 @@
         const cd = e.target.closest('[data-cond]');
         if (cd) {
             state.cond[cd.dataset.cond] = cd.dataset.cond === 'stage' ? +cd.dataset.v : cd.dataset.v;
-            render(); return;
+            saveCond(cd.dataset.cond); render(); return;
         }
         const pp = e.target.closest('[data-plan-pick]');
         if (pp) { changePlan(pp.dataset.planPick); render(); return; }
@@ -4048,7 +4073,7 @@
         const ks = e.target.getAttribute && e.target.getAttribute('data-sim-in');
         const ex = e.target.getAttribute && e.target.getAttribute('data-excl');
         if (ex) { state.excl[ex] = e.target.checked; render(); return; }
-        if (e.target.hasAttribute && e.target.hasAttribute('data-cond-nonins')) { state.cond.nonins = e.target.checked; render(); return; }
+        if (e.target.hasAttribute && e.target.hasAttribute('data-cond-nonins')) { state.cond.nonins = e.target.checked; saveCond('nonins'); render(); return; }
         const itk = e.target.getAttribute && e.target.getAttribute('data-item');
         if (itk) { const [tk, iid] = itk.split('.'); const s = itemsOn(tk, typeOf(tk)); e.target.checked ? s.add(iid) : s.delete(iid); render(); return; }
         const so = e.target.getAttribute && e.target.getAttribute('data-sim-on');
