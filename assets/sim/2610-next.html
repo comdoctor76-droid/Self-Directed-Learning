@@ -61,6 +61,7 @@
         .nv-step .nv-per > b { font-size:14px; font-weight:900; color:#0f766e; } .nv-step .nv-per ul { margin:6px 0 0; padding:0 0 0 18px; list-style:disc; background:none; border:0; border-radius:0; } .nv-step .nv-per li { display:list-item; margin:3px 0; padding:0; line-height:1.55; font-size:13px; color:#334155; } .nv-step .nv-per li b { color:#1A2744; font-weight:900; } .nv-step .nv-per small { font-size:11px; } .nv-per small { color:#94a3b8; font-weight:700; }
         .nv-cost { margin:8px 0 6px; border:1.5px solid #99f6e4; border-radius:12px; background:#f0fdfa; padding:10px 14px; }
         .nv-cost-h { font-size:14px; font-weight:900; color:#0f766e; margin-bottom:6px; } .nv-cost-h small { font-size:11px; font-weight:700; color:#64748b; margin-left:6px; }
+        .nv-cost-sum { margin-top:8px; font-size:15px; font-weight:800; color:#1A2744; text-align:right; } .nv-cost-sum b { color:#e65c00; font-weight:900; } .nv-cost-sum .me { color:#b91c1c; }
         .nv-cost-or { font-size:12px; font-weight:900; color:#0f766e; margin:4px 0 2px; }
         .nv-cost-r { background:#fff; border:1px solid #ccfbf1; border-radius:10px; padding:8px 12px; }
         .nv-cost-r .nm { font-size:14px; font-weight:900; color:#1A2744; } .nv-cost-r .ins { display:block; font-size:12px; font-weight:700; color:#0f766e; margin-top:2px; }
@@ -582,7 +583,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.74</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.75</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -2257,13 +2258,21 @@
                 // ── 직장암 (국가암정보센터 대장암 치료방법·진행단계, 2026.8.7 수정 기준) — 진단 조건(병기·비급여)에 따라 설명이 바뀜
                 /* 약값 = 약학정보원 보험약가(2026.12 조회) × 허가 용법·용량, 체표면적 1.7㎡(성인 평균 가정), 병(정) 단위 올림. 주사료·검사·입원비 제외 */
                 const RX = {
-                    crt: { name: '카페시타빈 (항암방사선 중 복용)', n: 28, u: 11226, unitTxt: '1일 약값 · 젤로다 500mg 3정 × 하루 2회(1,871원 × 6정)', basis: '1회 825mg/㎡(일반적인 병용 용량, 공식 출처 미확인) · 방사선 치료일 28일', insu: '급여 — 심평원 공고: 직장암 stage II·III 또는 절제 가능한 stage IV의 선행 방사선화학요법' },
-                    capox: { name: '캡옥스 CAPOX (옥살리플라틴 + 카페시타빈)', n: 8, u: 910540, unitTxt: '1주기 약값 · 옥살리플라틴 250mg 735,764원(엘록사틴 100mg 282,578원 × 2 + 50mg 170,608원) + 카페시타빈 2주분 174,776원(500mg 3정 + 150mg 1정, 하루 2회 × 14일)', basis: '허가 용법: 옥살리플라틴 130mg/㎡ 1일째 + 카페시타빈 1,000mg/㎡ 하루 2회 2주 복용 · 1주 휴약, 3주 1주기 × 8주기(24주)', insu: '급여 — 심평원 공고: 수술 후 stage III, 재발 위험 높은 stage II, 수술 전·후 항암방사선 받은 직장암(TNT 포함 8주기까지)' },
-                    folfox: { name: '폴폭스 FOLFOX (옥살리플라틴 + 류코보린 + 5-FU)', n: 12, u: 534686, unitTxt: '1주기 약값 · 옥살리플라틴 150mg 453,186원 + 류코보린 2일 60,900원 + 5-FU 2일 20,600원', basis: '허가 용법: 옥살리플라틴 85mg/㎡ + 류코보린 200mg/㎡·5-FU 1,000mg/㎡(1·2일), 2주 1주기 × 12주기(6개월)', insu: '급여 — 심평원 공고: CAPOX와 같은 대상(TNT 포함 12주기까지)' },
-                    ktru: { name: '키트루다 (펨브롤리주맙 200mg)', n: 17, u: 4201112, unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '3주마다 1회 · 1년 약 17회', insu: '급여 — 심평원 공고: dMMR/MSI-H 전이성 직결장암 1차(이전 면역항암제 치료 없음), 급여 1년(최대 2년)' }
+                    crt: { name: '카페시타빈 (항암방사선 중 복용)', unit: '일', pay: 'insu', n: 28, u: 11226, unitTxt: '1일 약값 · 젤로다 500mg 3정 × 하루 2회(1,871원 × 6정)', basis: '1회 825mg/㎡(일반적인 병용 용량, 공식 출처 미확인) · 방사선 치료일 28일', insu: '급여 — 심평원 공고: 직장암 stage II·III 또는 절제 가능한 stage IV의 선행 방사선화학요법' },
+                    capox: { name: '캡옥스 CAPOX (옥살리플라틴 + 카페시타빈)', unit: '주기', pay: 'insu', n: 8, u: 910540, unitTxt: '1주기 약값 · 옥살리플라틴 250mg 735,764원(엘록사틴 100mg 282,578원 × 2 + 50mg 170,608원) + 카페시타빈 2주분 174,776원(500mg 3정 + 150mg 1정, 하루 2회 × 14일)', basis: '허가 용법: 옥살리플라틴 130mg/㎡ 1일째 + 카페시타빈 1,000mg/㎡ 하루 2회 2주 복용 · 1주 휴약, 3주 1주기 × 8주기(24주)', insu: '급여 — 심평원 공고: 수술 후 stage III, 재발 위험 높은 stage II, 수술 전·후 항암방사선 받은 직장암(TNT 포함 8주기까지)' },
+                    folfox: { name: '폴폭스 FOLFOX (옥살리플라틴 + 류코보린 + 5-FU)', unit: '주기', pay: 'insu', n: 12, u: 534686, unitTxt: '1주기 약값 · 옥살리플라틴 150mg 453,186원 + 류코보린 2일 60,900원 + 5-FU 2일 20,600원', basis: '허가 용법: 옥살리플라틴 85mg/㎡ + 류코보린 200mg/㎡·5-FU 1,000mg/㎡(1·2일), 2주 1주기 × 12주기(6개월)', insu: '급여 — 심평원 공고: CAPOX와 같은 대상(TNT 포함 12주기까지)' },
+                    lchemo: { name: '페메트렉시드 + 시스플라틴 (세포독성 항암)', n: 4, u: 1063746, unit: '주기', pay: 'insu', unitTxt: '1주기 약값 · 알림타 500mg 2병 1,007,946원(503,973원 × 2) + 씨스푸란 50mg 2병·10mg 3병 55,800원', basis: '허가 용법: 페메트렉시드 500mg/㎡ + 시스플라틴 75mg/㎡, 3주 1주기 · 수술 전·후 합쳐 4주기', insu: '급여 — 심평원 공고: 비소세포폐암 stage Ⅲ 선행화학요법·stage Ⅱ~ⅢB 수술후보조요법, 선행+보조 합쳐 4주기까지' },
+                    kNeo: { name: '키트루다 수술 전 (펨브롤리주맙 200mg)', n: 4, u: 4201112, unit: '회', pay: 'full', unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '허가 용법: 3주마다 200mg, 수술 전 12주(4회)', insu: '전액본인부담 — 수술 전·후 키트루다는 허가는 있지만 심평원 급여 공고에 없음(공고 일반원칙: 허가 범위지만 급여 범위 밖이면 약값 전액 환자 부담)' },
+                    kAdj: { name: '키트루다 수술 후 (펨브롤리주맙 200mg)', n: 13, u: 4201112, unit: '회', pay: 'full', unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '허가 용법: 3주마다 200mg, 수술 후 39주(13회) · 수술 전 4회와 합쳐 17회', insu: '전액본인부담 — 급여 공고 밖(허가 범위 내)' },
+                    kYear: { name: '키트루다 1년 (펨브롤리주맙 200mg)', n: 17, u: 4201112, unit: '회', pay: 'full', unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '3주마다 1회 · 1년 약 17회', insu: '전액본인부담 — 급여 공고 밖(허가 범위 내)' },
+                    k4: { name: '키트루다 4기 1차 (펨브롤리주맙 200mg)', n: 17, u: 4201112, unit: '회', pay: 'insu', unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '3주마다 1회 · 1년 약 17회', insu: '급여 — 심평원 공고: PD-L1 ≥50%이면서 EGFR·ALK 변이 없는 4기(또는 페메트렉시드+백금 병용), 급여 1년(최대 2년)' },
+                    tagAdj: { name: '타그리소 수술 후 보조 (오시머티닙 80mg)', n: 365, u: 190108, unit: '일', pay: 'full', unitTxt: '1일 약값 · 80mg 1정 190,108원(한 달 30정 5,703,240원)', basis: '허가 용법: 하루 1정, 재발 전까지(3년 초과는 연구되지 않음) · 1년분', insu: '전액본인부담 — 완전 절제 후 보조치료는 허가는 있지만 급여 공고에 없음' },
+                    tag4: { name: '타그리소 4기 1차 (오시머티닙 80mg)', n: 365, u: 190108, unit: '일', pay: 'insu', unitTxt: '1일 약값 · 80mg 1정 190,108원(한 달 30정 5,703,240원)', basis: '하루 1정, 질병 진행 전까지 · 1년분', insu: '급여 — 심평원 공고: EGFR 엑손19 결손·L858R 국소 진행성·전이성 1차' },
+                    atezo: { name: '티쎈트릭 수술 후 보조 (아테졸리주맙 1200mg)', n: 16, u: 2250568, unit: '회', pay: 'insu', unitTxt: '1회 약값 · 1200mg 1병', basis: '3주마다 1회 · 12개월(16회)', insu: '급여 — 심평원 공고: PD-L1 ≥50%, EGFR·ALK 변이 없음, 완전 절제 + 백금 보조요법 후 stage Ⅱ~ⅢA·ⅢB(T3-4,N2), 12개월' },
+                    ktru: { name: '키트루다 (펨브롤리주맙 200mg)', unit: '회', pay: 'insu', n: 17, u: 4201112, unitTxt: '1회 약값 · 100mg 2병(2,100,556원 × 2)', basis: '3주마다 1회 · 1년 약 17회', insu: '급여 — 심평원 공고: dMMR/MSI-H 전이성 직결장암 1차(이전 면역항암제 치료 없음), 급여 1년(최대 2년)' }
                 };
                 const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
-                const costOf = (k, ni) => { const r = RX[k], tot = r.n * r.u; return { ...r, tot, self5: Math.round(tot * 0.05), ni }; };
+                const costOf = (k, ni, n) => { const r = n ? { ...RX[k], n, basis: RX[k].basis + ` · 이 예시는 ${n}${RX[k].unit}` } : RX[k], tot = r.n * r.u; return { ...r, tot, self5: Math.round(tot * 0.05), ni }; };
                 const stTxt0 = c => c.stage === 0 ? '유사암' : c.stage === 1 ? '1·2기' : c.stage + '기';
                 const CT = (window.ppCondAt ? window.ppCondAt(y) : window.ppCond) || {};
                 const exC = ex.filter(c => !/^heart/.test(c.category) && !/^(cvd|thr)/.test(c.cid || '') && !/^cmt\d?s\./.test(c.cid || ''));
@@ -2333,7 +2342,14 @@
                 if (a.some(i => CANCER.includes(i.id))) {
                     const first = y === firstCancer;
                     const drug = g('c2') || g('c5'), inj = g('pt_c_inj'), oral = g('pt_c_oral');
+                    const lst = CT.stage, l4 = lst >= 4, lni = !!CT.nonins;   // 폐암: 연차별 진단 조건(병기·비급여)
                     if (first) {
+                        if (lst !== 0) {
+                            const PER = l4
+                                ? ['4기 1차: 질병이 진행될 때까지 치료 — 타그리소(EGFR 변이)·키트루다(PD-L1 ≥50%) <b>급여</b>, 면역항암제 급여 <b>1년, 최대 2년</b> <small>(심평원 공고)</small>', '백금 병용 1차 항암은 질병 진행이 없으면 <b>4~6주기</b> 권고 <small>(심평원 공고)</small>']
+                                : ['세포독성 항암: 수술 전·후 합쳐 <b>4주기</b>까지 급여 <small>(심평원 공고)</small>', '키트루다 수술 전·후: 수술 전 <b>12주(4회)</b> + 수술 후 <b>39주(13회)</b> = 약 1년 · 전액본인부담 <small>(허가사항·심평원 공고)</small>', '타그리소 수술 후 보조: 재발 전까지 하루 1정, <b>3년</b>을 넘는 기간은 연구되지 않음 · 전액본인부담 <small>(허가사항)</small>', '티쎈트릭 수술 후 보조(PD-L1 ≥50%): <b>12개월</b> 급여 <small>(심평원 공고)</small>'];
+                            steps.push({ tag: '진단', title: '폐암 병기와 치료 기간', text: l4 ? '<b>4기(전이)</b> 비소세포폐암은 유전자 검사(EGFR·ALK·PD-L1) 결과에 맞춰 <b>표적항암제</b>나 <b>면역항암제</b>로 전신 치료를 합니다. 4기 1차 치료의 타그리소·키트루다는 <b>급여</b>라 산정특례로 본인부담 <b>5%</b>입니다.' : '수술할 수 있는 비소세포폐암은 <b>선항암</b> → <b>수술</b> → <b>후항암</b> 순서로 치료합니다. 세포독성 항암제는 <b>급여</b>(산정특례 본인 5%)지만, 수술 전·후에 쓰는 <b>키트루다</b>와 수술 후 <b>타그리소</b>는 허가는 있어도 급여 공고에 없어 약값을 <b>전액본인부담</b>합니다.', money: [], extra: `<div class="nv-per"><b>표준치료 기간</b><ul>${PER.map(x => `<li>${x}</li>`).join('')}</ul></div>`, extraTxt: PER.map(x => '· ' + x.replace(/<[^>]+>/g, '')) });
+                        }
                         /* 암추가보장(치료당) 주사제: 선항암 4회 + 후항암 나머지로 나눠 보여 준다(금액은 실제 합산을 비율로 나눔) */
                         let injPre = null, injPost = null, injN = 0, injPreN = 0, injPostN = 0;
                         if (inj) {
@@ -2345,28 +2361,28 @@
                         }
                         if (drug || inj || oral || g('c3')) {
                             const m = [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), injPre, take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad')].filter(Boolean);
-                            let t = '암 진단 후 수술 전에 암 크기를 줄이고 눈에 보이지 않는 미세전이를 없애기 위해 <b>선항암 치료</b>를 시작합니다(3주에 1번, 3~4회). 기본 세포독성 항암제는 산정특례(본인 5%) 급여이고, 면역항암제(키트루다)를 함께 쓰면 회당 300만~400만 원 수준을 <b>전액 본인부담</b>합니다.';
+                            let t = '암 진단 후 수술 전에 암 크기를 줄이고 눈에 보이지 않는 미세전이를 없애기 위해 <b>선항암 치료</b>를 시작합니다(3주에 1번, 3~4회). 기본 세포독성 항암제(예: 페메트렉시드+시스플라틴)는 <b>급여</b>로 산정특례 본인부담 <b>5%</b>입니다(심평원 공고: 선행+보조 합쳐 4주기까지). 면역항암제 <b>키트루다</b>를 함께 쓰면 회당 <b>4,201,112원</b>(100mg 2병)이고, 수술 전·후 키트루다는 허가는 있지만 급여 공고에 없어 약값을 <b>전액본인부담</b>합니다.';
                             if (drug) t += ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
                             if (g('c5')) t += ' 4기(전이)로 진단되어 <b>4기 항암약물치료</b> 보험금이 함께 지급되며, 일반 항암 약물치료도 자동 포함됩니다.';
                             if (inj) t += ` 면역항암제 <b>키트루다</b>(주사제)를 3주에 1번씩 맞는 것으로 보면, 선항암에서는 키트루다를 <b>${injPreN}회</b> 사용${injPostN > 0 ? `(후항암 <b>${injPostN}회</b>와 합하면 합계 <b>${injN}회</b>)` : ''}하며, 암추가보장(치료당)은 ${ptUnitTxt(inj)}입니다. 선항암 ${injPreN}회분이 이 단계에 표시됩니다${injPostN > 0 ? '(나머지는 후항암 단계)' : ''}.`;
                             if (oral) t += ' 경구 표적항암제 <b>타그리소(주사제 외)</b>는 선항암이 아니라 수술 후 <b>후항암</b>에서 사용하므로, 치료당 담보(<b>연간 1회</b>)는 후항암 단계에 표시합니다.';
                             if (g('c3')) t += ` 수술 전 종양을 줄이기 위해 항암과 방사선을 함께 시행(동시 항암방사선)하며, 건강보험이 되지 않는 <b>비급여 양성자·중입자 치료</b>를 받으면 항암 방사선치료 보험금(연 1회)${g('pt_c_rad') ? `과 치료당 방사선 ${ptCount(g('pt_c_rad'))}회분(주 5회 기준 약 6주)` : ''}이 지급됩니다.`;
-                            steps.push({ tag: '선항암', title: '수술 전 항암 치료' + (g('c3') ? ' · 방사선' : ''), text: t, money: m });
+                            steps.push({ tag: '선항암', title: '수술 전 항암 치료' + (g('c3') ? ' · 방사선' : ''), text: t, money: m, cost: [costOf('lchemo', lni)].concat(inj ? [costOf(l4 ? 'k4' : 'kNeo', lni)] : []), costBoth: true });
                         }
                         if (g('c1')) {
                             steps.push({ tag: '수술', title: '다빈치 로봇수술 (폐엽절제술)', text: '암이 있는 폐엽과 주변 림프절을 정밀하게 절제하는 <b>다빈치 로봇수술</b>을 1회 시행합니다(입원 5~10일). 기본 수술비는 급여지만 로봇 사용료 1,000만~1,300만 원은 <b>비급여</b>여서 총 1,200만~1,500만 원 수준이 듭니다. 수술은 보통 1회이므로 <b>암 수술비(회당)</b>와 상급종합병원의 <b>질병 비급여 수술비</b>가 지급됩니다.', money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급) · 회당')].filter(Boolean) });
                         }
                         if (g('c4')) steps.push({ tag: '입원', title: '수술 후 중환자실', text: '큰 수술 직후 상태를 지켜보기 위해 종합병원 <b>중환자실</b>에 입원하면 중환자실 보험금(연 1회)이 지급됩니다.', money: [take('c4', '종합병원 중환자실 · 연 1회')] });
                         if (drug || inj || oral) {
-                            steps.push({ tag: '후항암', title: '수술 후 보조 항암 (재발 방지)', text: '수술 후 떼어낸 조직을 검사해 맞는 약을 고르고, 숨어 있는 암세포를 없애기 위해 <b>후항암</b>을 이어갑니다. ' + ((oral && inj) ? `수술 후 주사 항암을 <b>${injPostN}회</b>(3주에 1번) 맞고, 조직검사에서 <b>EGFR 변이</b>가 확인되어 이어서 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다). 암추가보장(치료당)은 후항암 주사 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급되며, 타그리소를 계속 먹는 <b>2·3년 차</b>에도 주사제 외가 해마다 1회씩 지급됩니다.` : '기본 세포독성 항암제 4회(급여) 후 ' + (oral ? '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다).' : '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 <b>3주에 1번, 1년간 16~17회</b> 맞습니다(1년 5,000만~9,500만 원, 비급여).')) + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 위 금액에 포함됩니다.' + (injPost && !(oral && inj) ? ` 암추가보장(치료당)은 후항암 주사제 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})이 지급됩니다(선항암 ${injPreN}회 + 후항암 ${injPostN}회 = 합계 ${injN}회).` : '') + (oral && !inj ? ` 암추가보장(치료당)은 주사제 외라 <b>연간 1회</b>만 지급됩니다(${ptUnitTxt(oral, '연 1회')}).` : ''), money: [injPost, take('pt_c_oral', `암추가 약물(주사제 외·타그리소) · ${fmt(ptUnit(oral))}만×1회(연 1회)`)].filter(Boolean) });
+                            steps.push({ tag: '후항암', title: '수술 후 보조 항암 (재발 방지)', text: '수술 후 떼어낸 조직을 검사해 맞는 약을 고르고, 숨어 있는 암세포를 없애기 위해 <b>후항암</b>을 이어갑니다. ' + ((oral && inj) ? `수술 후 주사 항암을 <b>${injPostN}회</b>(3주에 1번) 맞고, 조직검사에서 <b>EGFR 변이</b>가 확인되어 이어서 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 한 달 30정 <b>5,703,240원</b>을 <b>전액본인부담</b>하며, 4기 전이성 폐암 1차의 타그리소는 급여라 본인부담 5%입니다). 암추가보장(치료당)은 후항암 주사 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급되며, 타그리소를 계속 먹는 <b>2·3년 차</b>에도 주사제 외가 해마다 1회씩 지급됩니다.` : '기본 세포독성 항암제 4회(급여) 후 ' + (oral ? '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소를 매일 3년</b> 복용합니다(수술 후 보조요법은 한 달 30정 <b>5,703,240원</b>을 <b>전액본인부담</b>하며, 4기 전이성 폐암 1차의 타그리소는 급여라 본인부담 5%입니다).' : '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 수술 후 <b>3주에 1번, 39주(13회)</b> 맞습니다(13회 <b>54,614,456원</b>, 급여 공고 밖이라 <b>전액본인부담</b>). PD-L1 ≥50%이고 EGFR·ALK 변이가 없으면 수술 후 <b>티쎈트릭 12개월</b>은 <b>급여</b>로 쓸 수 있습니다.')) + ' 같은 해의 항암 약물치료 보험금은 연 1회이므로 위 금액에 포함됩니다.' + (injPost && !(oral && inj) ? ` 암추가보장(치료당)은 후항암 주사제 <b>${injPostN}회</b>분(${ptUnitTxt(inj)})이 지급됩니다(선항암 ${injPreN}회 + 후항암 ${injPostN}회 = 합계 ${injN}회).` : '') + (oral && !inj ? ` 암추가보장(치료당)은 주사제 외라 <b>연간 1회</b>만 지급됩니다(${ptUnitTxt(oral, '연 1회')}).` : ''), money: [injPost, take('pt_c_oral', `암추가 약물(주사제 외·타그리소) · ${fmt(ptUnit(oral))}만×1회(연 1회)`)].filter(Boolean), cost: l4 ? [inj ? costOf('k4', lni) : null, oral ? costOf('tag4', lni) : null].filter(Boolean) : [inj ? costOf('kAdj', lni, oral ? injPostN : 0) : null, oral ? costOf('tagAdj', lni) : null, !inj && !oral ? costOf('atezo', lni) : null].filter(Boolean), costBoth: !!(inj && oral) });
                         }
                     } else {
                         if (drug || inj || oral) {
                             const isOral = !!oral && !inj;
-                            const ktT = '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 3주에 1번씩 맞으며, 1년에 약 16~17회 투여합니다(1년 5,000만~9,500만 원, 비급여). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다' + (inj ? `(${ptUnitTxt(inj)} × ${ptCount(inj)}회)` : '') + '.';
-                            const tgT = '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>이며, 4기 전이성 폐암의 타그리소는 산정특례가 적용되어 본인부담 5%입니다). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다' + (oral ? `(${ptUnitTxt(oral, '연 1회')})` : '') + '.';
-                            const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + ((oral && inj) ? `주사 항암 <b>${ptCount(inj)}회</b>를 맞은 뒤 <b>EGFR 변이</b>로 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 월 600만~680만 원 <b>전액 본인부담</b>). 치료당 담보는 주사 ${ptCount(inj)}회분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급됩니다.` : isOral ? tgT : ktT) + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
-                            steps.push({ tag: '후항암', title: '후항암 치료 (계속)', text: t, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), ktLbl(take('pt_c_inj')), ktLbl(take('pt_c_oral'))].filter(Boolean) });
+                            const ktT = '<b>PD-L1 양성</b>이면 면역항암제 <b>키트루다</b>를 3주에 1번씩 맞으며, 1년에 약 17회 투여합니다(17회 <b>71,418,904원</b>; ' + (l4 ? '4기 1차는 <b>급여</b>라 본인부담 5% 3,570,945원' : '수술 전·후 사용은 급여 공고 밖이라 <b>전액본인부담</b>') + '). 치료당 담보는 맞은 <b>횟수만큼</b> 지급됩니다' + (inj ? `(${ptUnitTxt(inj)} × ${ptCount(inj)}회)` : '') + '.';
+                            const tgT = '<b>EGFR 변이</b>가 있으면 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 1년 <b>69,389,420원</b>을 <b>전액본인부담</b>하며, 4기 전이성 폐암 1차의 타그리소는 급여라 본인부담 5% 3,469,471원입니다). 치료당 담보는 주사제 외라 <b>연간 1회</b> 지급됩니다' + (oral ? `(${ptUnitTxt(oral, '연 1회')})` : '') + '.';
+                            const t = '앞선 치료에 이어지는 <b>후항암 치료</b>입니다. ' + ((oral && inj) ? `주사 항암 <b>${ptCount(inj)}회</b>를 맞은 뒤 <b>EGFR 변이</b>로 표적항암제 <b>타그리소</b>를 매일 복용하며 수술 후 3년간 이어집니다(수술 후 보조요법은 한 달 30정 <b>5,703,240원</b> <b>전액본인부담</b>). 치료당 담보는 주사 ${ptCount(inj)}회분(${ptUnitTxt(inj)})과 주사제 외(타그리소) <b>연간 1회</b>(${ptUnitTxt(oral, '연 1회')})가 지급됩니다.` : isOral ? tgT : ktT) + ' 항암 약물치료 보험금은 <b>연 1회</b> 지급됩니다.';
+                            steps.push({ tag: '후항암', title: '후항암 치료 (계속)', text: t, money: [take('c5', '항암 약물치료(4기) · 연 1회'), take('c2', '항암 약물치료 · 연 1회'), ktLbl(take('pt_c_inj')), ktLbl(take('pt_c_oral'))].filter(Boolean), cost: [(inj || !oral) ? costOf(l4 ? 'k4' : 'kYear', lni) : null, oral ? costOf(l4 ? 'tag4' : 'tagAdj', lni) : null].filter(Boolean), costBoth: true });
                         }
                         if (g('c1') || g('c3') || g('c4')) {
                             steps.push({ tag: '추가 치료', title: '재발·전이로 추가 치료', text: '재발·전이로 ' + [g('c1') ? '수술' : '', g('c3') ? '방사선(비급여 양성자·중입자 등)' : '', g('c4') ? '중환자실 입원' : ''].filter(Boolean).join(', ') + '을(를) 다시 받는 경우입니다.' + (g('c1') ? ' 수술비는 회당 지급되고 상급종합병원 질병 비급여 수술비가 함께 지급됩니다.' : ''), money: [take('c1', '암 수술비 · 회당'), take('o3', '질병 비급여 수술(상급)'), take('c3', '항암 방사선치료 · 연 1회'), take('pt_c_rad'), take('c4', '종합병원 중환자실')].filter(Boolean) });
@@ -2440,15 +2456,16 @@
         }
         window.buildNarrative = build;
 
-        const NOTE = '※ 직장암 설명은 국가암정보센터 대장암 치료방법·진행단계(2026.8.7 수정, 대한암학회·대한대장항문학회·대한종양내과학회·대한방사선종양학회 참여)·심평원 「암환자에게 처방·투여하는 약제에 대한 공고」(2026.12.1 시행)·약학정보원 보험약가·허가 용법 기준(약값은 체표면적 1.7㎡ 가정)이고, 폐암 표준치료와 뇌·심장 응급치료 흐름을 바탕으로 한 교육용 예시이며, 암 환자의 뇌·심장 위험 수치는 연구마다 대상·기간이 달라 참고용이고, 실제 치료와 보험금 지급은 진단·약관·심사 기준에 따릅니다.';
+        const NOTE = '※ 직장암 설명은 국가암정보센터 대장암 치료방법·진행단계(2026.8.7 수정, 대한암학회·대한대장항문학회·대한종양내과학회·대한방사선종양학회 참여)·심평원 「암환자에게 처방·투여하는 약제에 대한 공고」(2026.12.1 시행)·약학정보원 보험약가·허가 용법 기준(약값은 체표면적 1.7㎡ 가정, 폐암 약값·급여 구분도 같은 출처)이고, 폐암 표준치료와 뇌·심장 응급치료 흐름을 바탕으로 한 교육용 예시이며, 암 환자의 뇌·심장 위험 수치는 연구마다 대상·기간이 달라 참고용이고, 실제 치료와 보험금 지급은 진단·약관·심사 기준에 따릅니다.';
         window.NARR_NOTE = NOTE;
-        function costHtml(cs) {   // 횟수 × 금액 = 합계 (약값만)
+        function costHtml(cs, both) {   // 횟수 × 금액 = 합계 (약값만) · both: 함께 쓰는 약(합계 표시) / 아니면 '또는'
             if (!cs || !cs.length) return '';
+            const sumT = cs.reduce((a, c) => a + c.tot, 0), sumS = cs.reduce((a, c) => a + (c.pay === 'full' ? c.tot : c.self5), 0);
             const w = v => Math.round(v).toLocaleString('ko-KR') + '원';
-            return `<div class="nv-cost"><div class="nv-cost-h">예상 약값 <small>횟수 × 금액 = 합계 · 체표면적 1.7㎡ 기준 · 주사료·검사·입원비 제외</small></div>` + cs.map((c, i) => `${cs.length > 1 ? `<div class="nv-cost-or">${i ? '또는' : ''}</div>` : ''}<div class="nv-cost-r"><div class="nm">${c.name}<span class="ins">${c.insu}</span></div>
-                <div class="eq"><b>${c.n}${c.name.startsWith('카페시타빈') ? '일' : c.name.startsWith('키트루다') ? '회' : '주기'}</b> × <b>${w(c.u)}</b> = <b class="tot">${w(c.tot)}</b></div>
+            return `<div class="nv-cost"><div class="nv-cost-h">예상 약값 <small>횟수 × 금액 = 합계 · 체표면적 1.7㎡ 기준 · 주사료·검사·입원비 제외</small></div>` + cs.map((c, i) => `${cs.length > 1 ? `<div class="nv-cost-or">${i ? (both ? '함께' : '또는') : ''}</div>` : ''}<div class="nv-cost-r"><div class="nm">${c.name}<span class="ins">${c.insu}</span></div>
+                <div class="eq"><b>${c.n}${c.unit || '회'}</b> × <b>${w(c.u)}</b> = <b class="tot">${w(c.tot)}</b></div>
                 <div class="sub">${c.unitTxt}<br>${c.basis}</div>
-                <div class="pay"><span>급여 본인부담 5% <b>${w(c.self5)}</b></span>${c.ni ? `<span class="full">공고 대상 밖 사용 시 전액본인부담 <b>${w(c.tot)}</b></span>` : ''}</div></div>`).join('') + `</div>`;
+                <div class="pay">${c.pay === 'full' ? `<span class="full">전액본인부담(급여 공고 밖, 허가 범위 내) <b>${w(c.tot)}</b></span>` : `<span>급여 본인부담 5% <b>${w(c.self5)}</b></span>${c.ni ? `<span class="full">공고 대상 밖 사용 시 전액본인부담 <b>${w(c.tot)}</b></span>` : ''}`}</div></div>`).join('') + (both && cs.length > 1 ? `<div class="nv-cost-sum">이 단계 약값 합계 <b>${w(sumT)}</b> · 환자 부담 <b class="me">${w(sumS)}</b></div>` : '') + `</div>`;
         }
         window.costHtml = costHtml;
         function moneyHtml(m) {
@@ -2458,7 +2475,7 @@
             const n = build();
             if (!n.length) return '<div class="nv-empty">선택한 담보가 없습니다. 담보를 선택하면 연차별 설명이 나옵니다.</div>';
             return n.map(c => `<div class="nv-card"><div class="nv-h"><b>${c.label}</b><span>합계 ${fmt(c.total)}만 원</span></div>` + (c.by && c.by.length ? `<div class="nv-by">${c.by.map(b => `<span><em>${b[0]}</em> ${fmt(b[1])}만</span>`).join('')}</div>` : '') +
-                c.steps.map((s, k) => `<div class="nv-step"><div class="nv-t"><i>${k + 1}</i><em>${s.tag}</em>${s.title}</div><p>${s.text}</p>${s.extra || ''}${costHtml(s.cost)}${s.money.length ? '<ul>' + s.money.map(moneyHtml).join('') + '</ul>' : ''}</div>`).join('') +
+                c.steps.map((s, k) => `<div class="nv-step"><div class="nv-t"><i>${k + 1}</i><em>${s.tag}</em>${s.title}</div><p>${s.text}</p>${s.extra || ''}${costHtml(s.cost, s.costBoth)}${s.money.length ? '<ul>' + s.money.map(moneyHtml).join('') + '</ul>' : ''}</div>`).join('') +
                 '</div>').join('') + `<div class="nv-note">${NOTE}</div>`;
         };
         // 캔버스용(결과 그림): 줄바꿈 처리된 텍스트 배치
@@ -2476,7 +2493,7 @@
                     add('step', `${k + 1}. [${s.tag}] ${s.title}`, F(800, 22), '#C94F0A', 36);
                     wrap(strip(s.text), F(500, 20), W - 30 * K).forEach(l => add('text', l, F(500, 20), '#334155', 31, { indent: 14 * K }));
                     (s.extraTxt || []).forEach(x => wrap(x, F(600, 19), W - 40 * K).forEach(l => add('text', l, F(600, 19), '#1A2744', 29, { indent: 20 * K })));
-                    (s.cost || []).forEach(c => { const w = v => Math.round(v).toLocaleString('ko-KR') + '원'; add('money', `▸ ${c.name}: ${c.n} × ${w(c.u)} = ${w(c.tot)} (급여 본인 5% ${w(c.self5)}${c.ni ? ' / 공고 밖 전액 ' + w(c.tot) : ''})`, F(800, 19), '#0f766e', 30, { indent: 14 * K }); });
+                    (s.cost || []).forEach(c => { const w = v => Math.round(v).toLocaleString('ko-KR') + '원'; add('money', `▸ ${c.name}: ${c.n}${c.unit || '회'} × ${w(c.u)} = ${w(c.tot)} (${c.pay === 'full' ? '전액본인부담 ' + w(c.tot) : '급여 본인 5% ' + w(c.self5) + (c.ni ? ' / 공고 밖 전액 ' + w(c.tot) : '')})`, F(800, 19), '#0f766e', 30, { indent: 14 * K }); });
                     s.money.forEach(m => add('money', `· ${m.label}  ${fmt(m.amount)}만 원${m.note ? ' (' + m.note + ')' : ''}`, F(800, 20), '#e65c00', 31, { indent: 14 * K }));
                     h += 8 * K;
                 });
