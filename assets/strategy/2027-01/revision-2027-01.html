@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현대해상 2027년 1월 장기보험 전면개정 상세 안내</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      padding: 24px 0 48px 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #cbd5e1;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 안내 바 (인쇄 시 숨김) */
+    .toolbar {
+      width: 1280px;
+      max-width: 96vw;
+      margin: 0 auto 20px auto;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 24px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+    .toolbar h2 { font-size: 18px; font-weight: 700; }
+    .toolbar .actions { display: flex; gap: 10px; }
+    .toolbar button {
+      background: #ea580c;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toolbar button:hover { background: #c2410c; }
+    .toolbar button.secondary { background: #334155; }
+    .toolbar button.secondary:hover { background: #475569; }
+
+    /* 슬라이드 공통 컨테이너 (16:9 고정 비율, 시안성 강화) */
+    .slide-container {
+      width: 1280px;
+      min-height: 720px;
+      margin: 0 auto 28px auto;
+      overflow: hidden;
+      box-sizing: border-box;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      position: relative;
+    }
+
+    /* 표 시안성 대폭 강화 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      font-size: 17px;
+    }
+    td {
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      vertical-align: middle;
+      line-height: 1.55;
+      font-size: 16.5px;
+    }
+    .center { text-align: center; }
+    .highlight-cell { background: #fff7ed; color: #c2410c; font-weight: 700; }
+    .tag-orange { background: #ffedd5; color: #c2410c; padding: 3px 8px; border-radius: 4px; font-weight: 700; }
+
+    /* 인쇄 / PDF 저장 최적화 */
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .slide-container {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        width: 1280px;
+        height: 720px;
+      }
+    }
+    @media (max-width: 1320px) {
+      .slide-container {
+        width: 96vw;
+        height: auto;
+        min-height: 600px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 편의 바 -->
+  <div class="toolbar">
+    <h2><i class="fa-solid fa-file-powerpoint" style="color:#f97316;margin-right:8px;"></i>현대해상 2027년 1월 장기보험 전면개정 상세 안내 (고시안성 버전 · 총 25슬라이드)</h2>
+    <div class="actions">
+      <button class="secondary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"><i class="fa-solid fa-arrow-up"></i> 맨 위로</button>
+      <button onclick="window.print()"><i class="fa-solid fa-print"></i> PDF 저장 / 인쇄</button>
+    </div>
+  </div>
+
+  <!-- Slide 1: Cover (Dark) -->
+  <div class="slide-container" id="slide1" style="background:#0f172a;padding:72px 84px;display:flex;flex-direction:column;justify-content:center;">
+    <p style="font-size:22px;font-weight:700;color:#f97316;margin:0 0 20px 0;">2027년 1월 장기보험 전면개정 상세 안내</p>
+    <h1 style="font-size:58px;font-weight:900;color:#f8fafc;margin:0 0 28px 0;line-height:1.25;">
+      현대해상 2027년 1월<br>장기보험 전면개정
+    </h1>
+    <p style="font-size:24px;color:#e2e8f0;margin:0 0 40px 0;line-height:1.6;max-width:960px;">
+      원본 p.12~39 상세 재구성 · 보장한도 가이드라인(p.17/18 분리) · 하이브리드 간병인(3사 비교)<br>
+      간편보험(新 3.10.10·내삶엔) · 플러스케어 확대 · 카티라이프·운전자 신담보 · 판매중지 담보
+    </p>
+    <div style="width:100px;height:6px;background:#f97316;"></div>
+  </div>
+
+  <!-- Slide 2: 개정 대상 및 주요내용 요약 (p.13~14) -->
+  <div class="slide-container" id="slide2" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">1. 27.1월 장기보험 상품개정 개요</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.12~14 (예정일: 27년 1월 1일)</p>
+    </div>
+    <table style="margin-bottom:22px;">
+      <thead>
+        <tr>
+          <th style="width:24%;">구분</th>
+          <th style="width:16%;">대상 건수</th>
+          <th style="width:60%;">세부 내역</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;">개정(개발) 대상 상품</td>
+          <td class="center highlight-cell" style="font-size:19px;">44종</td>
+          <td>대면채널 29종 / TM채널 1종 / 방카슈랑스채널 2종 / 온라인 채널 12종</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">회사사업방법서</td>
+          <td class="center">1종</td>
+          <td>보험업감독업무 시행세칙 변경사항 반영</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">독립 특약</td>
+          <td class="center">9종</td>
+          <td>보장특약 2종, 제도특약 7종</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">판매중지</td>
+          <td class="center">1종</td>
+          <td>(무)현대해상케어더블암치매보험(세만기형)</td>
+        </tr>
+      </tbody>
+    </table>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">핵심 변경 영역</th>
+          <th style="width:76%;">주요 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">기초율 · 제도 변경</td>
+          <td>적용이율(3.0%/2.9%/2.7%·2.5%)·손해조사비율(5.5%) 변경 없음 / <b>2027년 최적가정 해지율 반영</b> / 판매수수료 제도 개편에 따른 사업비율 조정</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">공통 변경사항</td>
+          <td>평균공시이율 25bp 인하(<b>2.5% → 2.25%</b>), 시행세칙·감독원 제도개선 반영, 특별약관 정비, 방카 지정대리청구서비스 개선</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">상품별 핵심 개정</td>
+          <td>간병인·치매 신담보 개발, 플러스케어 확대, (간편) 新3.10.10 출시·내삶엔 고지정비·무사고 전환 삭제, (운전자) 상해·관절·운전비용 전용 보장 신설</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 3: 적용해지율 및 보장금액한도 가이드라인 (p.15~16) -->
+  <div class="slide-container" id="slide3" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">2. 적용해지율 변경 및 보장한도 가이드라인 개정</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.15~16</p>
+    </div>
+    <div style="display:flex;gap:26px;flex-grow:1;">
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:24px;display:flex;flex-direction:column;">
+        <h3 style="font-size:23px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">
+          <i class="fa-solid fa-percent" style="color:#ea580c;margin-right:8px;"></i>적용해지율 변경 (최적해지율)
+        </h3>
+        <p style="font-size:17px;color:#334155;margin:0 0 18px 0;line-height:1.6;">
+          금감원 「해지율 산출 및 적용에 관한 모범규준」 및 당사 최적가정위원회규정에 의거하여 2027년 최적해지율을 기준으로 손익을 고려해 합리적 설정
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>상품군</th>
+              <th>변경(안)</th>
+              <th>보험료 효과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;">무해지</td>
+              <td>어린이Q, 굿앤굿스타, 암, 종합보험(간편)</td>
+              <td class="center highlight-cell">세만기 -0.1~-0.3%</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;">저해지</td>
+              <td>간병치매, 굿앤굿스타 (기준 현행 동일)</td>
+              <td class="center highlight-cell">연만기 -0.1~-0.2%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="flex:1.15;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:24px;display:flex;flex-direction:column;">
+        <h3 style="font-size:23px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">
+          <i class="fa-solid fa-scale-balanced" style="color:#1d4ed8;margin-right:8px;"></i>보장금액한도 산정 가이드라인 개정
+        </h3>
+        <ul style="font-size:18px;color:#1e293b;line-height:1.75;padding-left:22px;">
+          <li><b>개요:</b> 2025년 기 시행 가이드라인의 적용대상 확대 (실제 평균치료비용 고려 가입금액 변경 검토 중)</li>
+          <li><b>27.1월 변경 내용:</b> [현행] 입원/통원/간병 1일당 보장특약 → [변경] <span class="tag-orange">입원/통원/간병 발생 특약(중환자실입원 등)</span></li>
+          <li><b>27.1월 영향:</b> 중환자실 입원 발생 특약을 판매 중인 '주요치료통합보장', '심뇌혈관주요치료비', '암주요치료비' 內 <b>보장한도 축소 예정</b></li>
+          <li><b>27.4월 시행 예정:</b> 중증 외 수술·치료·검사 정액담보 보장금액한도 설정 → 중증·비중증 혼재 담보(심뇌혈관질환 등)를 중증과 비중증으로 분리 재편</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: 보장한도 가이드라인 변경 체계 (원본 p.17 단독 분리) -->
+  <div class="slide-container" id="slide4" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">3. 보장한도 가이드라인 체계 (기존 vs 변경 예정)</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.17</p>
+    </div>
+    <p style="font-size:19px;color:#1e293b;margin:0 0 20px 0;">
+      <b>27.1월</b>에는 중환자실 입원 보장 관리가 강화되며, <b>27.4월</b>에는 중증 外 수술·치료·검사 정액담보의 한도 관리가 전면 적용됩니다.
+    </p>
+    <table style="margin-bottom:26px;">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width:12%;background:#0f172a;font-size:18px;">구분</th>
+          <th colspan="7" style="background:#334155;font-size:18px;">기존 ('25.1월)</th>
+          <th colspan="7" style="background:#ea580c;font-size:18px;">변경 예정 ('27.1월~ / '27.4월~)</th>
+        </tr>
+        <tr>
+          <th style="width:6%;background:#475569;font-size:15px;">진단</th>
+          <th style="width:6%;background:#475569;font-size:15px;">수술</th>
+          <th style="width:6%;background:#475569;font-size:15px;">치료</th>
+          <th style="width:6%;background:#475569;font-size:15px;">검사</th>
+          <th style="width:6.5%;background:#475569;font-size:15px;">일당</th>
+          <th style="width:6.5%;background:#475569;font-size:15px;">통원</th>
+          <th style="width:6.5%;background:#475569;font-size:15px;">간병</th>
+          <th style="width:6%;background:#c2410c;font-size:15px;">진단</th>
+          <th style="width:6%;background:#c2410c;font-size:15px;">수술</th>
+          <th style="width:6%;background:#c2410c;font-size:15px;">치료</th>
+          <th style="width:6%;background:#c2410c;font-size:15px;">검사</th>
+          <th style="width:6.5%;background:#c2410c;font-size:15px;">일당</th>
+          <th style="width:6.5%;background:#c2410c;font-size:15px;">통원</th>
+          <th style="width:6.5%;background:#c2410c;font-size:15px;">간병</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;background:#f1f5f9;font-size:17px;">경증*</td>
+          <td class="center">관리</td>
+          <td class="center">관리</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center" rowspan="3" colspan="3" style="background:#f8fafc;font-weight:700;color:#334155;font-size:18px;">합산<br>관리</td>
+          <td class="center">관리</td>
+          <td class="center">관리</td>
+          <td class="center highlight-cell">관리</td>
+          <td class="center highlight-cell">관리</td>
+          <td class="center" rowspan="3" colspan="3" style="background:#fff7ed;font-weight:700;color:#c2410c;font-size:17px;">합산 관리<br><span style="font-size:15px;">(*중환자실<br>보장 강화)</span></td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;background:#f1f5f9;font-size:17px;">비경증**</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center highlight-cell">관리</td>
+          <td class="center highlight-cell">관리</td>
+          <td class="center highlight-cell">관리</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;background:#f1f5f9;font-size:17px;">중증***</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+          <td class="center">자율</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="display:flex;gap:24px;">
+      <div style="flex:1;background:#f8fafc;border-left:6px solid #0f172a;padding:20px 24px;border-radius:6px;">
+        <h4 style="font-size:21px;font-weight:700;color:#0f172a;margin:0 0 8px 0;">[27.1월 변경사항] 중환자실 보장 적용</h4>
+        <p style="font-size:17px;color:#334155;margin:0;line-height:1.55;">
+          입원·통원·간병의 1일당 보장특약에 더해 <b>중환자실 입원 발생 특약</b>까지 합산 관리 대상으로 확대
+        </p>
+      </div>
+      <div style="flex:1;background:#fff7ed;border-left:6px solid #ea580c;padding:20px 24px;border-radius:6px;">
+        <h4 style="font-size:21px;font-weight:700;color:#c2410c;margin:0 0 8px 0;">[27.4월 변경사항] 중증 外 수술·치료·검사 한도관리</h4>
+        <p style="font-size:17px;color:#334155;margin:0;line-height:1.55;">
+          중증의 상해·질병을 제외한 <b>수술·치료·검사 정액담보</b>에 보장금액한도 설정 및 변경 적용
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: 심장질환 분류 및 약관 [별표105] (원본 p.18 단독 분리) -->
+  <div class="slide-container" id="slide5" style="background:#f8fafc;padding:40px 52px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:10px;margin-bottom:16px;">
+      <h2 style="font-size:32px;font-weight:900;color:#0f172a;margin:0;">3-2. 심장질환 산정특례 vs 약관 [별표105] 분류표</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.18</p>
+    </div>
+    <p style="font-size:17px;color:#c2410c;background:#fff7ed;border-left:5px solid #ea580c;padding:10px 16px;margin:0 0 14px 0;">
+      <b>중증 / 비중증(경증+비경증) 담보 구분 판매</b> | <b>산정특례 미보장 코드:</b> I00 / I02 / I27 / I52 / B37.6 / A39.5
+    </p>
+    <div style="display:flex;gap:20px;flex-grow:1;">
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:16px;">
+        <h3 style="font-size:19px;font-weight:700;color:#0f172a;margin:0 0 8px 0;">[현행] 산정특례 심장질환 상병</h3>
+        <table>
+          <thead><tr><th style="font-size:16px;padding:8px;">상병명 (상병코드)</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:15px;padding:7px 10px;">가. 심장의 양성 신생물(D15.1) / 나. 심장 침범 류마티스열(I01)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">다. 만성 류마티스심장질환(I05~I09)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">라. 허혈심장질환(I20~I25)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">마. 폐성 심장병 및 폐순환의 질환(I26, I28)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">바. 기타 형태의 심장병(I30~I51)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">사. 대동맥 죽상경화증(I70.0) / 아. 대동맥동맥류·박리(I71)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">자. 동맥·세동맥·모세혈관 장애(I79.0, I79.1)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">차. 대동맥궁증후군(M31.4) / 카. 순환계통 선천기형(Q20~Q25)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">타. 대정맥혈관 선천기형(Q26.0, Q26.4, Q26.8, Q26.9)</td></tr>
+            <tr><td style="font-size:15px;padding:7px 10px;">파. 흉부 혈관의 손상, 심장의 손상(S25~S26)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:16px;">
+        <h3 style="font-size:19px;font-weight:700;color:#c2410c;margin:0 0 8px 0;">[별표105] 약관 中 심장질환 분류표</h3>
+        <p style="font-size:14.5px;color:#334155;margin:0 0 10px 0;line-height:1.5;">
+          ① 약관에서 규정하는 '심장질환'으로 분류되는 질병은 제9차 개정 한국표준질병사인분류(통계청 고시 제2025-299호, 2026.1.1 시행)중 다음에 적은 질병을 말하며, 개정 시 개정 기준에 따라 판단합니다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%;font-size:15px;">번호</th>
+              <th style="width:62%;font-size:15px;">대상이 되는 질병</th>
+              <th style="width:26%;font-size:15px;">분류번호</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="center">1</td><td>급성 류마티스열</td><td class="center">I00-I02</td></tr>
+            <tr><td class="center">2</td><td>만성 류마티스심장질환</td><td class="center">I05-I09</td></tr>
+            <tr><td class="center">3</td><td>허혈성 심장질환</td><td class="center">I20-I25</td></tr>
+            <tr><td class="center">4</td><td>폐성 심장병 및 폐순환의 질환</td><td class="center">I26-I28</td></tr>
+            <tr><td class="center">5</td><td>기타 형태의 심장병</td><td class="center">I30-I52</td></tr>
+            <tr><td class="center">6</td><td>칸디다심내막염</td><td class="center">B37.6</td></tr>
+            <tr><td class="center">7</td><td>수막알균성 심장병</td><td class="center">A39.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: 주요 상품 개정 사항 & 하이패스(2Q할인) 확대 (p.19~20) -->
+  <div class="slide-container" id="slide6" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">4. 주력상품 신규담보 · 부가서비스 · 하이패스(2Q할인)</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.19~20</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px;flex-grow:1;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%;">구분</th>
+            <th style="width:76%;">세부 내용</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:700;">신규 담보 개발</td>
+            <td>
+              • <b>간병인지원(간병인사용선택형)일당</b>: 간병인 현물(지원) 또는 현금(사용) 선택형<br>
+              • <b>카티라이프수술</b>: 관절치료 관련 신의료기술 보장 ('근골격계주요치료비' 內 복합담보 신설)
+            </td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;">부가서비스 신설·확대</td>
+            <td>
+              • '인생의품격' 운영 중인 <b>플러스케어</b> 혜택 강화 및 대상 확대<br>
+              • 대상 질병 확대(근골격계질환 추가) 및 가정케어서비스(요양보호사) 추가<br>
+              • 적용대상 상품: 퍼펙트, 내삶엔, 3.10.10, 스타, 1540, 인생의품격
+            </td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;">할인제도 확대</td>
+            <td>• <b>2Q-PASS</b> 대상자 초년도 / 2차년도 <b>10% 할인제도</b> 적용대상 상품 확대</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:22px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">
+          <i class="fa-solid fa-tags" style="color:#ea580c;margin-right:8px;"></i>하이패스(2Q할인) 확대 시행 내역
+        </h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">구분</th>
+              <th style="width:34%;">할인 내용</th>
+              <th style="width:18%;">~26.12월</th>
+              <th style="width:24%;">27.01월~</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center" style="font-weight:700;">HI-PASS (2Q할인)</td>
+              <td class="center">[2Q 대상] 2년간 보험료 <b>10% 할인</b></td>
+              <td class="center">퍼펙트</td>
+              <td class="center highlight-cell">퍼펙트, 굿앤굿스타, 굿앤굿1540</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: [신담보] 하이브리드 간병인 개요 및 현물 vs 현금 (p.21) -->
+  <div class="slide-container" id="slide7" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">5. 하이브리드형 간병인 신담보 세부 구조</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.21 + 상세설명</p>
+    </div>
+    <p style="font-size:18.5px;color:#1e293b;margin:0 0 18px 0;background:#fff7ed;padding:14px 18px;border-left:5px solid #ea580c;">
+      <b>정식 명칭: 간병인지원(간병인사용선택형)일당</b> (20년 갱신형 / 대상: 퍼펙트, 간편, 스타, 1540 / 입원일당 1~180일 한도)
+    </p>
+    <table style="margin-bottom:18px;">
+      <thead>
+        <tr>
+          <th style="width:18%;">구분</th>
+          <th style="width:41%;">현물 제공 (업체 파견 간병인)</th>
+          <th style="width:41%;">현금 제공 (개인 고용 간병인)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;">병원</td>
+          <td class="center">보장 (O)</td>
+          <td class="center highlight-cell">최대 20만원 (체증형 적용)</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">의원</td>
+          <td class="center">보장 (O)</td>
+          <td class="center highlight-cell">최대 10만원 (병원의 50%)</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">요양병원</td>
+          <td class="center">미보장 (X)</td>
+          <td class="center">최대 5만원</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">간호간병</td>
+          <td class="center">미보장 (X)</td>
+          <td class="center">소액 (가입 선택, 예시 7만원)</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">주요 기준</td>
+          <td>1차년 일당 단가 16.5만원 (연 2.5% 복리 상승)</td>
+          <td>1일 6시간 이상 이용 시 전액 / 6시간 미만 시 50% 지급</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:16px;color:#334155;margin:0;line-height:1.55;">
+      ※ 혜택1: 상황에 따라 <b>사람(현물) / 현금</b> 직접 선택 가능 | 혜택2: 기존 대비 <b>의원급 보장 한도가 병원 보장의 50%(최대 10만원)</b>로 확대<br>
+      ※ 참고: 별첨 세부내용 표에는 현금 지급 시 의원을 '병원과 동일 보장(체증형)'으로 표기한 부분이 있으나, 통합 안내표에서는 병원 보장의 50%(최대 10만원)로 안내됨.
+    </p>
+  </div>
+
+  <!-- Slide 8: 하이브리드 간병인 체증형 구조 & 보험료 비교 (p.22~23) -->
+  <div class="slide-container" id="slide8" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">6. 현금 보장 '체증형' 구조 및 보험료 수준 비교</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.22~23</p>
+    </div>
+    <div style="display:flex;gap:28px;flex-grow:1;">
+      <div style="flex:1.1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:24px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">■ 5년 단위 10%씩 체증 (병원 20만 / 의원 10만 예시)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>경과 기간</th>
+              <th>지급률</th>
+              <th>병원 보장금액</th>
+              <th>의원 보장금액</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center">5년 미만</td>
+              <td class="center">70%</td>
+              <td class="center">14만원</td>
+              <td class="center">7만원</td>
+            </tr>
+            <tr>
+              <td class="center">5년 이상 ~ 10년 미만</td>
+              <td class="center">80%</td>
+              <td class="center">16만원</td>
+              <td class="center">8만원</td>
+            </tr>
+            <tr>
+              <td class="center">10년 이상 ~ 15년 미만</td>
+              <td class="center">90%</td>
+              <td class="center">18만원</td>
+              <td class="center">9만원</td>
+            </tr>
+            <tr>
+              <td class="center" style="font-weight:700;">15년 이상</td>
+              <td class="center highlight-cell">100%</td>
+              <td class="center highlight-cell">20만원</td>
+              <td class="center highlight-cell">10만원</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="flex:1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:24px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">■ 보험료 수준 비교 (남/여 50세 참고)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>담보 구분</th>
+              <th>남자 (50세)</th>
+              <th>여자 (50세)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;color:#ea580c;">간병인 신담보 (하이브리드)</td>
+              <td class="center highlight-cell">22,781원</td>
+              <td class="center highlight-cell">31,335원</td>
+            </tr>
+            <tr>
+              <td>간병인지원 (현물급부)</td>
+              <td class="center">29,138원</td>
+              <td class="center">36,791원</td>
+            </tr>
+            <tr>
+              <td>간병인사용 (현금지급)</td>
+              <td class="center">18,523원</td>
+              <td class="center">24,034원</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:16px;color:#334155;margin:16px 0 0 0;line-height:1.6;">
+          • <b>신담보 기준:</b> 병원(14→20만), 의원(7→10만), 요양병원 5만, 간호간병 7만<br>
+          • <b>간병인사용 기준:</b> 병원(17만), 의원/요양병원(5만), 간호간병 7만<br>
+          • <b>가격 경쟁력:</b> 현물 단독 대비 남 <b>약 21%</b>, 여 <b>약 15%</b> 절감 효과
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: [추가] 주요 손보사 3자 비교 (현대 vs 흥국 vs 기타) -->
+  <div class="slide-container" id="slide9" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #ea580c;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">7. [타사 비교] 주요 손보사 간병인 담보 3자 비교</h2>
+      <p style="font-size:17px;color:#ea580c;font-weight:700;margin:0;">추가 자료 (2026.12 기준)</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%;">구분</th>
+          <th style="width:28%;background:#ea580c;">현대해상 (신담보)</th>
+          <th style="width:27%;">흥국화재 (하이브리드형)</th>
+          <th style="width:27%;">기타 손보사 (삼성·DB·KB·메리츠)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">담보 운영 방식</td>
+          <td class="highlight-cell">하이브리드형 (1개 특약 선택)</td>
+          <td>하이브리드형 (1개 특약 선택)</td>
+          <td>분리형 (지원 vs 사용 별도 가입)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">현금 지급 체증</td>
+          <td class="highlight-cell">체증형 (5년마다 10%↑: 70→100%)</td>
+          <td>일반 정액형 또는 상품별 상이</td>
+          <td>주로 정액형 (일부 별도 체증 특약)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">일반병원 한도</td>
+          <td>현물·현금 최대 <b>20만원</b> (체증형)</td>
+          <td>최대 20만원 수준 (조건별 상이)</td>
+          <td>삼성·KB 등 10만 / DB 등 15~20만</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">의원급 보장</td>
+          <td class="highlight-cell">현물·현금 최대 10만원 (병원의 50%)</td>
+          <td>일반적으로 병원 대비 축소 보장</td>
+          <td>주로 5만원 수준 또는 축소·제외</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">요양 / 간호간병</td>
+          <td>현물(X) / 현금: 요양 5만, 간호 7만</td>
+          <td>현물(X) / 현금: 소액 정액 보장</td>
+          <td>요양 5~6만, 간호 3~7만 별도 구성</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">현물 미이용 시</td>
+          <td class="highlight-cell">현금으로 즉시 전환 선택 가능</td>
+          <td>현금으로 전환 선택 가능</td>
+          <td>현금 전환 불가 (정액 소액 대체)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:15.5px;color:#475569;margin:16px 0 0 0;">
+      ※ 흥국화재 및 타사의 세부 가입 한도와 보험료는 상품 개정 시점·연령·성별에 따라 달라질 수 있으므로, 실제 비교 자료 작성 시 최신 가입설계서 숫자를 최종 대조하시기 바랍니다.
+    </p>
+  </div>
+
+  <!-- Slide 10: [추가] 현대해상 신담보 핵심 차별점 및 현장 체크포인트 -->
+  <div class="slide-container" id="slide10" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #ea580c;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">8. [타사 비교] 핵심 차별점 3가지 및 현장 체크포인트</h2>
+      <p style="font-size:17px;color:#ea580c;font-weight:700;margin:0;">추가 자료</p>
+    </div>
+    <div style="display:flex;gap:26px;flex-grow:1;">
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0;">■ 핵심 차별점 3가지</h3>
+        <div style="background:#f8fafc;border-left:6px solid #0f172a;padding:18px;border-radius:6px;">
+          <h4 style="font-size:19px;font-weight:700;color:#0f172a;margin:0 0 6px 0;">1. 현물·현금 선택권 확보 (흥국화재와 정면 승부)</h4>
+          <p style="font-size:16.5px;color:#334155;margin:0;line-height:1.5;">분리형인 대다수 타사와 달리, 하나의 특약 안에서 상황에 맞게 유연하게 선택하여 보장 공백 최소화.</p>
+        </div>
+        <div style="background:#f8fafc;border-left:6px solid #ea580c;padding:18px;border-radius:6px;">
+          <h4 style="font-size:19px;font-weight:700;color:#ea580c;margin:0 0 6px 0;">2. 체증형 구조 결합으로 가격 경쟁력 확보</h4>
+          <p style="font-size:16.5px;color:#334155;margin:0;line-height:1.5;">현물 단독(남 29,138 / 여 36,791) 대비 남 약 21%, 여 약 15% 저렴한 수준(남 22,781 / 여 31,335)으로 부담 절감.</p>
+        </div>
+        <div style="background:#f8fafc;border-left:6px solid #1d4ed8;padding:18px;border-radius:6px;">
+          <h4 style="font-size:19px;font-weight:700;color:#1d4ed8;margin:0 0 6px 0;">3. 의원급 보장 한도 확대 및 사각지대 보완</h4>
+          <p style="font-size:16.5px;color:#334155;margin:0;line-height:1.5;">기존 5만원 수준에서 병원의 50%(최대 10만원)로 확대하여 중소형 병의원 입원 시 체감 보장 강화.</p>
+        </div>
+      </div>
+      <div style="flex:1;background:#0f172a;color:#f8fafc;border-radius:10px;padding:26px;display:flex;flex-direction:column;gap:18px;">
+        <h3 style="font-size:22px;font-weight:700;color:#f97316;margin:0;">■ 현장 활용 시 체크포인트</h3>
+        <div style="border-bottom:1px solid #334155;padding-bottom:14px;">
+          <p style="font-size:18px;font-weight:700;color:#ffffff;margin:0 0 6px 0;">① 흥국화재와의 직접 비교 포지셔닝</p>
+          <p style="font-size:16.5px;color:#e2e8f0;margin:0;line-height:1.5;">"업계 최초" 표현 대신, <b>"흥국화재와 더불어 선택형을 갖추면서도 5년 체증형으로 초기 보험료를 낮추고 의원급 한도를 10만원으로 키운 후발 보완형"</b>으로 설명.</p>
+        </div>
+        <div style="border-bottom:1px solid #334155;padding-bottom:14px;">
+          <p style="font-size:18px;font-weight:700;color:#ffffff;margin:0 0 6px 0;">② 약관상 의원급 기준 최종 확인</p>
+          <p style="font-size:16.5px;color:#e2e8f0;margin:0;line-height:1.5;">별첨 세부표(병원 동일 체증)와 통합 안내표(병원의 50%, 최대 10만) 간 표기 차이가 있으므로 출시 후 최종 약관 반드시 재확인.</p>
+        </div>
+        <div>
+          <p style="font-size:18px;font-weight:700;color:#ffffff;margin:0 0 6px 0;">③ 타사(분리형) 대비 세일즈 화법</p>
+          <p style="font-size:16.5px;color:#e2e8f0;margin:0;line-height:1.5;"><b>"현물과 현금 두 담보의 장점을 하나로 합치면서 가격은 현물 단독보다 저렴하다"</b>는 논리로 구성.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: 간편보험 개편 - 치매·장기요양 8종 신설 (p.24~25) -->
+  <div class="slide-container" id="slide11" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">9. 간편보험 개편 ① 치매·장기요양 8종 담보 신설</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.24~25</p>
+    </div>
+    <p style="font-size:19px;color:#1e293b;margin:0 0 22px 0;">
+      고지체계 및 상품 라인업 재정비를 통한 <b>수익성 제고</b> 및 <b>치매·장기요양 관련 신규 담보 8종 추가</b>를 통한 상품 경쟁력 강화
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">상품 구분</th>
+          <th style="width:76%;">추가 신설 담보 내역</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;font-size:20px;">新 간편한 3.10.10<br><span style="font-size:16px;color:#475569;">(4종 추가)</span></td>
+          <td style="font-size:18.5px;line-height:1.8;">
+            • <b>파킨슨병진단</b><br>
+            • <b>중증치매산정특례대상</b><br>
+            • <b>치매시설급여지원금</b><br>
+            • <b>치매재가급여지원금</b>
+          </td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;font-size:20px;">내삶엔<br><span style="font-size:16px;color:#475569;">(8종 전체 추가)</span></td>
+          <td style="font-size:18.5px;line-height:1.8;">
+            • 파킨슨병진단 / 중증치매산정특례대상 / 치매시설급여지원금 / 치매재가급여지원금<br>
+            • <b>장기요양(1-5등급 및 인지지원등급, 주야간보호급여)</b><br>
+            • <b>장기요양(1-5등급 및 인지지원등급, 복지용구급여)</b><br>
+            • <b>장기요양(인지지원등급, 주야간보호급여)</b><br>
+            • <b>장기요양(인지지원등급, 복지용구급여)</b>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 12: 간편보험 개편 - 新 3.10.10 중대질환 변경 (p.26~27) -->
+  <div class="slide-container" id="slide12" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">10. 간편보험 개편 ② 新 3.10.10 중대질환 고지 변경</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.26~27</p>
+    </div>
+    <p style="font-size:19px;color:#1e293b;margin:0 0 22px 0;">
+      만성신장질환 관련 일부 역선택 계약 유입 방지 및 기존 상품과의 손익 분리를 위해 <b>중대질병 고지사항에 '투석중인 만성신장질환' 추가</b>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42%;">3.10.10 (변경 전)</th>
+          <th style="width:44%;background:#ea580c;">新 3.10.10 (변경 후)</th>
+          <th style="width:14%;">비고</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. 3개월 이내 소견 여부</td>
+          <td>1. 3개월 이내 소견 여부</td>
+          <td class="center">동일</td>
+        </tr>
+        <tr>
+          <td>2. 10년 이내 입원 또는 수술 여부</td>
+          <td>2. 10년 이내 입원 또는 수술 여부</td>
+          <td class="center">동일</td>
+        </tr>
+        <tr>
+          <td>
+            <b>3-1. 최근 5년 이내 6대질병 진단/입원/수술</b><br>
+            <span style="font-size:15.5px;color:#475569;">*6대질병: 암, 협심증, 심근경색, 심장판막증, 간경화증, 뇌졸중증</span>
+          </td>
+          <td class="highlight-cell">
+            <b>3-1. 최근 5년 이내 7대질병 진단/입원/수술</b><br>
+            <span style="font-size:15.5px;color:#c2410c;">*7대질병: 6대질병 + <b>투석중인 만성신장질환</b></span>
+          </td>
+          <td class="center highlight-cell">변경</td>
+        </tr>
+        <tr>
+          <td>3-2. 최근 10년 이내 3대질병 진단/입원/수술</td>
+          <td>3-2. 최근 10년 이내 3대질병 진단/입원/수술</td>
+          <td class="center">동일</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 13: 간편보험 개편 - 고지유형 축소 및 무사고 전환 삭제 (p.28) -->
+  <div class="slide-container" id="slide13" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:26px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">11. 간편보험 개편 ③ 고지유형 축소 &amp; 무사고 전환 삭제</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.28</p>
+    </div>
+    <div style="display:flex;gap:30px;flex-grow:1;">
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:28px;">
+        <h3 style="font-size:24px;font-weight:700;color:#0f172a;margin:0 0 18px 0;">[변경 전] 0~9년 운영</h3>
+        <ul style="font-size:19px;color:#334155;line-height:1.9;padding-left:22px;">
+          <li>입원·수술 고지기간 <b>0~9년</b> 운영</li>
+          <li>5년 구간 입원·수술 고지기간 상이 종형(10종) 포함</li>
+          <li>9년 고지 종형 운영</li>
+          <li>무사고 계약전환제도 운영</li>
+        </ul>
+      </div>
+      <div style="flex:1;background:#fff7ed;border:2px solid #ea580c;border-radius:10px;padding:28px;">
+        <h3 style="font-size:24px;font-weight:700;color:#c2410c;margin:0 0 18px 0;">[변경 후] 최장 8년형 운영</h3>
+        <ul style="font-size:19px;color:#0f172a;line-height:1.9;padding-left:22px;">
+          <li><b>① 5년 구간 입원·수술 고지종형(10종) 삭제</b></li>
+          <li><b>② 9년 고지종형 삭제</b> → 0~8년 입원·수술 동일 종형만 운영</li>
+          <li><b>③ 무사고 계약전환제도 삭제</b> (적정 위험보험료 확보 및 손익 안정성 제고)</li>
+          <li>상반기 內 경증질환 등 간편종합보험 개정 예정</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 14: 플러스케어 부가서비스 비교표 (p.29 + 추가) -->
+  <div class="slide-container" id="slide14" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #ea580c;padding-bottom:12px;margin-bottom:22px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">12. 플러스케어 부가서비스 확대 (기존 vs 신규)</h2>
+      <p style="font-size:17px;color:#ea580c;font-weight:700;margin:0;">원본 p.29 + 추가 자료</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">구분</th>
+          <th style="width:36%;">플러스케어 (기존 '26.4~)</th>
+          <th style="width:40%;background:#ea580c;">플러스케어 (신규 '27.1월 예정)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">대상 상품</td>
+          <td>인생의품격</td>
+          <td class="highlight-cell">퍼펙트, 내삶엔, 3.10.10<br>(통합 안내 기준 스타, 1540, 인생의품격 포함)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">제공 조건 (보험료)</td>
+          <td>월 보험료 <b>7만원 이상</b></td>
+          <td class="highlight-cell">월 보험료 <b>5만원 이상</b> (기준 완화)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">서비스 대상 질병</td>
+          <td>암, 뇌졸중, 급성심근경색, 말기폐질환, 말기신부전증, 말기간경화, 중증갑상선암</td>
+          <td class="highlight-cell">암, 뇌졸중, 급성심근경색, <b>협심증, 근골격계질환(인공관절·무릎관절 포함)</b></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">가정케어 (요양보호사)</td>
+          <td>미제공 (-)</td>
+          <td class="highlight-cell">신설: 1회(4시간) (최대 5회 선택 가능)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">선택가능 (재활·간병 등)</td>
+          <td>3가지 중 총 4회</td>
+          <td class="highlight-cell">4가지 중 총 5회 (가정케어 추가로 1회 확대)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">유지 기준</td>
+          <td colspan="2" class="center">제공기간: <b>납입기간</b> | 서비스단가: <b>월 440원</b> | 위탁업체: <b>(주)GC케어</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 15: [추가] 플러스케어 핵심 강화 포인트 및 유지 혜택 -->
+  <div class="slide-container" id="slide15" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #ea580c;padding-bottom:12px;margin-bottom:22px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">13. [플러스케어] 핵심 강화 포인트 및 유지 혜택</h2>
+      <p style="font-size:17px;color:#ea580c;font-weight:700;margin:0;">추가 자료</p>
+    </div>
+    <div style="display:flex;gap:26px;flex-grow:1;">
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px;">
+        <h3 style="font-size:22px;font-weight:700;color:#ea580c;margin:0;">■ 핵심 강화 포인트 3가지</h3>
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:18px;">
+          <h4 style="font-size:19px;font-weight:700;color:#c2410c;margin:0 0 6px 0;">① 가정케어(요양보호사) 신설</h4>
+          <p style="font-size:16px;color:#334155;margin:0;line-height:1.55;">가정 내 간병 필요 시 요양보호사 방문 돌봄(1회 4시간) 제공 → 병원 입원 간병뿐 아니라 퇴원 후 재택 간병 연계 지원.</p>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:18px;">
+          <h4 style="font-size:19px;font-weight:700;color:#c2410c;margin:0 0 6px 0;">② 근골격계질환 및 협심증 추가</h4>
+          <p style="font-size:16px;color:#334155;margin:0;line-height:1.55;">중증 말기 질환 중심에서 협심증·근골격계질환(인공관절, 무릎관절)으로 확대 → 카티라이프 수술 등 관절 특화 플랜 연계 용이.</p>
+        </div>
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:18px;">
+          <h4 style="font-size:19px;font-weight:700;color:#c2410c;margin:0 0 6px 0;">③ 가입 문턱 완화 &amp; 선택 횟수 확대</h4>
+          <p style="font-size:16px;color:#334155;margin:0;line-height:1.55;">월 보험료 7만원→5만원 완화, 간병인지원·가정케어·방문재활·건강식 선택 횟수 3가지 중 4회 → 4가지 중 5회.</p>
+        </div>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:24px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 16px 0;">■ 기존과 동일하게 유지되는 혜택</h3>
+        <ul style="font-size:17.5px;color:#334155;line-height:1.75;padding-left:20px;">
+          <li><b>건강관리:</b> 건강검진 패키지·예약대행(연 1회), 검진결과 정밀상담·건강상담·명의추천/진료예약·해외(일본) 중입자치료 컨시어지(무제한)</li>
+          <li><b>질환자 동행·숙박 (4가지 중 총 4회):</b> 차량에스코트(1회), 간호사 병원동행(1회 4시간), 매니저 동행(1회 12시간, 4시간씩 분할 가능), 호텔숙박지원(1회)</li>
+          <li><b>기타 지원:</b> 간병인지원(1회 2일), 방문재활서비스(1회), 질병회복건강식(1회 12끼), 전화심리상담(10년간 연 2회), 치매유전자검사(1회)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 16: 운전자 - 대한변협 제휴 변호사선임 법률서비스 (p.30) -->
+  <div class="slide-container" id="slide16" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">14. 운전자 제도특약: 변호사선임 법률서비스</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.30</p>
+    </div>
+    <table style="margin-bottom:20px;">
+      <thead>
+        <tr>
+          <th style="width:20%;">구분</th>
+          <th style="width:62%;">보장 내용</th>
+          <th style="width:18%;">비고</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">제도 내용</td>
+          <td>대한변협 업무협약으로 변협 구성 변호사단이 법률서비스 제공 및 당사가 변호사에 선임비용 직접 지급 (변호사법 위반 리스크 해소)</td>
+          <td class="center">제휴기관:<br>대한변호사협회</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">적용 계약 / 시기</td>
+          <td>자동차사고변호사선임비용 보유계약 및 신계약 (가입금액 500만원 이상) / 제도특약 신설 이후 발생 사고건부터</td>
+          <td class="center">심급별 보장<br>미적용</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">보장 내용</td>
+          <td>1사고당 1회 한하여 제공. 이용하지 않을 경우 변협 제공 '변호사 정보 조회 서비스' 이용 가능</td>
+          <td class="center">현행 서울회<br>서비스 동일</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:20px;">
+      <h3 style="font-size:20px;font-weight:700;color:#ea580c;margin:0 0 14px 0;">■ 보상 및 법률서비스 연계 절차</h3>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;">
+        <div style="flex:1;background:#0f172a;color:#fff;padding:16px;border-radius:6px;text-align:center;font-size:16px;"><b>1. 고객</b><br>신청서 제출</div>
+        <i class="fa-solid fa-chevron-right" style="color:#ea580c;font-size:20px;"></i>
+        <div style="flex:1;background:#1e293b;color:#fff;padding:16px;border-radius:6px;text-align:center;font-size:16px;"><b>2. 당사</b><br>계약유효 확인·의뢰</div>
+        <i class="fa-solid fa-chevron-right" style="color:#ea580c;font-size:20px;"></i>
+        <div style="flex:1;background:#ea580c;color:#fff;padding:16px;border-radius:6px;text-align:center;font-size:16px;"><b>3. 대한변협</b><br>변호사 배정</div>
+        <i class="fa-solid fa-chevron-right" style="color:#ea580c;font-size:20px;"></i>
+        <div style="flex:1;background:#1e293b;color:#fff;padding:16px;border-radius:6px;text-align:center;font-size:16px;"><b>4. 변호사</b><br>선임계약·법률서비스</div>
+        <i class="fa-solid fa-chevron-right" style="color:#ea580c;font-size:20px;"></i>
+        <div style="flex:1;background:#0f172a;color:#fff;padding:16px;border-radius:6px;text-align:center;font-size:16px;"><b>5. 당사</b><br>보험금 직접지급</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 17: 운전자 - 자동차보험 8주룰 대응 신담보 (p.31) -->
+  <div class="slide-container" id="slide17" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">15. 운전자보험 ① 자보 표준약관 개정(8주룰) 대응</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.31</p>
+    </div>
+    <p style="font-size:19px;color:#1e293b;margin:0 0 22px 0;">
+      경상환자(자부상 12~14급) 자동차보험 보상기한 단축(8주룰) 및 향후치료비 축소 이슈를 활용한 신규 담보 및 보장 강화
+    </p>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div style="background:#ffffff;border-left:6px solid #ea580c;padding:22px;border-radius:6px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px 0;">1) 한방치료비 신담보 신설</h3>
+        <p style="font-size:18px;color:#334155;margin:0;line-height:1.55;">
+          상해수술 / 골절진단 / 자부상(1~11급 등) 후 <b>첩약(100%, 3회한) / 약침(50%, 5회한) / 특정 한방물리요법(50%, 5회한)</b> 치료를 받은 경우 보상
+        </p>
+      </div>
+      <div style="background:#ffffff;border-left:6px solid #1d4ed8;padding:22px;border-radius:6px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px 0;">2) 특정창상봉합술 (안면/경부, 3cm 이하)</h3>
+        <p style="font-size:18px;color:#334155;margin:0;line-height:1.55;">
+          상해 또는 질병의 치료를 목적으로 안면/경부 3cm 미만의 창상봉합술(급여)을 받은 경우 보장 (1일 1회, 연간 3회한)
+        </p>
+      </div>
+      <div style="background:#ffffff;border-left:6px solid #0f172a;padding:22px;border-radius:6px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px 0;">3) 통합교통상해진단 (경증 / 중등증 / 중증)</h3>
+        <p style="font-size:18px;color:#334155;margin:0;line-height:1.55;">
+          교통사고로 발생한 상해를 상해정도별(경증/중등증/중증) · 상해부위별(머리및목, 복부및등, 어깨및팔, 손목및손, 엉덩이및다리, 발목및발, 기타) 진단 보장 (각 연간 1회한)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 18: 운전자 - 운전비용 보장 강화 (p.32, p.34) -->
+  <div class="slide-container" id="slide18" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">16. 운전자보험 ② 운전비용 강화 및 자동차사고처리지원금</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.32, p.34</p>
+    </div>
+    <table style="margin-bottom:20px;">
+      <thead>
+        <tr>
+          <th style="width:28%;">자동차사고처리지원금 구분</th>
+          <th style="width:24%;">세부 구간</th>
+          <th style="width:24%;">26.12월 (현행)</th>
+          <th style="width:24%;background:#ea580c;">27.1월~ (변경)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;">사망 / 기소 / 중상해 1-3급</td>
+          <td class="center">기본 구간</td>
+          <td class="center">2억원</td>
+          <td class="center">2억원</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">중상해 불기소·불송치</td>
+          <td class="center">4-14급</td>
+          <td class="center">5천만원</td>
+          <td class="center highlight-cell">7천만원 (확대)</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">중과실 6주 미만 (개별담보)</td>
+          <td class="center">4주 미만 / 4~6주 미만</td>
+          <td class="center">5백만 / 1천만</td>
+          <td class="center highlight-cell">6백만 / 1천2백만</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">중과실 장기 치료</td>
+          <td class="center">25주~30주 / 30주 이상</td>
+          <td class="center">1억5천만 / 1억5천만</td>
+          <td class="center highlight-cell">1억5천만 / 2억원 (확대)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:17px;color:#1e293b;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:16px 20px;margin:0;line-height:1.6;">
+      • <b>변호사법률상담비용 (All Risk / 교통사고):</b> 1회당 5만원(자부담 1만), 연간 30만원 한도<br>
+      • <b>운전비용 신담보:</b> 운전중 돌발사고 수리비용(실손, 30/50만), 급발진 자동차사고변호사선임비용, 전손사고후 차량구입취득세, 원격지사고운반비용, 전기자동차배터리신품차액지원, 혼유사고처리비용(경유차량)
+    </p>
+  </div>
+
+  <!-- Slide 19: 변호사법률상담비용 면책사유 요약 (p.33) -->
+  <div class="slide-container" id="slide19" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:22px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">17. 변호사법률상담비용 주요 면책사유 (제4조)</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.33</p>
+    </div>
+    <div style="display:flex;gap:24px;flex-grow:1;">
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:22px;">
+        <h3 style="font-size:21px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">① 고의·범죄·재난 및 특수 영역</h3>
+        <ul style="font-size:17px;color:#334155;line-height:1.75;padding-left:20px;">
+          <li>계약자·피보험자의 고의(소송사기 포함) 및 형사상 범죄</li>
+          <li>지진, 분화, 전쟁, 내란, 폭동, 핵연료·방사선·전자파 사고</li>
+          <li>특허·저작권·상표권·실용신안권 등 지적재산권 사고</li>
+          <li>회사·법인 등의 대표자·임원 자격 업무 관련 소송</li>
+          <li>보험기간 이전 발생 사건 및 객관적 입증 불가(구두계약 등)</li>
+        </ul>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:22px;">
+        <h3 style="font-size:21px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">② 법률·금융·행정 및 가사 소송</h3>
+        <ul style="font-size:17px;color:#334155;line-height:1.75;padding-left:20px;">
+          <li>노동조합 쟁의행위, 집회·시위, 도박·마약 관련 상담</li>
+          <li>대한민국 영토 외 사고, 국제법/타국 당사자, 헌법소원</li>
+          <li>가상화폐, 마진거래, 금융투자상품, 담합·반독점·공정거래</li>
+          <li>주차·정치 관련 행정처분(벌금/과태료), 사내변호사 무증빙 상담</li>
+          <li><b>이혼(재산분할·양육권·상간위자료), 상속·증여, 친족·성년후견, 개인회생·파산, 음주·무면허·약물 운전 사고</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 20: [추가] 카티라이프 수술 및 운전자 관절플랜 신담보 (p.35 + 추가) -->
+  <div class="slide-container" id="slide20" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #ea580c;padding-bottom:12px;margin-bottom:22px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">18. 카티라이프 수술 및 운전자 관절플랜 신담보</h2>
+      <p style="font-size:17px;color:#ea580c;font-weight:700;margin:0;">원본 p.35 + 추가 자료</p>
+    </div>
+    <div style="display:flex;gap:26px;flex-grow:1;">
+      <div style="flex:1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:24px;">
+        <h3 style="font-size:22px;font-weight:700;color:#ea580c;margin:0 0 14px 0;">■ 카티라이프 수술 신담보 개요</h3>
+        <ul style="font-size:17.5px;color:#1e293b;line-height:1.8;padding-left:20px;">
+          <li><b>담보 형태:</b> '근골격계주요치료비' 內 복합담보로 신설</li>
+          <li><b>보장 내용:</b> 보험기간 중 카티라이프 수술 시 <b>최초 1회</b> 보장</li>
+          <li><b>카티라이프란?</b> 환자 본인의 늑연골에서 채취한 줄기세포를 배양하여 무릎연골 결손부위에 이식하는 자가세포 치료제</li>
+          <li><b>대상 상품:</b> 퍼펙트, 간편, 운전자</li>
+          <li><b>마케팅 연계:</b> 플러스케어 대상 질병(근골격계질환 추가)과 결합해 <b>관절질환 특화플랜</b> 구성</li>
+        </ul>
+      </div>
+      <div style="flex:1.1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:24px;">
+        <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 14px 0;">■ 운전자보험 '관절플랜용' 신담보 구성</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>신설 담보 내역</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;">관절 최신치료</td>
+              <td>• 특정줄기세포치료(카티스템)보장<br>• 카티라이프수술</td>
+              <td class="center">관절주요치료비Ⅱ<br>內 신설</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;">근골격계 처치·재활</td>
+              <td>• 골절탈구도수정복술<br>• 근골격계재활치료</td>
+              <td class="center">기존 어린이·간편<br>판매 중 담보</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;">화상·골절 상해</td>
+              <td>• 화상통합보장(진단 및 치료)<br>• 골절통합보장(진단 및 치료)</td>
+              <td class="center">기판매 중인<br>보장 신설</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 21: 운전자 신담보 세부 보장내용 ① (p.36) -->
+  <div class="slide-container" id="slide21" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">19. 운전자보험 신담보 세부내용 ①</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.36</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%;">신담보명</th>
+          <th style="width:72%;">세부 보장 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">통합교통상해진단</td>
+          <td>상해정도별(경증·중등증·중증) / 부위별(7대 부위) 교통사고 상해 진단 확정 (각 연간 1회한)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">변호사법률상담비용 (All/교통)</td>
+          <td>사건 발생으로 변호사 상담 시 1회당 5만원(자부담 1만원), 연간 30만원 한도 보장</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">전손사고후 차량구입취득세</td>
+          <td>전손(침수 포함) 폐차 후 2년 이내 신규등록 시 실제 부담 취득세 한도 (자가용)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">원격지사고시 운반비용</td>
+          <td>사고지→정비공장 10km 초과 견인 시 초과 운반비(과실비율 적용) 한도 (자가용)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">전기자동차 배터리신품차액</td>
+          <td>사고로 구동배터리 파손되어 새 부품 교체 시 신품가액 차액 손해 한도 (자가용)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">혼유사고처리비용 (경유)</td>
+          <td>경유차량 혼유사고 손상 정비 시 300만원 한도 실손 (자기부담금 5만원)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">운전중 돌발사고 수리비용</td>
+          <td>① 포트홀: 도로관리청 피해보상 지급 시 실제손해액 ② 로드킬: 살아있는 동물 충돌 수리비 (각 연 1회)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 22: 운전자 신담보 세부 보장내용 ② (p.37) -->
+  <div class="slide-container" id="slide22" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">20. 운전자보험 신담보 세부내용 ②</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.37</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%;">신담보명</th>
+          <th style="width:72%;">세부 보장 내용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;">급발진 사고 변호사선임비용</td>
+          <td>제조사 피고 포함 1심 민사소송 제기·송달 시 변호사 선임 착수금의 <b>80%</b> 지급</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">상해수술 / 골절 / 자부상(1-11급)<br>한방치료비</td>
+          <td>1사고당 <b>첩약(100%, 3회한) / 약침(50%, 5회한) / 특정 한방물리요법(50%, 5회한)</b> 보장</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">상해특정창상봉합술 (3cm 미만)</td>
+          <td>안면/경부 3cm 미만 급여 창상봉합술 (1일 1회, 연간 3회한)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">자동차사고처리지원금 II</td>
+          <td>중대법규위반 30주 이상 2억원 한도 신설 / 중상해 불기소·불송치(4-14급) 7천만원 확대</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">처리지원금 (6주 미만 치료)</td>
+          <td>4주 미만 600만원 / 4주 이상~6주 미만 1천2백만원 한도 신설</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">특정창상봉합술 (질병·상해)</td>
+          <td>질병 또는 상해 안면/경부 3cm 미만 급여 창상봉합술 (1일 1회, 연간 3회한)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 23: 판매중지 담보 내역 ① 퍼펙트종합보험 (p.38) -->
+  <div class="slide-container" id="slide23" style="background:#f8fafc;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">21. 판매중지 담보 ① 퍼펙트종합보험 (세만기/연만기)</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.38</p>
+    </div>
+    <div style="display:flex;gap:24px;flex-grow:1;">
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:22px;">
+        <h3 style="font-size:21px;font-weight:700;color:#0f172a;margin:0 0 12px 0;">■ 만성질환 · 입원/수술일당 (低부보율)</h3>
+        <ul style="font-size:16.5px;color:#334155;line-height:1.7;padding-left:20px;">
+          <li>고혈압(원발성) 진단 / 약제치료</li>
+          <li>당뇨병 진단(당화혈색소 6.5%/7.5% 이상), 당뇨인슐린치료비</li>
+          <li>이상지질혈증(고지혈증 포함) 진단 / 약제치료</li>
+          <li>상해·질병입원일당 (1-10일, 종합병원, 중환자실)</li>
+          <li>골절·화상입원일당 (1-180일, 중환자실)</li>
+          <li>상해·질병수술입원일당 (1-10일, 1-120일)</li>
+          <li>상해·질병입원후통원일당 (3일이상, 20일한)</li>
+        </ul>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:22px;">
+        <h3 style="font-size:21px;font-weight:700;color:#0f172a;margin:0 0 12px 0;">■ 후유장해 · 진단 · 재활 · 사망</h3>
+        <ul style="font-size:16.5px;color:#334155;line-height:1.7;padding-left:20px;">
+          <li>상해후유장해(50%/80% 이상, 월지급형), 3대질병후유장해(80%이상)</li>
+          <li>암진단II(소액·유사암 제외), 항암방사선약물치료후 5대/9대질병진단</li>
+          <li>특정감염병진단, 특정감염질환수술, 특정패혈증진단</li>
+          <li>상해·질병재활치료(연 15회), 골절특정재활치료(연 10회)</li>
+          <li>골절진단II/수술II(1-5급), 경추·흉추·요추골절진단</li>
+          <li>3대질병사망, 특정중증치료(4종), 특정바이러스질환진단</li>
+          <li>(세만기限) 상해사망추가, 질병사망추가, 암진단II(유사암제외)추가</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 24: 판매중지 담보 내역 ② 행복가득생활보장보험 (p.39) -->
+  <div class="slide-container" id="slide24" style="background:#ffffff;padding:44px 56px;display:flex;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #0f172a;padding-bottom:12px;margin-bottom:24px;">
+      <h2 style="font-size:34px;font-weight:900;color:#0f172a;margin:0;">22. 판매중지 담보 ② 행복가득생활보장보험</h2>
+      <p style="font-size:17px;color:#475569;font-weight:500;margin:0;">원본 p.39</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:25%;">구분</th>
+          <th style="width:55%;">삭제(판매중지) 담보 내역</th>
+          <th style="width:20%;">비고</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center" style="font-weight:700;">상해 · 사고</td>
+          <td>상해수술입원일당(1-10일), 상해후유장해(20% 이상), 자동차사고부상(운전자/비운전중)</td>
+          <td class="center" rowspan="3">低부보율 담보<br>정비</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">생활 · 법률</td>
+          <td>강력범죄피해, 가족법률비용손해II(의료과오), 임대인배상책임</td>
+        </tr>
+        <tr>
+          <td class="center" style="font-weight:700;">가전 · 레저</td>
+          <td>신12대/신6대/신6대II 가전제품고장수리비용, 홀인원비용, 알바트로스비용, 골프용품손해</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slide 25: Closing Summary (Dark) -->
+  <div class="slide-container" id="slide25" style="background:#0f172a;padding:72px 84px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+    <p style="font-size:22px;font-weight:700;color:#f97316;margin:0 0 18px 0;">2027.01 REVISION SUMMARY</p>
+    <h1 style="font-size:54px;font-weight:900;color:#f8fafc;margin:0 0 28px 0;line-height:1.25;">
+      감사합니다
+    </h1>
+    <p style="font-size:23px;color:#e2e8f0;margin:0;max-width:860px;line-height:1.65;">
+      하이브리드 간병인(3사 비교) · 간편보험(新 3.10.10·내삶엔) · 플러스케어 확대<br>
+      카티라이프·관절플랜 · 운전자보험 신담보 및 변호사선임 법률서비스
+    </p>
+    <div style="width:100px;height:6px;background:#f97316;margin:40px auto 0 auto;"></div>
+  </div>
+
+</body>
+</html>

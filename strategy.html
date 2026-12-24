@@ -234,13 +234,13 @@ function render(){
     }).join('');
     var tl=(vm.tools||[]).map(function(t,ti){
       return '<button type="button" class="mcard tool" data-i="'+mi+'" data-t="'+ti+'">'+
-        '<div class="thumb"'+(t.thumb?' style="background-image:url(\''+esc(t.thumb)+'\')"':'')+'>'+(t.thumb?'':'<span class="ico">🧮</span>')+
+        '<div class="thumb"'+(t.thumb?' style="background-image:url(\''+esc(t.thumb)+'\')"':'')+'>'+(t.thumb?'':'<span class="ico">'+(t.kind==='doc'?'📄':'🧮')+'</span>')+
         '<span class="menu">'+esc(t.tag||'시뮬레이터')+'</span></div>'+
-        '<div class="info"><h3>'+esc(t.title)+'</h3><p>'+esc(t.desc||'')+'</p><div class="go">시뮬레이터 열기 →</div></div></button>';
+        '<div class="info"><h3>'+esc(t.title)+'</h3><p>'+esc(t.desc||'')+'</p><div class="go">'+(t.kind==='doc'?'문서 열기 →':'시뮬레이터 열기 →')+'</div></div></button>';
     }).join('');
     box.innerHTML='<button type="button" class="mg-back" id="mgBack">← 월별 영업전략</button>'+
       '<section class="mgroup"><h3 class="mg-h">'+esc(vm.title||(vm.month+'월 영업전략'))+'</h3><div class="g">'+tl+mg+
-      (n2||!(vm.mags||[]).length?'<button type="button" class="mcard mag'+(n2?'':' empty')+'" data-i="'+mi+'">'+
+      (n2||!((vm.mags||[]).length||(vm.tools||[]).length)?'<button type="button" class="mcard mag'+(n2?'':' empty')+'" data-i="'+mi+'">'+
       '<div class="thumb"'+(f2?' style="background-image:url(\''+esc(f2)+'\')"':'')+'>'+(f2?'':'<span class="ico">📊</span>')+
       '<span class="menu">'+vm.year+'년 '+vm.month+'월</span></div>'+
       '<div class="info"><h3>이달의 매거진</h3><p>'+(n2?'슬라이드 '+n2+'장':'자료 준비 중')+'</p>'+
@@ -304,7 +304,7 @@ function openTool(t){
   curTool=t; $('tlLink').style.display=t.link?'':'none';
   $('tlTitle').textContent=t.title||'';
   /* iframe은 열 때마다 새로 만들고 닫을 때 지운다 — src를 바꾸면 브라우저 '뒤로가기' 기록이 한 칸 더 생겨 뒤로가기가 꼬인다 */
-  var fr=document.createElement('iframe'); fr.id='tlFrame'; fr.title='시뮬레이터'; fr.setAttribute('data-src',t.href); fr.setAttribute('allow','web-share; clipboard-write'); fr.src=t.href;
+  var fr=document.createElement('iframe'); fr.id='tlFrame'; fr.title=t.title||'시뮬레이터'; fr.setAttribute('data-src',t.href); fr.setAttribute('allow','web-share; clipboard-write'); fr.src=t.href;
   $('tlBody').innerHTML=''; $('tlBody').appendChild(fr);
   $('tl').classList.add('on'); document.body.style.overflow='hidden';
   try{history.pushState({tool:1},'');}catch(e){}
@@ -323,7 +323,7 @@ $('tlLink').onclick=function(){
     else prompt('아래 링크를 복사하세요',url);
   });
 };
-$('tlPrint').onclick=function(){var f=$('tlFrame');try{if(f&&f.contentWindow&&f.contentWindow.printReport)f.contentWindow.printReport();else toast('시뮬레이터를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.',true);}catch(e){toast('인쇄를 시작할 수 없습니다.',true);}};
+$('tlPrint').onclick=function(){var f=$('tlFrame');try{if(f&&f.contentWindow&&f.contentWindow.printReport)f.contentWindow.printReport();else if(curTool&&curTool.kind==='doc'&&f&&f.contentWindow)f.contentWindow.print();else toast('시뮬레이터를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.',true);}catch(e){toast('인쇄를 시작할 수 없습니다.',true);}};
 $('tlNew').onclick=function(){var f=$('tlFrame')&&$('tlFrame').getAttribute('data-src');if(f)window.open(/2610-integrated/.test(f)?'sim2610.html':f,'_blank');};
 window.addEventListener('popstate',function(e){
   if(viewerPop(e))return;
