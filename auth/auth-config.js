@@ -8,5 +8,7 @@ window.AUTH_CONFIG = {
   mode: 'demo',
   firebase: { apiKey: '', authDomain: '', projectId: '', appId: '', functionsRegion: 'asia-northeast3' },
   sessionHours: 24,         /* 로그인 유지 시간 */
-  adminId: '313766'
+  adminId: '313766',
+  adminName: '이승학 전임강사',
+  loginBy: 'emp'            /* 'emp' = 사번만 입력(체험 모드 전용, 본인 확인 없음) · 'password' = 사번+비밀번호 */
 };

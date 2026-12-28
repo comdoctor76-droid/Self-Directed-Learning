@@ -27,7 +27,20 @@ function busy(b,on){if(!b)return;b.disabled=on;if(on){b.__t=b.textContent;b.text
 function go(){try{sessionStorage.removeItem('sdl_next');}catch(e){} location.replace(NEXT);}
 function nextStep(s){ if(!s){viewLogin();return;} if(s.mustChange){viewChange();return;} if(!s.consent){viewConsent();return;} if(!s.profile){viewProfile();return;} viewNotice(); }
 
+function viewEmpLogin(note){
+  card.innerHTML='<span class="brand">스스로 학습하기</span><h1>사번으로 로그인</h1><p class="sub">사번(영문·숫자 6자리)을 입력해 주세요.</p>'+
+  '<div class="msg"></div>'+
+  '<label class="fld"><span>사번</span><input id="id" autocomplete="username" inputmode="text" maxlength="6" autocapitalize="off" spellcheck="false" placeholder="예: AB1234"></label>'+
+  '<button class="btn" id="go">로그인</button>'+
+  '<div class="links"><span style="color:#6B7078;font-size:12.5px">접속 기록이 남습니다 · 로그인 유지 '+(C.sessionHours||24)+'시간</span></div>';
+  if(note)msg(note.t,note.k);
+  var id=card.querySelector('#id'),b=card.querySelector('#go');
+  function sub(){ if(!A.validId(id.value)){msg('사번은 영문·숫자 6자리입니다.');id.focus();return;}
+    busy(b,true); A.login(id.value,'').then(nextStep).catch(function(e){msg(e.userMsg||'로그인하지 못했습니다.');}).finally(function(){busy(b,false);}); }
+  b.onclick=sub; id.onkeydown=function(e){if(e.key==='Enter')sub();}; id.focus();
+}
 function viewLogin(note){
+  if(A.empOnly){viewEmpLogin(note);return;}
   card.innerHTML='<span class="brand">스스로 학습하기</span><h1>사번으로 로그인</h1><p class="sub">사번(영문·숫자 6자리)과 비밀번호를 입력해 주세요.</p>'+
   '<div class="msg"></div>'+
   '<label class="fld"><span>사번</span><input id="id" autocomplete="username" inputmode="text" maxlength="6" autocapitalize="off" spellcheck="false" placeholder="예: AB1234"></label>'+

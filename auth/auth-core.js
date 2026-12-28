@@ -11,6 +11,13 @@
   var C = window.AUTH_CONFIG || { mode: 'demo', sessionHours: 24, adminId: '313766' };
   var SESS_KEY = 'sdl_auth_session';
   var HOUR = 3600 * 1000;
+  /* 사번만으로 로그인 — 본인 확인이 안 되므로 체험(demo) 모드에서만 켠다. 운영(firebase) 모드는 항상 비밀번호를 쓴다. */
+  var EMP_ONLY = C.mode !== 'firebase' && C.loginBy === 'emp';
+  /* 사번 로그인에서는 비밀번호 변경·동의·소속 입력 단계를 건너뛴다 */
+  function steps(m) {
+    return EMP_ONLY ? { mustChange: false, consent: true, profile: true }
+                    : { mustChange: !!m.must_change_pw, consent: !!m.consent_at, profile: profileDone(m) };
+  }
 
   function normId(id) { return String(id || '').trim().toLowerCase(); }
   function validId(id) { return /^[0-9a-z]{6}$/.test(normId(id)); }
@@ -40,8 +47,9 @@
     } catch (_) { return null; }
   }
   function writeSess(m) {
-    var s = { emp: m.emp_id, name: m.name || '', role: m.role || 'member', mustChange: !!m.must_change_pw,
-              consent: !!m.consent_at, profile: profileDone(m), at: Date.now(), exp: Date.now() + (C.sessionHours || 24) * HOUR };
+    var f = steps(m);
+    var s = { emp: m.emp_id, name: m.name || '', role: m.role || 'member', mustChange: f.mustChange,
+              consent: f.consent, profile: f.profile, at: Date.now(), exp: Date.now() + (C.sessionHours || 24) * HOUR };
     try { localStorage.setItem(SESS_KEY, JSON.stringify(s)); } catch (_) {}
     return s;
   }
@@ -62,11 +70,13 @@
       var d = load();
       var a = normId(C.adminId || '313766');
       if (!d.members[a]) {
-        d.members[a] = { emp_id: a, name: '관리자', phone: '', company: '', region: '', vision_center: '', branch: '', note: '체험 모드 관리자',
+        d.members[a] = { emp_id: a, name: C.adminName || '관리자', phone: '', company: '', region: '', vision_center: '', branch: '', note: '체험 모드 관리자',
                          role: 'admin', must_change_pw: true, consent_at: null, created_at: now() };
         /* 체험 모드 관리자의 첫 비밀번호는 사번(운영 모드의 실제 비밀번호는 서버에만 있다) */
         d.pw[a] = await sha256(a + ':' + a);
         save(d);
+      } else if (C.adminName && d.members[a].name === '관리자') {
+        d.members[a].name = C.adminName; save(d);   /* 예전에 만들어진 체험 계정의 성명 갱신 */
       }
       return d;
     }
@@ -77,6 +87,7 @@
       login: async function (id, pw) {
         var d = await ensureSeed(); id = normId(id);
         var m = d.members[id];
+        if (EMP_ONLY) { if (!m) throw err('등록되지 않은 사번입니다.'); return m; }
         if (!m || d.pw[id] !== await sha256(id + ':' + pw)) throw err('사번 또는 비밀번호가 맞지 않습니다.');
         return m;
       },
@@ -269,7 +280,7 @@
   }
 
   window.AUTH = {
-    config: C, normId: normId, validId: validId, pwRule: pwRule,
+    config: C, empOnly: EMP_ONLY, normId: normId, validId: validId, pwRule: pwRule,
     session: readSess, clearSession: clearSess,
     backend: B,
     login: async function (id, pw) {
@@ -293,7 +304,7 @@
     me: async function () { return await B().check(); },
     profileDone: profileDone,
     consent: async function () { await B().consent(); return patchSess({ consent: true }); },
-    refresh: async function () { var m = await B().check(); if (!m) { clearSess(); return null; } var s = readSess(); return patchSess({ name: m.name, role: m.role, mustChange: !!m.must_change_pw, consent: !!m.consent_at, profile: profileDone(m) }) || s; },
+    refresh: async function () { var m = await B().check(); if (!m) { clearSess(); return null; } var s = readSess(); var f = steps(m); return patchSess({ name: m.name, role: m.role, mustChange: f.mustChange, consent: f.consent, profile: f.profile }) || s; },
     log: function (ev) { try { var p = B().log(ev); if (p && p.catch) p.catch(function () {}); } catch (_) {} },
     writeSession: writeSess,
     requestReset: async function (id, name) {
