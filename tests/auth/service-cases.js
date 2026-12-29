@@ -251,4 +251,14 @@ module.exports = function run(label, makeStore) {
     for (const c of ['members', 'creds', 'requests', 'days', 'fails']) assert.ok(!JSON.stringify(await w.store.list(c)).includes(ID), c);
     await w.call('eraseMember', w.admin, { id: ID });              /* 중간에 멈췄을 때 다시 눌러도 된다 */
   });
+  it('명단에 관리자 사번이 있으면 소속만 채운다', async w => {
+    await w.call('importRoster', w.admin, { rows: [row(ADMIN, '1234', { region: '전남지역단', name: '다른 이름' })], block: [ADMIN] });
+    const m = await w.call('me', w.admin);                                   /* 로그아웃되지 않는다 */
+    assert.equal(m.region, '전남지역단'); assert.equal(m.branch, '무등지점'); assert.equal(m.role, 'admin'); assert.equal(m.name, '시험관리자'); assert.equal(m.blocked, false);
+    await w.call('resetMember', w.admin, { id: ID });
+    assert.ok((await w.call('login', null, { id: ADMIN, pw: PW })).token);
+    await w.store.set('members', ADMIN, { active: false }, true);            /* 뒤 4자리도 그대로다 */
+    await w.fails('verifyFirst', null, { id: ADMIN, last4: '1234' });
+    assert.ok((await w.call('verifyFirst', null, { id: ADMIN, last4: '0000' })).ticket);
+  });
 };

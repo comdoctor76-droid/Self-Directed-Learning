@@ -67,8 +67,8 @@
     rows.forEach(function (o) {
       inn[o.emp_id] = 1; var m = cur[o.emp_id];
       if (!m) { d.add.push(o); return; }
-      if (m.role === 'admin') { d.same.push(o); return; }
-      var ch = FIELDS.filter(function (f) { return f[0] !== 'emp_id' && String(m[f[0]] || '') !== o[f[0]]; }).map(function (f) { return f[1]; });
+      var adm = m.role === 'admin';                 /* 관리자는 소속만 바뀐다 */
+      var ch = FIELDS.filter(function (f) { return f[0] !== 'emp_id' && !(adm && f[0] === 'name') && String(m[f[0]] || '') !== o[f[0]]; }).map(function (f) { return f[1]; });
       if (m.blocked) d.back.push(o);
       if (ch.length) d.change.push({ row: o, what: ch }); else d.same.push(o);
     });

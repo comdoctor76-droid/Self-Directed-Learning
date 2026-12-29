@@ -63,3 +63,9 @@ t('전화번호가 잘못된 줄의 사람은 빠진 사람으로 보지 않는�
   const m = id => ({ emp_id: id, role: 'member', name: 'x' }), d = R.diff(r.rows, [m('111111'), m('222222'), m('333333')], r.skipped);
   a.deepEqual(d.missing.map(x => x.emp_id), ['333333']); a.equal(r.unread, 1);
 });
+
+t('관리자 사번의 소속이 바뀌면 변경으로 보여 준다(성명은 바꾸지 않는다)', () => {
+  const o = R.parse(R.fromText([HEAD, row('111111', '새 이름', '01000001111')].join('\n'))).rows[0];
+  const d = R.diff([o], [{ emp_id: '111111', role: 'admin', name: '관리자', region: '', team: '', branch: '', team_code: '', month: '' }]);
+  a.equal(d.change.length, 1); a.ok(!d.change[0].what.includes('성명')); a.ok(d.change[0].what.includes('지역단')); a.equal(d.missing.length, 0);
+});

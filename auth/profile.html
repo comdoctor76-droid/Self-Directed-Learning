@@ -11,7 +11,7 @@
 </head><body>
 <header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>내 정보</h1><p id="who"></p></div></header>
 <main class="page">
-<div class="agree" style="border:0;padding-top:0"><h2>소속</h2><table class="pt" id="org"></table><p class="hint">회사 명단에서 가져온 정보입니다. 다르면 관리자에게 알려 주세요.</p></div>
+<div class="agree" style="border:0;padding-top:0"><h2>소속</h2><table class="pt" id="org"></table><p class="hint" id="orgn">회사 명단에서 가져온 정보입니다. 다르면 관리자에게 알려 주세요.</p></div>
 <div class="agree"><h2><em class="op">[선택]</em>학습 기록과 접속 지역</h2><div class="msg" id="m1" role="status"></div><label class="chk" style="padding-top:0"><input type="checkbox" id="lr"><span>학습 기록과 접속 지역의 수집·이용에 동의합니다. (선택)</span></label><p class="hint">체크를 풀면 기록을 멈추고, 그동안 모은 내 학습 기록과 접속 지역을 지웁니다.</p></div>
 <div class="agree"><h2>비밀번호 바꾸기</h2><div class="msg" id="m2" role="alert"></div><form id="f">
 <label class="fld"><span>지금 비밀번호</span><input id="p0" type="password" autocomplete="current-password"></label>
@@ -27,7 +27,7 @@ try{var u=new URL(b||home,location.href);$('back').href=u.protocol===location.pr
 A.app(new URLSearchParams(location.search).get('app'));document.querySelector('.kick').textContent=A.appName();
 function msg(i,t,k){$(i).className='msg show '+(k||'');$(i).textContent=t;}
 A.me().then(function(m){if(!m){A.clearSession();location.replace('login.html?why=expired');return;}
-$('who').textContent=m.name+' · 사번 '+m.emp_id;$('lr').checked=!!m.learn;
+$('who').textContent=m.name+' · 사번 '+m.emp_id;if(m.role==='admin')$('orgn').textContent='관리자 → 명단 → 명단 올리기에 본인 사번이 든 줄을 넣으면 소속이 채워집니다.';$('lr').checked=!!m.learn;
 [['지역단',m.region],['지원교육팀',m.team],['지점',m.branch],['팀코드',m.team_code],['차월',m.month]].forEach(function(r){var t=$('org').insertRow(),h=document.createElement('th');h.textContent=r[0];t.appendChild(h);t.insertCell().textContent=r[1]||'없음';});}).catch(function(e){msg('m1',e.userMsg||'정보를 불러오지 못했습니다.');});
 $('lr').onchange=function(){var c=this,on=c.checked;if(!on&&!confirm('지금까지 모은 내 학습 기록과 접속 지역을 지우고 기록을 멈출까요?')){c.checked=true;return;}
 A.setLearn(on).then(function(){msg('m1',on?'동의했습니다. 지금부터 학습 기록을 남깁니다.':'동의를 거두고 기록을 지웠습니다.','ok');}).catch(function(e){c.checked=!on;msg('m1',e.userMsg||'저장하지 못했습니다.');});};

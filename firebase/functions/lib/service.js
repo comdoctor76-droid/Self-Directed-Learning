@@ -235,7 +235,8 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       const block = (a.block || []).map(normId), cur = {}, ops = [];
       (await store.list('members')).forEach(m => { cur[m.emp_id] = m; });
       rows.forEach(({ emp_id: id, l4, ...org }) => {
-        const m = cur[id]; if (m && m.role === 'admin') return;
+        const m = cur[id];
+        if (m && m.role === 'admin') { const { name, ...own } = org; ops.push({ col: 'members', id, merge: true, obj: own }); return; }   /* 관리자는 소속만 */
         const base = m ? {} : { emp_id: id, role: 'member', active: false, learn: false, consent_at: null, consent_ver: '', sv: 0 };
         ops.push({ col: 'members', id, merge: true, obj: Object.assign(base, org, { blocked: false, blocked_at: null }) }, { col: 'creds', id, merge: true, obj: { l4: hashL4(id, l4) } });
       });

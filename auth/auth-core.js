@@ -126,7 +126,7 @@
         var d = await admin();
         for (var i = 0; i < rows.length; i++) {
           var o = rows[i], m = d.members[o.emp_id];
-          if (m && m.role === 'admin') continue;
+          if (m && m.role === 'admin') { ORG.forEach(function (k) { if (k !== 'name') m[k] = o[k]; }); continue; }
           if (!m) m = d.members[o.emp_id] = { emp_id: o.emp_id, role: 'member', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
           ORG.forEach(function (k) { m[k] = o[k]; }); m.blocked = false;
           d.cred[o.emp_id] = Object.assign(d.cred[o.emp_id] || {}, { l4: await sha256(d.salt + o.emp_id + ':' + o.last4) });
