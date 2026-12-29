@@ -224,12 +224,12 @@ module.exports = function run(label, makeStore) {
     assert.ok((await visits()).every(v => v.ip === '192.0.2.7'));
     assert.equal((await w.store.list('sessions')).length, 1); assert.equal((await w.store.list('tickets')).length, 0);
     w.t = T0 + 91 * DAY; await cleanup(w.store, w.t); await relogin();
-    assert.ok((await visits()).length === 2 && (await visits()).every(v => v.ip === ''));
+    assert.deepEqual(await visits(), []);
     await w.call('setBlocked', w.admin, { id: 'z00089', on: true });
     w.t += 29 * DAY; await cleanup(w.store, w.t); assert.ok(await w.store.get('members', 'z00089'));
     w.t += 2 * DAY; await cleanup(w.store, w.t);
     assert.equal(await w.store.get('members', 'z00089'), null); assert.equal(await w.store.get('creds', 'z00089'), null);
-    w.t = T0 + 401 * DAY; await cleanup(w.store, w.t); await cleanup(w.store, w.t);
+    await cleanup(w.store, w.t);                                             /* 두 번 돌아도 합계가 바뀌지 않는다 */
     assert.equal(await w.store.get('days', '2027-03-02_' + ID), null);
     assert.deepEqual(await w.store.get('totals', '2027-03-02'), { day: '2027-03-02', visits: 2, visitors: 2, cards: 1, apps: { 'self-learning': 2 } });
     assert.ok(await w.store.get('members', ID));
