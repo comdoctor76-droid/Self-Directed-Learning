@@ -56,7 +56,7 @@
     if (window.AUTH) window.AUTH.log(ev); else queue.push(ev);
   }
   ready.then(function () { queue.splice(0).forEach(function (ev) { window.AUTH.log(ev); }); }).catch(function () {});
-  window.AUTH_GUARD = { log: log, user: function () { return { emp: s.emp, name: s.name, role: s.role }; } };
+  window.AUTH_GUARD = { log: log, ready: ready, user: function () { return { emp: s.emp, name: s.name, role: s.role }; } };
 
   function title(key) {
     try { if (window.MD && window.MD[key]) return window.MD[key].t; } catch (_) {}
