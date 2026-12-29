@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "days", "fieldPath": "acts", "indexes": [] },
+    { "collectionGroup": "days", "fieldPath": "visits", "indexes": [] }
+  ]
+}

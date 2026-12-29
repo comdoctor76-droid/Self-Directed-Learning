@@ -110,6 +110,7 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     const place = locate(ctx.ip) || {};
     await editDay(id, kstDay(now()), (d, m) => {
       if (d.visits.length >= VISITS_MAX) return false;
+      d.ip_day = d.day;                       /* 자동 삭제가 IP 있는 문서만 찾게 한다 */
       d.visits.push({ at: iso(), device: DEVICES.includes(a.device) ? a.device : '기타', ip: text(ctx.ip, 45), sd: m.learn ? place.sd || '' : '', sgg: m.learn ? place.sgg || '' : '', app: appOf(a.app) });
     });
   }

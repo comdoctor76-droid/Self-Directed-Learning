@@ -3,6 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createService } = require('../../firebase/functions/lib/service.js');
+const { cleanup } = require('../../firebase/functions/lib/cleanup.js');
 const MIN = 60000, HOUR = 60 * MIN, T0 = Date.parse('2027-03-02T01:00:00Z');   /* 한국 시각 오전 10시 */
 const ID = 'z00079', L4 = '0007', PW = 'study2027', VER = 'v1', ADMIN = 'z99999', CODE = 'setup-code-for-tests';
 const row = (id, last4, x) => Object.assign({ emp_id: id, name: '시험플래너', region: '시험1지역단', team: '빛고을교육팀', branch: '무등지점', team_code: 'T111', month: '3', last4 }, x);
@@ -192,5 +193,25 @@ module.exports = function run(label, makeStore) {
     await w.call('me', token); await w.call('data', w.admin, { from: '2027-03-01', to: '2027-03-02' });
     assert.doesNotMatch(JSON.stringify(w.seen), /"(pw|l4|salt|sv)"/);
     for (const c of ['members', 'creds', 'sessions', 'tickets']) { const raw = JSON.stringify(await w.store.list(c)); assert.ok(!raw.includes(PW)); assert.ok(!raw.includes(token)); }
+  });
+  it('자동 삭제', async w => {
+    const DAY = 24 * HOUR, { token } = await w.join(ID, L4), at = new Date(T0).toISOString();
+    await w.call('log', token, { events: [{ app: 'heart-chop', kind: 'card', page: 'a.html', title: '카드', at }] });
+    await w.call('verifyFirst', null, { id: 'z00089', last4: '0008' });
+    const visits = async () => (await w.call('data', w.admin, { from: '2027-03-02', to: '2027-03-02' })).visits;
+    const relogin = async () => { w.admin = (await w.call('login', null, { id: ADMIN, pw: PW })).token; };
+    w.t = T0 + 89 * DAY; await cleanup(w.store, w.t); await relogin();
+    assert.ok((await visits()).every(v => v.ip === '192.0.2.7'));
+    assert.equal((await w.store.list('sessions')).length, 1); assert.equal((await w.store.list('tickets')).length, 0);
+    w.t = T0 + 91 * DAY; await cleanup(w.store, w.t); await relogin();
+    assert.ok((await visits()).length === 2 && (await visits()).every(v => v.ip === ''));
+    await w.call('setBlocked', w.admin, { id: 'z00089', on: true });
+    w.t += 29 * DAY; await cleanup(w.store, w.t); assert.ok(await w.store.get('members', 'z00089'));
+    w.t += 2 * DAY; await cleanup(w.store, w.t);
+    assert.equal(await w.store.get('members', 'z00089'), null); assert.equal(await w.store.get('creds', 'z00089'), null);
+    w.t = T0 + 401 * DAY; await cleanup(w.store, w.t); await cleanup(w.store, w.t);
+    assert.equal(await w.store.get('days', '2027-03-02_' + ID), null);
+    assert.deepEqual(await w.store.get('totals', '2027-03-02'), { day: '2027-03-02', visits: 2, visitors: 2, cards: 1, apps: { 'self-learning': 2 } });
+    assert.ok(await w.store.get('members', ID));
   });
 };

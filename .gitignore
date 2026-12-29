@@ -3,3 +3,8 @@
 *.xls
 *.csv
 .claude/settings.local.json
+node_modules/
+firebase/functions/.secret.local
+firebase/.firebaserc
+*-debug.log
+test-results/
