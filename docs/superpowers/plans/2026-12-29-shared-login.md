@@ -19,6 +19,7 @@
 - 비밀번호는 scrypt, 뒤 4자리는 `HMAC-SHA256(LAST4_KEY, emp + ':' + last4)`. 비밀키 `LAST4_KEY`, `SETUP_CODE` 는 Secret Manager.
 - 화면 문구는 한국어. 디자인은 기존 `auth.css` 를 따른다.
 - 체험 모드는 계속 동작해야 한다.
+- 모의 서버는 `firebase-tools@14` 로 고정한다. 최신판은 Java 25가 필요하고 개발 환경은 Java 21이다.
 
 ## Review Focus
 1. 두 기기에서 로그인한 사람을 차단하거나 초기화하면 두 기기 모두 다음 확인 때 로그아웃된다 → Task 1
@@ -88,7 +89,7 @@
   - `브라우저 직접 접근 거절`: 로그인하지 않은 REST 읽기·쓰기가 모든 컬렉션에서 403
   - `다른 주소의 요청 거절`: `Origin: https://example.com` 이면 403, 허용 주소면 CORS 머리글이 온다
   - `자동 삭제`: 91일 된 방문의 `ip` 가 빈 값, 401일 된 `days` 문서가 사라지고 `totals/{day}` 에 합계만 남음, 만료된 `sessions`·`tickets` 와 차단된 지 30일 지난 명단 삭제
-- [ ] **Step 2: 실패 확인.** `npx firebase emulators:exec --only firestore,functions --project demo-login "node --test tests/auth/"`
+- [ ] **Step 2: 실패 확인.** `npx firebase-tools@14 emulators:exec --only firestore,functions --project demo-login "node --test tests/auth/"`
 - [ ] **Step 3: 구현.** 규칙은 `match /{d=**} { allow read, write: if false; }` 하나. 예상하지 못한 오류는 자세한 내용 없이 `처리하지 못했습니다. 잠시 후 다시 시도해 주세요.` 만 보내고, 로그에는 사번과 입력값을 남기지 않는다. 본문은 2MB까지. 명단은 400건씩 나누어 저장한다.
 - [ ] **Step 4: 통과 확인.** 같은 명령 → 전부 pass
 - [ ] **Step 5: 커밋.** `Firestore 저장소, 서버 입구, 보안 규칙, 자동 삭제 추가`
