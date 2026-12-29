@@ -37,7 +37,7 @@ async function signup(p, id, name, pw, learn) {
   await finish(p, pw, learn);
 }
 async function finish(p, pw, learn) {
-  await h1(p, '개인정보 수집'); for (const k of ['base', 'abroad'].concat(learn ? ['learn'] : [])) await p.check(`[data-k=${k}]`); await p.click('button[type=submit]');
+  await h1(p, '개인정보 수집'); for (const k of ['base', 'abroad', 'learn']) await p.check(`[data-k=${k}]`); await p.click('button[type=submit]');
   await h1(p, '비밀번호 만들기'); await p.fill('#p1', pw); await p.fill('#p2', pw); await p.click('button[type=submit]');
   await h1(p, '시작하기 전에'); await p.click('#ok');
 }
