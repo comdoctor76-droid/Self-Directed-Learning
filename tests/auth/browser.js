@@ -76,6 +76,24 @@ if (ONLY !== 'server') {
   });
 }
 if (ONLY !== 'demo') {
+  test('소득계산기: 링크로 열면 로그인하고, 서버가 보낸 화면이 본인 정보로 열린다', async () => {
+    const base = await site('server'), a = await open(base), u = await open(base), link = base + '/Self-Directed-Learning/income.html';
+    const file = v => ({ name: 'income.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html><body><h1>' + v + '</h1><p id="me"></p><script>var W=window.ME||{emp:"예시"};document.getElementById("me").textContent=[W.emp,W.name,W.org,W.ip].join("|")</' + 'script></body></html>') });
+    const up = async v => { await a.click('[data-t=m]'); await a.click('#sim'); await a.locator('dialog[open] #sf').waitFor(); await a.setInputFiles('#sf', file(v)); await a.click('#sg'); await a.locator('#toast', { hasText: '바꿨습니다' }).waitFor(); };
+    await serverReady(a);
+    await u.setExtraHTTPHeaders({ 'x-forwarded-for': '10.0.0.1, 203.0.113.7' });   /* 운영에서는 Google 이 맨 끝에 실제 주소를 붙인다 */
+    await u.goto(link); await h1(u, '로그인'); assert.equal(await u.textContent('#kick'), '하이플래너 소득계산기');
+    await first(u, 'z00079', '시험플래너07', 'study2027', false); await h1(u, '열지 못했습니다');
+    await a.click('[data-t=m]'); await a.click('#sim'); await a.setInputFiles('#sf', { name: 'x.html', mimeType: 'text/html', buffer: Buffer.from('<html></html>') }); await a.locator('#sv', { hasText: '소득계산기 파일이 아닙니다' }).waitFor(); await a.click('[data-close]');
+    await up('시험판 1'); await u.click('#r'); await h1(u, '시험판 1');
+    assert.match(await u.textContent('#me'), /^z00079\|시험플래너07\|시험1지역단 무등지점\|203\.0\.113\.7$/);
+    await up('시험판 2'); await u.reload(); await h1(u, '시험판 2');
+    await a.reload(); await a.locator('#kpi dd').first().waitFor(); await a.selectOption('#app', 'income-sim'); assert.equal((await a.locator('#kpi dd').allTextContents())[0], '1명');
+    await u.click('.auth-pill summary'); await u.click('.auth-pill button'); await h1(u, '로그인');
+    await login(u, 'z00079', 'study2027'); await h1(u, '시험판 2');
+    await a.click('[data-t=m]'); await a.click('[data-e=z00079]'); await a.click('#bk'); await a.locator('#toast', { hasText: '막았습니다' }).waitFor(); await u.reload(); await h1(u, '로그인');
+    for (const x of [a, u]) assert.deepEqual(x.errors, []);
+  });
   test('서버 모드: 관리자, 여러 앱, 차단과 초기화', async () => {
     const base = await site('server'), a = await open(base), u = await open(base), v = await open(base);
     await serverReady(a);

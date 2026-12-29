@@ -249,7 +249,14 @@ footer a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-co
 <div class="wrap" id="adminOnlyBox" style="display:none">
 <div class="deck" style="padding-top:0">
   <div class="deck-h"><h2>관리자 전용 자료</h2><span class="no">ADMIN</span></div>
-  <p class="note">관리자 모드로 로그인했을 때만 보입니다. 일반 사용자에게는 노출되지 않는 자료와 숨겨 둔 기능입니다. 매뉴얼은 <b>링크를 아는 사람은 로그인 없이 열 수 있습니다</b>(검색에는 노출되지 않음).</p>
+  <p class="note">관리자 모드로 로그인했을 때만 보입니다. 일반 사용자에게는 노출되지 않는 자료와 숨겨 둔 기능입니다. 매뉴얼은 <b>링크를 아는 사람은 로그인 없이 열 수 있습니다</b>(검색에는 노출되지 않음). 소득계산기는 로그인해야 열립니다.</p>
+  <section class="grp">
+    <h3 class="grp-h">소득계산기<small>링크를 받은 사람도 <b>로그인해야</b> 열립니다</small></h3>
+    <div class="g">
+      <a class="lcard" href="income.html" target="_blank" rel="noopener"><div><span class="tag">로그인 필요</span><h3>하이플래너 소득계산기</h3><p>명단에 등록된 직원과 플래너만 사번으로 로그인해 볼 수 있습니다</p></div><span class="go" aria-hidden="true">→</span></a>
+    </div>
+    <button type="button" id="incCopy" style="margin-top:16px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;padding:10px 16px;cursor:pointer">링크 복사</button>
+  </section>
   <section class="grp">
     <h3 class="grp-h">시뮬레이터 매뉴얼<small>숨겨 둔 기능: 메인 상단 하이스캔 사용해보기 버튼</small></h3>
     <div class="g">
@@ -410,6 +417,10 @@ footer a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-co
     var box=document.getElementById('adminOnlyBox'); if(box)box.style.display=on?'':'none';
     var h=document.querySelector('.hiscan-cta'); if(h){ if(on){h.hidden=false;h.style.display='';} else {h.hidden=true;h.style.display='none';} }
   }
+  var ic=document.getElementById('incCopy'); if(ic)ic.onclick=function(){
+    var u=new URL('income.html',location.href).href.split(/[?#]/)[0],ok=function(){ic.textContent='복사했습니다';setTimeout(function(){ic.textContent='링크 복사';},1800);},no=function(){prompt('아래 링크를 복사하세요',u);};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,no);else no();
+  };
   sync(); document.addEventListener('admin-login',sync); document.addEventListener('admin-logout',sync);
 })();
 </script>

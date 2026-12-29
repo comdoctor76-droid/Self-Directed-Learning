@@ -46,7 +46,7 @@
 .st{font-weight:700}.st.no{color:var(--gray)}.st.bl{color:var(--red)}.st.ok{color:var(--green)}
 dialog{border:0;border-radius:4px;padding:28px;margin:auto;width:min(860px,calc(100vw - 24px));max-height:92vh;background:var(--paper);color:var(--text)}dialog::backdrop{background:rgba(26,39,68,.6)}dialog.nar{width:min(540px,calc(100vw - 24px))}
 dialog h2{font-size:24px;font-weight:800;color:var(--ink);line-height:1.35}dialog h3{font-size:17px;font-weight:800;color:var(--ink);margin:24px 0 8px}
-.bar .btn{margin:0}.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.drop{border:1px dashed #8D8478;border-radius:4px;padding:20px;margin:16px 0;background:#fff}
+.bar .btn,.act .btn{margin:0}.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.drop{border:1px dashed #8D8478;border-radius:4px;padding:20px;margin:16px 0;background:#fff}
 textarea.in{min-height:110px;font-size:14px;white-space:pre;overflow:auto}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.empty{padding:22px 0;color:var(--gray)}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:15px;font-weight:600;padding:11px 18px;border-radius:4px;z-index:99;display:none;max-width:92vw}
@@ -70,7 +70,7 @@ textarea.in{min-height:110px;font-size:14px;white-space:pre;overflow:auto}
   <div class="two"><div class="sec"><header><h2>많이 학습한 카드</h2></header><div id="card"></div></div><div class="sec"><header><h2>페이지별 이용</h2></header><div id="page"></div></div></div>
 </section>
 <section class="panel" id="P-u"><div class="sec" style="margin-top:20px"><header><h2>이용이 많은 순서</h2><div class="bar" style="margin:0"><input class="in" id="uq" type="search" placeholder="이름, 사번, 소속" aria-label="사용자 찾기"><button class="btn sec sm" id="csvu">CSV 내려받기</button></div></header><div class="tw" id="ut"></div><p class="note" style="margin-top:10px">이름을 누르면 접속 기록과 IP를 볼 수 있습니다.</p></div></section>
-<section class="panel" id="P-m"><div class="sec"><header><h2 id="mc">명단</h2><button class="btn sec sm" id="fcb">첫 접속 코드</button> <button class="btn sm" id="imp">명단 올리기</button></header><div class="bar"><input class="in" id="mq" type="search" placeholder="이름, 사번, 소속" aria-label="명단에서 찾기"><select class="in" id="mr" aria-label="지역단"></select><select class="in" id="ms" aria-label="상태"><option value="">모든 상태</option><option value="on">사용 중</option><option value="no">첫 로그인 전</option><option value="bl">로그인 막음</option></select></div><div class="tw" id="mt"></div></div></section>
+<section class="panel" id="P-m"><div class="sec"><header><h2 id="mc">명단</h2><button class="btn sec sm" id="sim">소득계산기 파일</button> <button class="btn sec sm" id="fcb">첫 접속 코드</button> <button class="btn sm" id="imp">명단 올리기</button></header><div class="bar"><input class="in" id="mq" type="search" placeholder="이름, 사번, 소속" aria-label="명단에서 찾기"><select class="in" id="mr" aria-label="지역단"></select><select class="in" id="ms" aria-label="상태"><option value="">모든 상태</option><option value="on">사용 중</option><option value="no">첫 로그인 전</option><option value="bl">로그인 막음</option></select></div><div class="tw" id="mt"></div></div></section>
 <section class="panel" id="P-r"><div class="sec"><header><h2>비밀번호 초기화 요청</h2></header><p style="margin-bottom:16px">초기화하면 쓰던 비밀번호가 사라지고, 본인이 ‘처음 로그인’에서 다시 만듭니다.</p><div class="tw" id="rt"></div></div></section>
 </main>
 <dialog id="dlg"></dialog><div id="tip"></div><div id="toast" role="status"></div>
@@ -181,6 +181,14 @@ function run(p,ok){return p.then(function(){$('dlg').close();toast(ok);return re
 $('fcb').onclick=function(){B.firstCodeInfo().then(function(x){
   open('<h2>첫 접속 코드</h2><p style="margin:8px 0 14px">처음 로그인하는 직원과 플래너가 사번, 성명과 함께 넣는 코드입니다. '+(x?'지금 코드는 '+dt(x.at)+'에 정했습니다.':'<b>아직 정하지 않아 처음 로그인을 할 수 없습니다.</b>')+'</p><form><label class="fld"><span>새 코드</span><input id="nc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><small>8자 이상. 다른 곳의 비밀번호를 쓰지 마세요. 저장한 뒤에는 다시 볼 수 없으니 적어 두세요.</small></label><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><p class="note" style="margin-top:10px">코드를 아는 사람은 아직 가입하지 않은 다른 사람의 사번으로 먼저 가입할 수 있습니다. 대상자에게만 알리고, 가입이 끝나면 바꾸세요.</p>','nar');
   $('dlg').querySelector('form').onsubmit=function(e){e.preventDefault();var c=$('nc').value.trim();if(c.length<8){toast('8자 이상으로 정해 주세요.');return;}run(B.setFirstCode(c),'첫 접속 코드를 저장했습니다.');};
+}).catch(fail);};
+/* 소득계산기: 화면 파일은 공개 저장소에 두지 않고 서버에 올려, 로그인한 사람에게만 보낸다 */
+$('sim').onclick=function(){B.contentInfo('income-sim').then(function(x){var txt='',nm='';
+  open('<h2>소득계산기 파일</h2><p style="margin:8px 0 14px">'+(x?'지금 파일은 <b>'+h(x.label)+'</b>이고 '+dt(x.at)+'에 올렸습니다.':'<b>아직 올린 파일이 없어 소득계산기가 열리지 않습니다.</b>')+' 새 파일을 올리면 바로 바뀝니다.</p><div class="drop"><label class="fld" style="margin:0"><span>소득계산기 파일(.html)</span><input type="file" id="sf" accept=".html"><small>하나로 합친 ‘소득계산기_버전.html’ 파일을 고르세요.</small></label></div><div id="sv" aria-live="polite"></div><div class="act"><button class="btn" id="sg" disabled>올리기</button><button class="btn sec" data-close>닫기</button></div>','nar');
+  $('sf').onchange=function(){var f=this.files[0];txt='';$('sg').disabled=true;$('sv').innerHTML='';if(!f)return;f.text().then(function(t){
+    var no=t.indexOf('window.ME')<0?'소득계산기 파일이 아닙니다. 하나로 합친 파일인지 확인해 주세요.':f.size>900*1024?'파일이 너무 큽니다. 900KB 이하여야 합니다.':'';
+    if(no){$('sv').innerHTML='<div class="msg show">'+no+'</div>';return;}txt=t;nm=f.name;$('sg').disabled=false;}).catch(fail);};
+  $('sg').onclick=function(){if(!txt)return;var b=this;b.disabled=true;B.setContent('income-sim',txt,nm).then(function(){$('dlg').close();toast('소득계산기를 바꿨습니다.');}).catch(function(e){b.disabled=false;fail(e);});};
 }).catch(fail);};
 /* 명단 올리기: 파일은 이 브라우저 안에서만 읽고, 필요한 항목만 꺼낸다 */
 $('imp').onclick=function(){

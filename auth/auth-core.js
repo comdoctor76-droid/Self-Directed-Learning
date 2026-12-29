@@ -147,6 +147,13 @@
       },
       setFirstCode: async function (code) { var d = await admin(); code = String(code || '').trim(); if (code.length < 8) throw err('첫 접속 코드는 8자 이상으로 정해 주세요.'); d.first = await sha256(d.salt + 'first:' + code); d.firstAt = now(); save(d); },
       firstCodeInfo: async function () { var d = await admin(); return d.firstAt ? { at: d.firstAt } : null; },
+      content: async function () {
+        var d = await load(), m = d.members[meId()], x = (d.content || {})[APP]; if (!m) throw err('로그인 시간이 지났습니다. 다시 로그인해 주세요.', 'auth');
+        if (!x) throw err('아직 준비되지 않은 앱입니다. 담당자에게 문의해 주세요.', 'none');
+        return { html: x.html, me: { emp: m.emp_id, name: m.name, org: [m.region, m.branch].filter(Boolean).join(' '), ip: '192.0.2.1' } };
+      },
+      setContent: async function (app, html, label) { var d = await admin(); (d.content = d.content || {})[app] = { html: html, label: label, size: new Blob([html]).size, at: now() }; save(d); },
+      contentInfo: async function (app) { var d = await admin(), x = (d.content || {})[app]; return x ? { label: x.label, size: x.size, at: x.at } : null; },
       /* 체험 전용 */
       demoAdmin: async function () { var d = await load(), a = d.members[DEMO_ADMIN]; a.active = true; a.learn = false; a.consent_ver = ver(); a.consent_at = a.consent_at || now(); save(d); return a; },
       demoReset: function () { localStorage.removeItem(KEY); clearSess(); }
@@ -181,6 +188,7 @@
     setLearn: async function (on) { return sessOf(await B().setLearn(on), readSess()); },
     changePassword: async function (cur, pw) { var e = pwRule(pw, readSess().emp); if (e) throw err(e); return B().changePassword(cur, pw); },
     /* 기다리는 사이 다른 탭에서 로그아웃하거나 사람이 바뀌었으면 늦게 온 응답을 버린다 */
+    content: function () { return B().content(); },
     refresh: async function () {
       var a = readSess(), m = await B().me(), b = readSess();
       if (!a || !b || a.emp !== b.emp || a.token !== b.token) return b;

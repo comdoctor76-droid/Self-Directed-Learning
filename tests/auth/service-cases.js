@@ -276,4 +276,17 @@ module.exports = function run(label, makeStore) {
     const m = await w.call('me', w.admin);                                   /* 로그아웃되지 않는다 */
     assert.equal(m.region, '전남지역단'); assert.equal(m.role, 'admin'); assert.equal(m.name, '시험관리자'); assert.equal(m.blocked, false);
     assert.ok((await w.call('login', null, { id: ADMIN, pw: PW })).token);
+  });
+  it('앱 화면은 관리자만 올리고, 로그인한 사람만 본인 정보와 함께 받는다', async w => {
+    const html = '<!doctype html><html>시험 화면</html>\n', app = 'income-sim', put = (tk, a) => w.call('setContent', tk, Object.assign({ app, html, label: '시험.html' }, a));
+    const { token } = await w.join(ID);
+    await w.fails('content', token, { app }, 'none');
+    for (const [op, a] of [['setContent', { app, html }], ['contentInfo', { app }]]) { await w.fails(op, null, a, 'auth'); await w.fails(op, token, a, 'forbidden'); }
+    await w.fails('setContent', w.admin, { app, html: '글자' }, 'bad'); await w.fails('setContent', w.admin, { app, html: '가'.repeat(400000) + '</html>' }, 'bad');
+    assert.equal(await w.call('contentInfo', w.admin, { app }), null);
+    await put(w.admin); assert.equal((await w.call('contentInfo', w.admin, { app })).label, '시험.html');
+    const r = await w.call('content', token, { app }, { ip: '203.0.113.7' });
+    assert.equal(r.html, html); assert.equal(r.me.emp, ID); assert.ok(r.me.name); assert.deepEqual(Object.keys(r.me).sort(), ['emp', 'ip', 'name', 'org']);
+    for (const tk of [null, 'x']) await w.fails('content', tk, { app }, 'auth');
+    await w.call('setBlocked', w.admin, { id: ID, on: true }); await w.fails('content', token, { app }, 'auth');
   });};

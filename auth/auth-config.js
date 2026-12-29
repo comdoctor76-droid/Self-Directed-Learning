@@ -10,5 +10,5 @@ window.AUTH_CONFIG = {
   sessionHours: 24,           /* 로그인 유지 시간. 운영 모드에서는 서버가 정한다 */
   home: 'test.html',          /* 로그인 후 갈 곳. 사이트에 붙일 때 '../index.html' 로 바꾼다 */
   /* 이 로그인을 함께 쓰는 앱: data-app 값 → 화면에 보일 이름. 앱을 붙일 때 한 줄씩 추가한다 */
-  apps: { 'self-learning': '스스로 학습하기', 'demo-app': '시험용 다른 앱' }
+  apps: { 'self-learning': '스스로 학습하기', 'income-sim': '하이플래너 소득계산기', 'demo-app': '시험용 다른 앱' }
 };
