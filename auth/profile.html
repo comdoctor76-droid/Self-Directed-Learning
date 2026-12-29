@@ -1,40 +1,39 @@
 <!doctype html>
 <html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내 정보 · 스스로 학습하기</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800;900&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>내 정보 | 스스로 학습하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="auth.css">
 <script src="auth-config.js"></script>
-<script>(function(m){var v={firebase:['vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js','vendor/firebase-functions-compat.js']}[m]||[];v.forEach(function(s){document.write('<script src="'+s+'"><\/script>');});})((window.AUTH_CONFIG||{}).mode);</script>
-<script src="auth-core.js"></script>
+<script src="privacy-text.js"></script>
+<script src="demo-data.js"></script>
+<script src="server-backend.js"></script><script src="auth-core.js"></script>
 </head><body>
-<div class="auth-bg"><div class="auth-card" id="card">
-  <span class="brand">내 정보</span><h1 id="t">내 정보 수정</h1><p class="sub" id="sub"></p><div class="msg" id="m1"></div>
-  <label class="fld"><span>성명</span><input id="nm" disabled></label>
-  <label class="fld"><span>연락처</span><input id="ph" inputmode="tel"></label>
-  <label class="fld"><span>소속사 *</span><input id="co"></label><label class="fld"><span>지역단 *</span><input id="rg"></label>
-  <label class="fld"><span>비전센터 *</span><input id="vc"></label><label class="fld"><span>지점 *</span><input id="br"></label>
-  <button class="btn" id="sv">저장</button>
-  <h1 style="font-size:18px;margin-top:26px">비밀번호 변경</h1><div class="msg" id="m2"></div>
-  <label class="fld"><span>현재 비밀번호</span><input id="p0" type="password" autocomplete="current-password"></label>
-  <label class="fld"><span>새 비밀번호</span><input id="p1" type="password" autocomplete="new-password"></label>
-  <label class="fld"><span>새 비밀번호 확인</span><input id="p2" type="password" autocomplete="new-password"></label>
-  <button class="btn sec" id="pw">비밀번호 바꾸기</button>
-  <div class="links"><a id="back" href="../index.html">← 돌아가기</a><span class="small" style="color:#6B7078;font-size:12.5px">성명·사번 수정은 관리자에게 요청</span></div>
-</div></div>
+<header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>내 정보</h1><p id="who"></p></div></header>
+<main class="page">
+<div class="agree" style="border:0;padding-top:0"><h2>소속</h2><table class="pt" id="org"></table><p class="hint">회사 명단에서 가져온 정보입니다. 다르면 관리자에게 알려 주세요.</p></div>
+<div class="agree"><h2><em class="op">[선택]</em>학습 기록과 접속 지역</h2><div class="msg" id="m1" role="status"></div><label class="chk" style="padding-top:0"><input type="checkbox" id="lr"><span>학습 기록과 접속 지역의 수집·이용에 동의합니다. (선택)</span></label><p class="hint">체크를 풀면 기록을 멈추고, 그동안 모은 내 학습 기록과 접속 지역을 지웁니다.</p></div>
+<div class="agree"><h2>비밀번호 바꾸기</h2><div class="msg" id="m2" role="alert"></div><form id="f">
+<label class="fld"><span>지금 비밀번호</span><input id="p0" type="password" autocomplete="current-password"></label>
+<label class="fld"><span>새 비밀번호</span><input id="p1" type="password" autocomplete="new-password"><small>8자 이상, 영문과 숫자를 함께 넣습니다.</small></label>
+<label class="fld"><span>한 번 더 입력</span><input id="p2" type="password" autocomplete="new-password"></label><button class="btn" type="submit">비밀번호 바꾸기</button></form></div>
+<div class="links"><a class="lnk" id="back" href="#">돌아가기</a><a class="lnk" href="privacy.html">개인정보 안내</a><button class="lnk" id="out">로그아웃</button></div>
+</main>
 <script>
-(function(){
-var A=window.AUTH,s=A.session(),q=new URLSearchParams(location.search);
-if(!s){location.replace('login.html?next='+encodeURIComponent(location.href));return;}
-var back=q.get('back');try{if(back&&new URL(back,location.href).origin===location.origin)document.getElementById('back').href=back;}catch(e){}
-document.getElementById('sub').textContent='사번 '+s.emp+' · 연락처와 소속 정보를 직접 고칠 수 있습니다.';
-var $=function(id){return document.getElementById(id);};
-function msg(id,t,k){var m=$(id);m.className='msg show '+(k||'err');m.textContent=t;}
-A.me().then(function(m){if(!m)return;$('nm').value=m.name||'';$('ph').value=m.phone||'';$('co').value=m.company||'';$('rg').value=m.region||'';$('vc').value=m.vision_center||'';$('br').value=m.branch||'';});
-$('sv').onclick=function(){var o={phone:$('ph').value,company:$('co').value,region:$('rg').value,vision_center:$('vc').value,branch:$('br').value};
-  A.updateProfile(o).then(function(){msg('m1','저장했습니다.','ok');}).catch(function(e){msg('m1',e.userMsg||'저장하지 못했습니다.');});};
-$('pw').onclick=function(){var p1=$('p1').value,e=A.pwRule(p1);if(e){msg('m2',e);return;}if(p1!==$('p2').value){msg('m2','두 비밀번호가 다릅니다.');return;}if(A.normId(p1)===s.emp){msg('m2','사번과 같은 비밀번호는 쓸 수 없습니다.');return;}
-  A.changePassword(p1,$('p0').value).then(function(){msg('m2','비밀번호를 바꿨습니다.','ok');$('p0').value=$('p1').value=$('p2').value='';}).catch(function(e){msg('m2',e.userMsg||'바꾸지 못했습니다.');});};
+(function(){var A=window.AUTH,s=A.session(),$=function(i){return document.getElementById(i);};
+if(!s||!s.consent){location.replace('login.html?next='+encodeURIComponent(location.href));return;}
+var b=new URLSearchParams(location.search).get('back'),home=s.role==='admin'?'admin.html':A.config.home;
+try{var u=new URL(b||home,location.href);$('back').href=u.protocol===location.protocol&&u.host===location.host?u.href:home;}catch(e){$('back').href=home;}
+A.app(new URLSearchParams(location.search).get('app'));document.querySelector('.kick').textContent=A.appName();
+function msg(i,t,k){$(i).className='msg show '+(k||'');$(i).textContent=t;}
+A.me().then(function(m){if(!m){A.clearSession();location.replace('login.html?why=expired');return;}
+$('who').textContent=m.name+' · 사번 '+m.emp_id;$('lr').checked=!!m.learn;
+[['지역단',m.region],['지원교육팀',m.team],['지점',m.branch],['팀코드',m.team_code],['차월',m.month]].forEach(function(r){var t=$('org').insertRow(),h=document.createElement('th');h.textContent=r[0];t.appendChild(h);t.insertCell().textContent=r[1]||'없음';});}).catch(function(e){msg('m1',e.userMsg||'정보를 불러오지 못했습니다.');});
+$('lr').onchange=function(){var c=this,on=c.checked;if(!on&&!confirm('지금까지 모은 내 학습 기록과 접속 지역을 지우고 기록을 멈출까요?')){c.checked=true;return;}
+A.setLearn(on).then(function(){msg('m1',on?'동의했습니다. 지금부터 학습 기록을 남깁니다.':'동의를 거두고 기록을 지웠습니다.','ok');}).catch(function(e){c.checked=!on;msg('m1',e.userMsg||'저장하지 못했습니다.');});};
+$('f').onsubmit=function(e){e.preventDefault();if($('p1').value!==$('p2').value){msg('m2','두 비밀번호가 다릅니다.');return;}
+A.changePassword($('p0').value,$('p1').value).then(function(){$('f').reset();msg('m2','비밀번호를 바꿨습니다.','ok');}).catch(function(x){msg('m2',x.userMsg||'바꾸지 못했습니다.');});};
+$('out').onclick=function(){A.logout().then(function(){location.href='login.html';});};
 })();
 </script>
 </body></html>

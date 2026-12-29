@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>개인정보 안내 | 스스로 학습하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="auth.css">
+<script src="auth-config.js"></script>
+<script src="privacy-text.js"></script>
+<script src="demo-data.js"></script>
+<script src="server-backend.js"></script><script src="auth-core.js"></script>
+</head><body class="wide">
+<header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>개인정보 안내</h1><p id="v"></p></div></header>
+<main class="page" id="pg"></main>
+<script>
+(function(){var P=window.PRIVACY;function h(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+document.getElementById('v').textContent='문구 버전 '+P.ver;
+function tb(rows){return '<table class="pt">'+rows.map(function(r){return '<tr><th scope="row">'+h(r[0])+'</th><td>'+h(P.fill(r[1]))+'</td></tr>';}).join('')+'</table>';}
+document.getElementById('pg').innerHTML=(P.draft?'<div class="draft">초안입니다. [확인 필요] 부분은 회사 개인정보 담당 부서의 확인을 거쳐 채웁니다.</div>':'')+
+P.items.map(function(i){return '<section class="agree"><h2><em class="'+(i.required?'':'op')+'">'+(i.required?'[필수]':'[선택]')+'</em>'+h(i.title)+'</h2>'+tb(i.rows)+'</section>';}).join('')+
+'<section class="agree"><h2>그 밖의 안내</h2>'+tb(P.more)+'</section><button class="lnk" onclick="history.length>1?history.back():window.close()">돌아가기</button>';})();
+</script>
+</body></html>
