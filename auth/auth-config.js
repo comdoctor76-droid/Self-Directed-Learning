@@ -5,8 +5,8 @@
    · 실제 명단, 휴대폰 번호, 비밀키는 이 파일을 포함해 저장소 어디에도 넣지 않는다.
    ═══════════════════════════════════════════════════════════════ */
 window.AUTH_CONFIG = {
-  mode: 'demo',
-  api: '',
+  mode: 'server',
+  api: 'https://asia-northeast3-shared-login-37a6f.cloudfunctions.net/api',
   sessionHours: 24,           /* 로그인 유지 시간. 운영 모드에서는 서버가 정한다 */
   home: 'test.html',          /* 로그인 후 갈 곳. 사이트에 붙일 때 '../index.html' 로 바꾼다 */
   /* 이 로그인을 함께 쓰는 앱: data-app 값 → 화면에 보일 이름. 앱을 붙일 때 한 줄씩 추가한다 */
