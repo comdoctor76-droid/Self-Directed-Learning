@@ -219,7 +219,8 @@
         html.mapp #mBody .pc-grid { columns: 1 !important; }
         html.mapp #mBody .pc-grid .pc-h { padding-right: 0; }
         html.mapp #mBody .pc-grid .pc-h > a { position: static; display: inline-block; margin: 4px 0 0; }
-        html.mapp #mBody .pc-its { grid-template-columns: 1fr 1fr; }
+        html.mapp #mBody .pc-its { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        html.mapp #mBody .pc-its:has(.has-cnt), html.mapp #mBody .pc-its:has(.pc-ktr) { grid-template-columns: minmax(0, 1fr); }   /* 긴 이름·횟수 칸이 있는 담보는 한 줄에 하나 */
         html.mapp #ppDrawer { width: 100vw !important; --cols: 1 !important; z-index: 95; }
         html.mapp #ppShade { z-index: 94; }
         html.mapp #ppDrawer .pp-dh { padding-top: max(12px, env(safe-area-inset-top)); }
@@ -235,7 +236,15 @@
         html.mapp #mSheet.on ~ #ppToast, html.mapp body:has(#mSheet.on) #ppToast, html.mapp body:has(#ppDrawer.open) #ppToast { display: none; }
         html.mapp #mApp.no-integ .m-tabs { display: none; }
         html.mapp #mBody .pc-it { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
-        html.mapp #mBody .pc-it .nm { white-space: nowrap; }
+        html.mapp #mBody .pc-it { flex-wrap: nowrap; min-width: 0; }
+        html.mapp #mBody .pc-it .nm { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }
+        html.mapp #mBody .pc-it.has-cnt .cntl { flex-basis: auto; flex-wrap: wrap; max-width: 100%; margin-top: 4px; }
+        html.mapp #mBody .pc-ktr { min-width: 0; }
+        /* 누른 뒤 짧은 지급 안내 */
+        html.mapp #ppToast .mn { display: flex; align-items: center; gap: 10px; padding-right: 46px; }
+        html.mapp #ppToast .mn > div { flex: 1; min-width: 0; font-size: 13px; }
+        html.mapp #ppToast .mn b { color: #c2410c; font-size: 15px; white-space: nowrap; }
+        html.mapp #ppToast .mn button { flex: none; width: 36px; height: 36px; border: 0; background: transparent; font-size: 18px; color: #64748b; }
         /* 부연설명(시트) — 좁은 화면 */
         html.mapp #mSheetBody .nv-cost { padding: 8px; }
         html.mapp #mSheetBody .nv-cost-it { padding: 8px; }
@@ -646,7 +655,7 @@
 
     <header id="siteHead" class="bg-white shadow-sm sticky top-0 z-50">
         <div id="hdTitle" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.77</span></h1>
+            <h1 id="ppTitle" class="text-lg md:text-xl font-extrabold text-slate-800 tracking-tight">2701 주요치료비 보장시뮬레이션<span id="ppVer" class="pp-ver">v0.78</span></h1>
             <div class="flex items-center gap-2 flex-wrap" id="planWrap" style="display:none" title="통장 선택은 담보 설정 서랍(주요치료통합보장)으로 옮겼습니다">
                 <button id="planBtn-10억" onclick="changePlan('10억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-hd-500 text-white shadow-md border-2 border-hd-500">프리미엄 10억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 20만</span></button>
                 <button id="planBtn-5억" onclick="changePlan('5억')" class="px-3 py-1.5 rounded-full font-extrabold text-[13px] md:text-sm leading-tight text-center transition-all bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50">표준형 5억 통장<span class="pt-tag hidden w-max mx-auto mt-0.5 whitespace-nowrap text-[10px] leading-tight font-extrabold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full" title="암추가보장 특약 가입">＋암추가 10만</span></button>
@@ -1102,7 +1111,7 @@
     <!-- ═══════ 휴대폰 전용 앱 화면 (1단계: 주소에 ?m=1 이 있을 때만) ═══════ -->
     <div id="mApp" aria-label="휴대폰 시뮬레이터">
         <div class="m-top">
-            <div class="m-title">2701 주요치료비 시뮬<span class="m-ver">v0.77</span></div>
+            <div class="m-title">2701 주요치료비 시뮬<span class="m-ver">v0.78</span></div>
             <div class="m-planrow" id="mPlanRow"><button type="button" data-plan="10억" onclick="changePlan('10억')">10억 - 20년</button><button type="button" data-plan="5억" onclick="changePlan('5억')">5억 - 20년</button></div>
             <span id="mPlanTag" style="display:none"></span>
             <div style="display:flex;gap:8px;align-items:center">
@@ -1228,6 +1237,7 @@
         const extClaims = window.extClaims = {};
         for (let i = 1; i <= 20; i++) extClaims[i] = [];
         const allClaims = y => (window.ppIntegOn === false ? [] : (claims[y] || [])).concat(extClaims[y] || []);   // 통합보장을 고르지 않았으면 통합보장 지급은 숨김
+        const hasAnyClaim = () => { for (let y = 1; y <= 20; y++) if (allClaims(y).length) return true; return false; };
         
         // 연차별 라벨 설정
         const yearLabels = { 1: "1년 미만", 10: "10년 차(레벨업)" };
@@ -2730,7 +2740,7 @@
             // 연차 칩
             let yh = '';
             for (let i = 1; i <= TERM; i++) {
-                const n = (claims[i] || []).length;
+                const n = allClaims(i).length;
                 const lbl = i === 1 ? '1년 미만<span class="s">(50%)</span>' : (i === 10 && TERM === 20 ? `10년${checkLevelUp() ? '▲' : ''}` : `${i}년`);
                 yh += `<button type="button" data-y="${i}" class="${i === currentYear ? 'on' : ''}${n ? ' has' : ''}">${lbl}</button>`;
             }
@@ -2938,7 +2948,7 @@
             openSheet('info1', c.title, c.html);
         }
         window.mReset = function () {
-            if (getTotalClaimed() > 0 && !confirm('모든 연차의 입력 내용을 초기화할까요?')) return;
+            if (hasAnyClaim() && !confirm('모든 연차의 입력 내용을 초기화할까요?')) return;
             resetAll(); centerYear();
         };
         // 그래프 시트 안의 막대 삭제가 끝나면 시트도 갱신 (renderAll → render → fillChart)
@@ -2957,9 +2967,9 @@
             const IN = 14, BAR_W = 52, BOX_X = IN + BAR_W + 32, BOX_W = CW - BOX_X - IN, BOX_H = 50, GAP = 4, MIN_SEG = 28;
             const years = [];
             let maxSum = 0; const BS = barScale();
-            for (let y = 1; y <= 20; y++) { const s = (claims[y] || []).reduce((a, it) => a + it.amount, 0); if (s > 0) { years.push(y); maxSum = Math.max(maxSum, s); } }
+            for (let y = 1; y <= 20; y++) { const s = allClaims(y).reduce((a, it) => a + it.amount, 0); if (s > 0) { years.push(y); maxSum = Math.max(maxSum, s); } }
             return years.map(y => {
-                const items = claims[y].slice();
+                const items = allClaims(y).filter(it => it.amount > 0);
                 const sum = items.reduce((a, it) => a + it.amount, 0);
                 const want = 150 + 230 * (BS.yearH(y) / 100);   // 화면 그래프와 같은 격차 보정
                 const segs = items.map(it => Math.max(MIN_SEG, want * BS.itemW(it) / BS.yearD(y)));
@@ -3037,7 +3047,13 @@
             c.fillStyle = INK; c.fillRect(0, 0, W, 8);
             c.fillStyle = INK; c.font = F(800, 44); c.fillText('2701 주요치료비 보장시뮬레이션', PAD, 68);
             c.fillStyle = GR; c.font = F(600, 24);
-            c.fillText(`${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 106);
+            c.fillText(window.ppIntegOn === false ? `${TERM}년 갱신  |  출력일 ${todayStr()}` : `${currentPlan} 한도 · ${TERM}년 갱신${perTxOn ? ' · 암추가보장(치료당) 가입' : ''}  |  출력일 ${todayStr()}`, PAD, 106);
+            if (window.ppIntegOn === false) {   // 가입담보만: 통장 잔고 대신 지급 합계
+                let tot = 0; for (let y = 1; y <= 20; y++) tot += allClaims(y).reduce((a, it) => a + it.amount, 0);
+                c.fillStyle = LN; c.fillRect(PAD, 124, W - PAD * 2, 1);
+                c.fillStyle = GR; c.font = F(600, 24); c.fillText('가입담보 지급 합계', PAD, 178);
+                c.fillStyle = WARN; c.font = F(800, 56); c.fillText(`${fmt(tot)}만 원`, PAD + 240, 188);
+            } else {
             const used = getTotalClaimed(), LIM = getLimit(), bal = Math.max(0, LIM - used), pct = bal / LIM * 100;
             // 화면 상단과 같은 표기: 80,950만원 / 19,050만원 (81.0% / 19.0%) — 오른쪽 끝부터 거꾸로 배치
             let rx = W - PAD;
@@ -3071,11 +3087,12 @@
             if (!bd.cats.length) { c.fillStyle = '#8A8F98'; c.fillText('지급된 담보 없음', lx, ly); }
             else if (small.length) small.forEach(ct => { const t = `${ct.label} ${fmt(ct.sum)}만`; c.fillStyle = ct.color; c.fillRect(lx, ly - 13, 13, 13); lx += 19; c.fillStyle = '#46506A'; c.fillText(t, lx, ly); lx += c.measureText(t).width + 22; });
             else { c.fillStyle = '#8A8F98'; c.fillText('막대 안 숫자 = 분류별 지급 보험금 합계', lx, ly); }
+            }
             c.fillStyle = INK; c.font = F(800, 24); const st = `가입 후 경과 기간 (1~${TERM}년 차)`, stw = c.measureText(st).width; c.fillText(st, PAD, 250);
             c.fillStyle = GR; c.font = F(600, 21); c.fillText('칸 안의 금액 = 그 해에 지급된 합계', PAD + stw + 24, 250);
             const cg = 8, cw = (W - PAD * 2 - cg * (TERM - 1)) / TERM;
             for (let i = 1; i <= TERM; i++) {
-                const x = PAD + (i - 1) * (cw + cg), yy = 266, ys = (claims[i] || []).reduce((a, it) => a + it.amount, 0), on = ys > 0;
+                const x = PAD + (i - 1) * (cw + cg), yy = 266, ys = allClaims(i).reduce((a, it) => a + it.amount, 0), on = ys > 0;
                 const lvc = i === 10 && TERM === 20;
                 if (on) { c.fillStyle = INK; c.fillRect(x, yy, cw, 82); } else { c.strokeStyle = lvc ? WARN : LN; c.lineWidth = 2; c.strokeRect(x + 1, yy + 1, cw - 2, 80); }
                 c.fillStyle = on ? '#fff' : '#6B7078'; c.font = F(700, 20);
@@ -3297,7 +3314,7 @@
         }
         window.__iosPrint = iosPrint;   // 확인용
         window.printReport = async function () {
-            if (getTotalClaimed() <= 0) { showModal('인쇄할 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
+            if (!hasAnyClaim()) { showModal('인쇄할 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
             if (IOS_LIKE) { iosPrint(); return; }
             try {
                 const cvs = await makeReportPages();
@@ -3338,7 +3355,7 @@
 
         let last = null;
         window.mShareResult = async function () {
-            if (getTotalClaimed() <= 0) { showModal('보낼 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
+            if (!hasAnyClaim()) { showModal('보낼 결과가 없습니다', '먼저 담보 항목을 선택해 시뮬레이션해 주세요.'); return; }
             if (window.mDisarm) window.mDisarm();
             document.getElementById('mSheetTitle').textContent = '결과 보내기';
             document.getElementById('mSheetBody').innerHTML = '<div class="m-hint" style="padding:22px 6px">A4 출력용 PDF를 만드는 중입니다…</div>';
@@ -3820,7 +3837,21 @@
     }
     const _origItemTip = window.showItemTooltip;
     window.showItemTooltip = (e, id) => { if (e && e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('.pc-integ')) return; if (_origItemTip) _origItemTip(e, id); };   // 통합보장 카드 안에서는 옛 툴팁 대신 버튼 옆 설명 팝업
+    const isM = () => document.documentElement.classList.contains('mapp');
+    function mNote(cid) {   // 휴대폰: 누른 결과만 짧게 — ✕·누르기로 닫히고 2.5초 뒤 사라짐
+        const y = currentYear, isI = cid.startsWith('integ:');
+        let title, got;
+        if (isI) { const li = document.getElementById('btn-' + cid.slice(6)); if (!li) return; const a = integArgs(li); title = a[1] || cid.slice(6); got = (claims[y] || []).filter(c => c.id === cid.slice(6)); }
+        else { const f = itemIndex().get(cid); if (!f) return; title = `${f.g.title} · ${f.it.name}`; got = (extClaims[y] || []).filter(c => c.cid === cid); }
+        const sum = got.reduce((a, c) => a + c.amount, 0), c0 = got.find(c => c.note);
+        const why = c0 ? (c0.why || WHY_NOTE(c0.note)) : '';
+        toastOpen(`<div class="mn"><div>${title}<br><b>${got.length ? (sum ? won(sum) + ' 지급' : '지급 X') : '선택 해제'}</b>${why ? `<div class="wy">${why}</div>` : ''}</div><button type="button" aria-label="닫기">✕</button></div>`);
+        const t = toastEl(); t.classList.remove('tip'); Object.assign(t.style, { left: '', top: '', right: '', bottom: '' });
+        t.onclick = () => { if (!isM()) return; clearTimeout(tm.t1); clearTimeout(tm.t2); t.classList.remove('show', 'fade'); };
+        tm.cid = null; tm.t1 = setTimeout(() => t.classList.remove('show', 'fade'), why ? 4000 : 2500);
+    }
     function tipShow(cid) {
+        if (isM()) { mNote(cid); return; }
         const isI = cid.startsWith('integ:'), li = isI ? document.getElementById('btn-' + cid.slice(6)) : null;
         const h = isI ? (li ? integTipHtml(li) : '') : tipHtml(cid); if (!h) return; tm.cid = cid; toastOpen(h);
         const b = isI ? li : document.querySelector(`.pc-it[data-x="${cid}"]`), t = toastEl();
@@ -3832,11 +3863,13 @@
         t.classList.add('tip');
     }
     document.addEventListener('mouseover', e => {
+        if (isM()) return;   // 휴대폰은 누를 때 마우스 설명이 뜨지 않게
         const b = e.target.closest && e.target.closest('.pc-it, .pc-integ li.btn-item');
         if (b) { const k = b.dataset.x || 'integ:' + b.id.replace('btn-', ''); if (tm.cid !== k || toastEl().classList.contains('fade') || !toastEl().classList.contains('show')) tipShow(k); else { clearTimeout(tm.t1); clearTimeout(tm.t2); } return; }
         if (e.target.closest && e.target.closest('#ppToast')) { clearTimeout(tm.t1); clearTimeout(tm.t2); toastEl().classList.remove('fade'); }
     });
     document.addEventListener('mouseout', e => {
+        if (isM()) return;
         if (!(e.target.closest && e.target.closest('.pc-it, .pc-integ li.btn-item, #ppToast'))) return;
         const to = e.relatedTarget; if (to && to.closest && to.closest('.pc-it, .pc-integ li.btn-item, #ppToast')) return;
         if (toastEl().classList.contains('show')) toastLeave(toastEl().classList.contains('tip') ? 150 : 3000);   // 버튼에서 벗어나면 1초 안에 사라짐
