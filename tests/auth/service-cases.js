@@ -69,9 +69,9 @@ module.exports = function run(label, makeStore) {
   });
   it('동시에 10번 틀려도 5회에서 잠김', async w => {
     await w.join(ID, L4);
-    const r = await Promise.allSettled(Array.from({ length: 10 }, (_, i) => w.svc.call('login', null, { id: ID, pw: i === 9 ? PW : 'wrong' + i }, {})));
-    assert.ok(r.filter(x => x.status === 'rejected' && x.reason.code === 'locked').length >= 5);
-    if (r[9].status === 'rejected') await w.fails('login', null, { id: ID, pw: PW }, 'locked');
+    const r = await Promise.allSettled(Array.from({ length: 10 }, () => w.svc.call('login', null, { id: ID, pw: 'wrong' }, {})));
+    assert.deepEqual(r.map(x => x.reason.code).sort(), ['bad', 'bad', 'bad', 'bad'].concat(Array(6).fill('locked')));
+    await w.fails('login', null, { id: ID, pw: PW }, 'locked');
   });
   it('첫 확인 누적 15회면 관리자 해제 전까지 잠금', async w => {
     for (let k = 0; k < 3; k++) { for (let i = 0; i < 5; i++) await w.fails('verifyFirst', null, { id: ID, last4: '9999' }); w.t += 16 * MIN; }
