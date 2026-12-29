@@ -33,6 +33,8 @@ async function cleanup(store, now) {
   }));
   /* 5) 틀린 횟수. 명단에 있는 사람의 첫 확인 누적만 남긴다 */
   await each(await store.list('members', { field: 'wipe', from: true, to: true }), m => wipeLearning(store, m._id));   /* 지우다 멈춘 학습 기록 */
+  /* 예전 방식이 남긴 휴대폰 뒤 4자리 변환값을 지운다 */
+  await each((await store.list('creds')).filter(c => c.l4 !== undefined), c => store.tx(async t => { const x = await t.get('creds', c._id); if (x) { delete x.l4; await t.set('creds', c._id, x); } }));
   const live = new Set((await store.list('members')).map(m => m._id));
   await store.bulk((await store.list('fails', { field: 'at', to: now - DAY })).filter(f => !(f._id.startsWith('f:') && live.has(f._id.slice(2)))).map(f => ({ col: 'fails', id: f._id })));
 }

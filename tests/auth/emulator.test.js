@@ -35,10 +35,9 @@ else {
     assert.deepEqual(await (await post({ op: 'nope' })).json(), { ok: false, code: 'bad', msg: '없는 기능입니다.' });
     assert.equal((await post('{깨진')).status, 400);
     const call = async (op, args, token) => { const r = await (await post({ op, args, token })).json(); assert.ok(r.ok, JSON.stringify(r)); return r.result; };
-    await call('bootstrapAdmin', { code: 'local-setup-code', id: 'z99999', name: '시험관리자', last4: '0000' });
-    const { ticket } = await call('verifyFirst', { id: 'z99999', last4: '0000' });
-    const { token } = await call('activate', { ticket, pw: 'study2027', learn: false, ver: 'v1' });
-    const rows = Array.from({ length: 1000 }, (_, i) => ({ emp_id: 'y' + String(10000 + i), name: '시험' + i, region: '시험지역단', team: '', branch: '', team_code: '', month: '1', last4: '1234' }));
+    const boot = await call('bootstrapAdmin', { code: 'local-setup-code', id: 'z99999', name: '시험관리자' });
+    const { token } = await call('activate', { ticket: boot.ticket, pw: 'study2027', learn: false, ver: 'v1' });
+    const rows = Array.from({ length: 1000 }, (_, i) => ({ emp_id: 'y' + String(10000 + i), name: '시험' + i, region: '시험지역단', team: '', branch: '', team_code: '', month: '1' }));
     await call('importRoster', { rows, block: [] }, token);
     const d = await call('data', { from: '2027-01-01', to: '2027-01-02' }, token);
     assert.equal(d.members.length, 1001);

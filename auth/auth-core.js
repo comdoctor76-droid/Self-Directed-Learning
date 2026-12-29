@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    auth-core.js — 로그인 모듈의 공통 엔진
    · 화면(login/admin/profile/guard)은 window.AUTH 의 함수만 부른다.
-   · 첫 로그인: 사번 + 휴대폰 뒤 4자리 확인 → 동의 → 비밀번호 만들기. 이후 사번 + 비밀번호.
+   · 첫 로그인: 사번 + 성명 + 첫 접속 코드 확인 → 동의 → 비밀번호 만들기. 이후 사번 + 비밀번호.
    · 초기화하면 첫 로그인 단계로 돌아간다. 비밀번호가 사번과 같아지는 일은 없다.
    · DemoBackend 는 이 브라우저 안에서만 도는 체험용이다. 실제 보호는 서버가 맡는다.
    ═══════════════════════════════════════════════════════════════ */
@@ -44,10 +44,11 @@
   function clearSess() { try { localStorage.removeItem(SESS_KEY); } catch (_) {} }
 
   /* ═══ DemoBackend ═══ */
-  var DEMO_ADMIN = 'z99999';
+  var DEMO_ADMIN = 'z99999', DEMO_CODE = 'welcome2027';
   function DemoBackend() {
-    var KEY = 'sdl_auth_demo_v3', ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
-    var BAD_FIRST = '입력한 정보가 등록된 명단과 맞지 않습니다. 사번과 휴대폰 뒤 4자리를 확인해 주세요.';
+    var KEY = 'sdl_auth_demo_v4', ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
+    var BAD_FIRST = '입력한 정보가 맞지 않습니다. 사번, 성명, 첫 접속 코드를 확인해 주세요.';
+    function bare(x) { return String(x || '').replace(/\s+/g, '').toLowerCase(); }
     var BAD_PW = '사번 또는 비밀번호가 맞지 않습니다. 처음이시면 아래 ‘처음 로그인’을 눌러 주세요.';
     function kstToday() { return new Date(Date.now() + 9 * HOUR).toISOString().slice(0, 10); }
     async function load() {
@@ -58,11 +59,10 @@
       for (var i = 0; i < g.members.length; i++) {
         var m = g.members[i];
         d.members[m.emp_id] = { emp_id: m.emp_id, name: m.name, region: m.region, team: m.team, branch: m.branch, team_code: m.team_code, month: m.month, role: 'member', active: !!m.active, blocked: false, learn: !!m.learn, consent_at: m.consent_at || null, consent_ver: m.consent_at ? ver() : '' };
-        d.cred[m.emp_id] = { l4: await sha256(d.salt + m.emp_id + ':' + m.last4) };
       }
       var a = DEMO_ADMIN;
       d.members[a] = { emp_id: a, name: '시험관리자', region: '', team: '', branch: '', team_code: '', month: '', role: 'admin', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
-      d.cred[a] = { l4: await sha256(d.salt + a + ':0000') };
+      d.first = await sha256(d.salt + 'first:' + DEMO_CODE);
       save(d); return d;
     }
     function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (_) { throw err('이 브라우저의 저장 공간이 부족합니다.'); } }
@@ -77,13 +77,13 @@
       var m = d.members[id];   /* 체험 모드의 IP와 지역은 예시 값. 운영에서는 서버가 직접 확인한다 */
       d.visits.push({ emp_id: id, at: now(), device: device(), ip: '192.0.2.1', sd: m.learn ? '전남광주' : '', sgg: m.learn ? '서구' : '', app: APP });
     }
-    function wipe(d, id) { d.members[id].active = false; delete d.cred[id].pw; delete d.fail['p' + id]; delete d.fail['f' + id]; delete d.req[id]; }
+    function wipe(d, id) { d.members[id].active = false; delete d.cred[id]; delete d.fail['p' + id]; delete d.fail['f' + id]; delete d.req[id]; }
     return {
       kind: 'demo',
-      verifyFirst: async function (id, last4) {
+      verifyFirst: async function (id, name, code) {
         var d = await load(), k = 'f' + id; locked(d, k);
-        var m = d.members[id], c = d.cred[id], h = await sha256(d.salt + id + ':' + last4);
-        if (!m || m.blocked || m.active || !c || c.l4 !== h) return miss(d, k, BAD_FIRST);
+        var m = d.members[id];
+        if (!m || m.role === 'admin' || m.blocked || m.active || d.first !== await sha256(d.salt + 'first:' + code) || bare(m.name) !== bare(name)) return miss(d, k, BAD_FIRST);
         delete d.fail[k]; var t = await sha256(d.salt + Math.random()); d.tickets[t] = { id: id, exp: Date.now() + 10 * 60000 }; save(d);
         return { ticket: t, name: m.name };
       },
@@ -91,13 +91,13 @@
         var d = await load(), t = d.tickets[ticket];
         if (!t || t.exp < Date.now()) throw err('확인한 지 10분이 지났습니다. 처음부터 다시 해 주세요.', 'ticket');
         var m = d.members[t.id], e = pwRule(pw, t.id); if (e) throw err(e);
-        d.cred[t.id].pw = await sha256(d.salt + t.id + '#' + pw);
+        d.cred[t.id] = d.cred[t.id] || {}; d.cred[t.id].pw = await sha256(d.salt + t.id + '#' + pw);
         m.active = true; m.learn = !!learn; m.consent_at = now(); m.consent_ver = ver(); delete d.tickets[ticket];
         addVisit(d, t.id); save(d); return m;
       },
       login: async function (id, pw) {
         var d = await load(), k = 'p' + id; locked(d, k); var m = d.members[id], c = d.cred[id];
-        if (!m || m.blocked || !m.active || !c.pw || c.pw !== await sha256(d.salt + id + '#' + pw)) return miss(d, k, BAD_PW);
+        if (!m || m.blocked || !m.active || !c || !c.pw || c.pw !== await sha256(d.salt + id + '#' + pw)) return miss(d, k, BAD_PW);
         delete d.fail[k]; addVisit(d, id); save(d); return m;
       },
       logout: async function () {},
@@ -126,10 +126,9 @@
         var d = await admin();
         for (var i = 0; i < rows.length; i++) {
           var o = rows[i], m = d.members[o.emp_id];
-          if (m && m.role === 'admin') { ORG.forEach(function (k) { if (k !== 'name') m[k] = o[k]; }); continue; }
-          if (!m) m = d.members[o.emp_id] = { emp_id: o.emp_id, role: 'member', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
-          ORG.forEach(function (k) { m[k] = o[k]; }); m.blocked = false;
-          d.cred[o.emp_id] = Object.assign(d.cred[o.emp_id] || {}, { l4: await sha256(d.salt + o.emp_id + ':' + o.last4) });
+          if (m && m.role === 'admin') { ORG.forEach(function (k) { if (k !== 'name' && o[k] !== undefined) m[k] = o[k]; }); continue; }
+          if (!m) m = d.members[o.emp_id] = { emp_id: o.emp_id, region: '', team: '', branch: '', team_code: '', month: '', role: 'member', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
+          ORG.forEach(function (k) { if (o[k] !== undefined) m[k] = o[k]; }); m.blocked = false;
         }
         (block || []).forEach(function (id) { var m = d.members[id]; if (m && m.role !== 'admin') m.blocked = true; });
         save(d);
@@ -137,7 +136,7 @@
       updateMember: async function (id, p) {
         var d = await admin(), m = d.members[id]; if (!m) throw err('없는 사번입니다.');
         ORG.forEach(function (k) { if (p[k] !== undefined) m[k] = String(p[k]).trim(); });
-        if (p.last4) d.cred[id].l4 = await sha256(d.salt + id + ':' + p.last4); save(d);
+        save(d);
       },
       setBlocked: async function (id, on) { var d = await admin(), m = d.members[id]; if (m.role === 'admin') throw err('관리자 계정은 막을 수 없습니다.'); m.blocked = !!on; save(d); },
       resetMember: async function (id) { var d = await admin(); if (!d.members[id]) throw err('등록되지 않은 사번입니다.'); if (d.members[id].role === 'admin') throw err('관리자 비밀번호는 ‘내 정보’에서 바꿔 주세요.'); wipe(d, id); save(d); },
@@ -146,6 +145,8 @@
         [d.members, d.cred, d.req].forEach(function (o) { delete o[id]; }); delete d.fail['p' + id]; delete d.fail['f' + id];
         d.visits = d.visits.filter(function (v) { return v.emp_id !== id; }); d.activity = d.activity.filter(function (x) { return x.emp_id !== id; }); save(d);
       },
+      setFirstCode: async function (code) { var d = await admin(); code = String(code || '').trim(); if (code.length < 8) throw err('첫 접속 코드는 8자 이상으로 정해 주세요.'); d.first = await sha256(d.salt + 'first:' + code); d.firstAt = now(); save(d); },
+      firstCodeInfo: async function () { var d = await admin(); return d.firstAt ? { at: d.firstAt } : null; },
       /* 체험 전용 */
       demoAdmin: async function () { var d = await load(), a = d.members[DEMO_ADMIN]; a.active = true; a.learn = false; a.consent_ver = ver(); a.consent_at = a.consent_at || now(); save(d); return a; },
       demoReset: function () { localStorage.removeItem(KEY); clearSess(); }
@@ -164,11 +165,14 @@
   function need(id) { if (!validId(id)) throw err('사번은 영문·숫자 6자리입니다.'); return normId(id); }
 
   window.AUTH = {
-    demoAdminId: DEMO_ADMIN,
+    demoAdminId: DEMO_ADMIN, demoCode: DEMO_CODE,
     app: function (x) { if (/^[a-z0-9-]{1,40}$/.test(x || '')) APP = x; return APP; },
     appName: function (x) { return (C.apps || {})[x || APP] || (x || '학습 앱'); },
     config: C, normId: normId, validId: validId, pwRule: pwRule, session: readSess, clearSession: clearSess, backend: B,
-    verifyFirst: async function (id, l4) { id = need(id); if (!/^\d{4}$/.test(l4)) throw err('휴대폰 번호 뒤 4자리를 숫자로 입력해 주세요.'); return B().verifyFirst(id, l4); },
+    verifyFirst: async function (id, name, code) {
+      id = need(id); name = String(name || '').trim(); code = String(code || '').trim();
+      if (!name) throw err('성명을 입력해 주세요.'); if (!code) throw err('첫 접속 코드를 입력해 주세요.'); return B().verifyFirst(id, name, code);
+    },
     activate: async function (t, pw, learn) { var s = sessOf(await B().activate(t, pw, learn)); await this.visit(true); return s; },
     login: async function (id, pw) { id = need(id); if (!pw) throw err('비밀번호를 입력해 주세요.'); var s = sessOf(await B().login(id, pw)); await this.visit(true); return s; },
     logout: async function () { try { await B().logout(); } catch (_) {} clearSess(); },

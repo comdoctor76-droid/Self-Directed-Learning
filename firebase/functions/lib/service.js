@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    service.js — 로그인·관리자 규칙 (저장소, 시각, 비밀키를 밖에서 받는다)
-   · 비밀번호는 scrypt, 휴대폰 뒤 4자리는 서버 비밀키 HMAC 으로만 저장한다.
+   · 비밀번호는 scrypt, 첫 접속 코드는 서버 비밀키 HMAC 으로만 저장한다. 휴대폰 번호는 받지 않는다.
    · 로그인 표와 확인 표는 원래 값을 저장하지 않고 SHA-256 값만 둔다.
    · members.sv 를 올리면 그 사람의 모든 기기가 로그아웃된다.
    · 트랜잭션 안에서는 읽기를 모두 마친 뒤에 쓴다(Firestore 규칙).
@@ -17,7 +17,7 @@ const ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
 const SHOW = ['emp_id'].concat(ORG, ['role', 'active', 'blocked', 'learn', 'consent_at', 'consent_ver']);
 const DEVICES = ['태블릿', '아이폰', '안드로이드', 'Windows PC', 'Mac'], KINDS = ['page', 'card', 'image'];
 const MSG = {
-  first: '입력한 정보가 등록된 명단과 맞지 않습니다. 사번과 휴대폰 뒤 4자리를 확인해 주세요.',
+  first: '입력한 정보가 맞지 않습니다. 사번, 성명, 첫 접속 코드를 확인해 주세요.',
   pw: '사번 또는 비밀번호가 맞지 않습니다. 처음이시면 아래 ‘처음 로그인’을 눌러 주세요.',
   ticket: '확인한 지 10분이 지났습니다. 처음부터 다시 해 주세요.',
   auth: '로그인 시간이 지났습니다. 다시 로그인해 주세요.',
@@ -27,7 +27,8 @@ const MSG = {
 function err(code, msg) { const e = new Error(msg); e.userMsg = msg; e.code = code; return e; }
 function text(x, max) { return typeof x === 'string' || typeof x === 'number' ? String(x).trim().slice(0, max) : ''; }
 function normId(x) { const id = text(x, 20).toLowerCase(); if (!/^[0-9a-z]{6}$/.test(id)) throw err('bad', '사번은 영문·숫자 6자리입니다.'); return id; }
-function last4(x) { if (typeof x !== 'string' || !/^\d{4}$/.test(x)) throw err('bad', '휴대폰 번호 뒤 4자리를 숫자로 입력해 주세요.'); return x; }
+function need2(x, max, msg) { const v = text(x, max); if (!v) throw err('bad', msg); return v; }
+const bare = x => String(x || '').replace(/\s+/g, '').toLowerCase();   /* 성명 비교: 띄어쓰기와 대소문자는 보지 않는다 */
 function checkPw(pw, id) {      /* 화면의 auth-core.js pwRule 과 같은 기준 */
   if (typeof pw !== 'string' || pw.length < 8) throw err('bad', '비밀번호를 8자 이상으로 만들어 주세요.');
   if (pw.length > 200) throw err('bad', '비밀번호가 너무 깁니다.');
@@ -63,7 +64,7 @@ async function wipeLearning(store, id) {
 
 function createService({ store, now, last4Key, setupCode, locate }) {
   const iso = () => new Date(now()).toISOString();
-  const hashL4 = (id, l4) => crypto.createHmac('sha256', last4Key).update(id + ':' + l4).digest('hex');
+  const hashCode = code => crypto.createHmac('sha256', last4Key).update('first:' + code).digest('hex');   /* 비밀키 이름은 LAST4_KEY 그대로 쓴다 */
 
   /* ── 잠금: 확인하기 전에 횟수를 먼저 올려, 동시에 보내도 5번을 넘지 못하게 한다 ── */
   const lockedMsg = until => err('locked', '여러 번 틀려 잠겼습니다. ' + Math.ceil((until - now()) / MIN) + '분 뒤 다시 시도해 주세요.');
@@ -113,6 +114,11 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     const m = await store.get('members', s.emp);
     return m && m.active && !m.blocked && (m.sv || 0) === s.sv ? m : null;
   }
+  async function ticketFor(m) {
+    const ticket = crypto.randomBytes(32).toString('base64url');
+    await store.set('tickets', sha(ticket), { emp: m.emp_id, sv: m.sv || 0, exp: now() + TICKET_MS });
+    return { ticket, name: m.name };
+  }
   async function need(token) { const m = await who(token); if (!m) throw err('auth', MSG.auth); return m; }
   async function admin(token) { const m = await need(token); if (m.role !== 'admin') throw err('forbidden', '관리자만 할 수 있습니다.'); return m; }
   /* 명단에 있는 사람 한 명을 고친다. fn 은 바꿀 값만 돌려준다 */
@@ -143,14 +149,13 @@ function createService({ store, now, last4Key, setupCode, locate }) {
 
   const ops = {
     async verifyFirst(token, a, ctx) {
-      const id = normId(a.id), h = hashL4(id, last4(a.last4));
+      const id = normId(a.id), name = need2(a.name, 40, '성명을 입력해 주세요.'), code = need2(a.code, 40, '첫 접속 코드를 입력해 주세요.');
       const m = await attempt('f', id, ctx.ip, MSG.first, async () => {
-        const [x, c] = await Promise.all([store.get('members', id), store.get('creds', id)]);
-        return same(h, (c && c.l4) || '') && x && !x.blocked && !x.active ? x : null;
+        const [x, set] = await Promise.all([store.get('members', id), store.get('meta', 'firstcode')]);
+        /* 관리자 계정은 첫 접속 코드로 열 수 없다 */
+        return set && same(hashCode(code), set.hash) && x && x.role !== 'admin' && bare(x.name) === bare(name) && !x.blocked && !x.active ? x : null;
       });
-      const ticket = crypto.randomBytes(32).toString('base64url');
-      await store.set('tickets', sha(ticket), { emp: id, sv: m.sv || 0, exp: now() + TICKET_MS });
-      return { ticket, name: m.name };
+      return ticketFor(m);
     },
     async activate(token, a, ctx) {
       const ver = version(a), k = sha(text(a.ticket, 100)), t0 = await store.get('tickets', k);
@@ -227,29 +232,28 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       if (!Array.isArray(a.rows) || (a.block !== undefined && !Array.isArray(a.block))) throw err('bad', MSG.bad);
       const rows = a.rows.map((r, i) => {
         try {
-          const o = { emp_id: normId(r.emp_id), l4: last4(r.last4) }; ORG.forEach(k => { o[k] = text(r[k], 60); });
+          const o = { emp_id: normId(r.emp_id) }; ORG.forEach(k => { if (r[k] !== undefined) o[k] = text(r[k], 60); });   /* 파일에 없는 항목은 그대로 둔다 */
           if (!o.name) throw err('bad', '성명이 비어 있습니다.');
           return o;
         } catch (e) { throw err('bad', '명단 ' + (i + 1) + '번째: ' + (e.userMsg || MSG.bad)); }
       });
       const block = (a.block || []).map(normId), cur = {}, ops = [];
       (await store.list('members')).forEach(m => { cur[m.emp_id] = m; });
-      rows.forEach(({ emp_id: id, l4, ...org }) => {
+      rows.forEach(({ emp_id: id, ...org }) => {
         const m = cur[id];
         if (m && m.role === 'admin') { const { name, ...own } = org; ops.push({ col: 'members', id, merge: true, obj: own }); return; }   /* 관리자는 소속만 */
-        const base = m ? {} : { emp_id: id, role: 'member', active: false, learn: false, consent_at: null, consent_ver: '', sv: 0 };
-        ops.push({ col: 'members', id, merge: true, obj: Object.assign(base, org, { blocked: false, blocked_at: null }) }, { col: 'creds', id, merge: true, obj: { l4: hashL4(id, l4) } });
+        const base = m ? {} : { emp_id: id, region: '', team: '', branch: '', team_code: '', month: '', role: 'member', active: false, learn: false, consent_at: null, consent_ver: '', sv: 0 };
+        ops.push({ col: 'members', id, merge: true, obj: Object.assign(base, org, { blocked: false, blocked_at: null }) });
       });
       block.forEach(id => { const m = cur[id]; if (m && m.role !== 'admin' && !m.blocked) ops.push({ col: 'members', id, merge: true, obj: { blocked: true, blocked_at: iso(), sv: (m.sv || 0) + 1 } }); });
       await store.bulk(ops); return null;
     },
     async updateMember(token, a) {
       await admin(token);
-      const id = normId(a.id), p = a.patch || {}, l4 = p.last4 ? hashL4(id, last4(p.last4)) : null, org = {};
+      const id = normId(a.id), p = a.patch || {}, org = {};
       ORG.forEach(k => { if (p[k] !== undefined) org[k] = text(p[k], 60); });
       if (org.name === '') throw err('bad', '성명을 입력해 주세요.');
       await change(id, () => org);
-      if (l4) await store.set('creds', id, { l4 }, true);
       return null;
     },
     async setBlocked(token, a) {
@@ -263,11 +267,11 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     async resetMember(token, a) {
       await admin(token); const id = normId(a.id);
       await store.tx(async t => {
-        const m = await t.get('members', id), c = await t.get('creds', id);
+        const m = await t.get('members', id);
         if (!m) throw err('bad', MSG.none);
         if (m.role === 'admin') throw err('bad', '관리자 비밀번호는 ‘내 정보’에서 바꿔 주세요.');
         await t.set('members', id, Object.assign(m, { active: false, sv: (m.sv || 0) + 1 }));
-        await t.set('creds', id, { l4: (c && c.l4) || '' });
+        await t.del('creds', id);
         await t.del('fails', 'p:' + id); await t.del('fails', 'f:' + id); await t.del('requests', id);
       });
       return null;
@@ -282,19 +286,28 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       await days();                                    /* 지우는 사이에 들어온 기록 */
       return null;
     },
+    /* 첫 접속 코드: 직원과 플래너에게 알려 주는 한 가지 코드. 언제든 바꿀 수 있다 */
+    async setFirstCode(token, a) {
+      await admin(token); const code = text(a.code, 40);
+      if (code.length < 8) throw err('bad', '첫 접속 코드는 8자 이상으로 정해 주세요.');
+      await store.set('meta', 'firstcode', { hash: hashCode(code), at: iso() }); return null;
+    },
+    async firstCodeInfo(token) { await admin(token); const x = await store.get('meta', 'firstcode'); return x ? { at: x.at } : null; },
     /* 처음 한 번. 관리자가 비밀번호를 잃으면 콘솔에서 meta/bootstrap 을 지우고 다시 한다 */
     async bootstrapAdmin(token, a, ctx) {
-      const id = normId(a.id), name = text(a.name, 40), l4 = hashL4(id, last4(a.last4)), no = () => err('forbidden', '관리자를 만들 수 없습니다. 비밀코드를 확인하거나, 이미 만들었는지 확인해 주세요.');
+      const id = normId(a.id), name = text(a.name, 40), no = () => err('forbidden', '관리자를 만들 수 없습니다. 비밀코드를 확인하거나, 이미 만들었는지 확인해 주세요.');
       if (!name) throw err('bad', '성명을 입력해 주세요.');
       if (!setupCode || typeof a.code !== 'string' || !same(a.code, setupCode)) throw no();
-      await store.tx(async t => {
-        const done = await t.get('meta', 'bootstrap'), m = await t.get('members', id) || {};
-        if (done) throw no();
-        await t.set('members', id, Object.assign({ region: '', team: '', branch: '', team_code: '', month: '', learn: false, consent_at: null, consent_ver: '' }, m, { emp_id: id, name, role: 'admin', active: false, blocked: false, sv: (m.sv || 0) + 1 }));
-        await t.set('creds', id, { l4 }); await t.set('meta', 'bootstrap', { at: iso() });
+      const m = await store.tx(async t => {
+        const done = await t.get('meta', 'bootstrap'), old = await t.get('members', id) || {};
+        /* 비밀번호까지 만들기 전에 화면을 닫았으면 다시 할 수 있다 */
+        if (done && (!done.id || (await t.get('members', done.id) || {}).active)) throw no();
+        const x = Object.assign({ region: '', team: '', branch: '', team_code: '', month: '', learn: false, consent_at: null, consent_ver: '' }, old, { emp_id: id, name, role: 'admin', active: false, blocked: false, sv: (old.sv || 0) + 1 });
+        await t.set('members', id, x); await t.del('creds', id); await t.set('meta', 'bootstrap', { at: iso(), id });
         await t.del('fails', 'p:' + id); await t.del('fails', 'f:' + id);
+        return x;
       });
-      return null;
+      return ticketFor(m);
     }
   };
 

@@ -29,31 +29,36 @@ async function open(base) {
   p.base = base; p.auth = base + '/Self-Directed-Learning/auth/'; return p;
 }
 const h1 = (p, t) => p.locator('h1', { hasText: t }).waitFor();
-async function first(p, id, l4, pw, learn) {
-  await p.click('#f1'); await signup(p, id, l4, pw, learn);
+async function first(p, id, name, pw, learn) {
+  await p.click('#f1'); await signup(p, id, name, pw, learn);
 }
-async function signup(p, id, l4, pw, learn) {
-  await h1(p, '본인 확인'); await p.fill('#id', id); await p.fill('#l4', l4); await p.click('button[type=submit]');
+async function signup(p, id, name, pw, learn) {
+  await h1(p, '본인 확인'); await p.fill('#id', id); await p.fill('#nm', name); await p.fill('#fc', CODE); await p.click('button[type=submit]');
+  await finish(p, pw, learn);
+}
+async function finish(p, pw, learn) {
   await h1(p, '개인정보 수집'); for (const k of ['base', 'abroad'].concat(learn ? ['learn'] : [])) await p.check(`[data-k=${k}]`); await p.click('button[type=submit]');
   await h1(p, '비밀번호 만들기'); await p.fill('#p1', pw); await p.fill('#p2', pw); await p.click('button[type=submit]');
   await h1(p, '시작하기 전에'); await p.click('#ok');
 }
 async function login(p, id, pw) { await h1(p, '로그인'); await p.fill('#id', id); await p.fill('#pw', pw); await p.click('button[type=submit]'); }
-const HEAD = ['지역단', '지원교육팀', '지점', '팀코드', '차월', '사번', '성명', '휴대폰'].join('\t');
-const line = (id, name, l4) => ['시험1지역단', '빛고을교육팀', '무등지점', 'T111', '3', id, name, '010-0000-' + l4].join('\t');
+const HEAD = ['지역단', '지원교육팀', '지점', '팀코드', '차월', '사번', '성명'].join('\t');
+const line = (id, name) => ['시험1지역단', '빛고을교육팀', '무등지점', 'T111', '3', id, name].join('\t');
+const CODE = 'welcome2027';
 async function serverReady(p) {
   await fetch(DB, { method: 'DELETE' });
   await p.goto(p.auth + 'login.html?setup=1'); await h1(p, '관리자 만들기');
-  await p.fill('#code', 'local-setup-code'); await p.fill('#id', 'z99999'); await p.fill('#nm', '시험관리자'); await p.fill('#l4', '0000'); await p.click('button[type=submit]');
-  await signup(p, 'z99999', '0000', 'admin2027', false); await h1(p, '관리자');
-  await p.click('[data-t=m]'); await p.click('#imp'); await p.fill('#xt', [HEAD, line('z00079', '시험플래너07', '0007'), line('z00089', '시험플래너08', '0008')].join('\n'));
+  await p.fill('#code', 'local-setup-code'); await p.fill('#id', 'z99999'); await p.fill('#nm', '시험관리자'); await p.click('button[type=submit]');
+  await finish(p, 'admin2027', false); await h1(p, '관리자');
+  await p.click('[data-t=m]'); await p.click('#fcb'); await p.fill('#nc', CODE); await p.click('#dlg button[type=submit]'); await p.locator('#toast', { hasText: '저장했습니다' }).waitFor();
+  await p.click('[data-t=m]'); await p.click('#imp'); await p.fill('#xt', [HEAD, line('z00079', '시험플래너07'), line('z00089', '시험플래너08')].join('\n'));
   await p.click('#go'); await p.locator('#mc', { hasText: '명단 2명' }).waitFor();
 }
 
 if (ONLY !== 'server') {
   test('체험 모드 전체 흐름', async () => {
     const p = await open(await site('demo'));
-    await p.goto(p.auth + 'test.html'); await first(p, 'z00079', '0007', 'study2027', true);
+    await p.goto(p.auth + 'test.html'); await first(p, 'z00079', '시험플래너07', 'study2027', true);
     await h1(p, '시험용 학습 페이지'); await p.click('text=본인부담상한제');
     await p.goto(p.auth + 'login.html?why=expired'); await p.click('#d1'); await h1(p, '관리자');
     await p.locator('#kpi dd').first().waitFor();
@@ -78,7 +83,7 @@ if (ONLY !== 'demo') {
     /* 하위 폴더와 #카드 주소로 돌아온다 */
     await u.goto(base + '/other-app/sub/page.html?x=1#card-3'); await h1(u, '로그인');
     assert.equal(await u.textContent('#kick'), '시험용 다른 앱');
-    await first(u, 'z00079', '0007', 'study2027', true);
+    await first(u, 'z00079', '시험플래너07', 'study2027', true);
     await h1(u, '하위 폴더 화면'); assert.equal(u.url(), base + '/other-app/sub/page.html?x=1#card-3');
     await u.click('#b');
     assert.deepEqual(await u.evaluate(() => AUTH_GUARD.user()), { emp: 'z00079', name: '시험플래너07', role: 'member' });
@@ -107,7 +112,7 @@ if (ONLY !== 'demo') {
     await u.goto(base + '/other-app/'); await h1(u, '로그인'); await v.reload(); await h1(v, '로그인');
     await manage('#bk', '허용했습니다'); await manage('#rs', '초기화했습니다');
     await login(v, 'z00079', 'newer2027'); await v.locator('.msg.show', { hasText: '맞지 않습니다' }).waitFor();
-    await first(v, 'z00079', '0007', 'again2027', false); await h1(v, '시험용 학습 페이지');
+    await first(v, 'z00079', '시험플래너07', 'again2027', false); await h1(v, '시험용 학습 페이지');
 
     /* 다른 탭에서 로그아웃하거나 사람이 바뀌면, 늦게 온 응답이 덮어쓰지 않는다 */
     await v.goto(v.auth + 'privacy.html');
@@ -116,8 +121,8 @@ if (ONLY !== 'demo') {
     assert.equal(await late(''), null); await v.evaluate(k => localStorage.setItem('sdl_auth_session', k), keep); assert.equal(await late(other), other);
 
     /* 명단에서 읽지 못한 줄이 있으면 로그인 막기를 고를 수 없다 */
-    await a.click('[data-t=m]'); await a.click('#imp'); await a.fill('#xt', [HEAD, line('z00079', '시험플래너07', '0007')].join('\n')); assert.equal(await a.locator('#mb').count(), 1);
-    await a.fill('#xt', [HEAD, line('z00079', '시험플래너07', '0007'), line('??', '모름', '0009')].join('\n')); assert.equal(await a.locator('#mb').count(), 0); await a.click('[data-close]');
+    await a.click('[data-t=m]'); await a.click('#imp'); await a.fill('#xt', [HEAD, line('z00079', '시험플래너07')].join('\n')); assert.equal(await a.locator('#mb').count(), 1);
+    await a.fill('#xt', [HEAD, line('z00079', '시험플래너07'), line('??', '모름')].join('\n')); assert.equal(await a.locator('#mb').count(), 0); await a.click('[data-close]');
 
     /* 초기화 요청 */
     await u.goto(u.auth + 'login.html'); await u.click('#f2'); await u.fill('#id', 'z00089'); await u.fill('#nm', '시험플래너08'); await u.click('button[type=submit]'); await u.locator('.msg.info').waitFor();

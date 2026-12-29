@@ -23,7 +23,9 @@ window.SERVER_BACKEND = function (C, env) {
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
   return {
     kind: 'server',
-    verifyFirst: function (id, l4) { return call('verifyFirst', { id: id, last4: l4 }); },
+    verifyFirst: function (id, name, code) { return call('verifyFirst', { id: id, name: name, code: code }); },
+    setFirstCode: function (code) { return call('setFirstCode', { code: code }); },
+    firstCodeInfo: function () { return call('firstCodeInfo'); },
     activate: function (ticket, pw, learn) { return call('activate', { ticket: ticket, pw: pw, learn: learn, ver: env.ver(), app: env.app(), device: env.device() }).then(withToken); },
     login: function (id, pw) { return call('login', { id: id, pw: pw, app: env.app(), device: env.device() }).then(withToken); },
     logout: function () { return Promise.resolve(flush()).then(function () { return call('logout'); }); },

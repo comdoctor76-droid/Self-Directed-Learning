@@ -6,15 +6,23 @@ const row = (id, name, ph, m = '3') => ['가지역단', '나팀', '다지점', '
 t('붙여넣기: 밑줄 머리글, 빈 줄, 공백 이름, 제외 열', () => {
   const r = R.parse(R.fromText([HEAD, '\t \t', row('AB12C3', 'Kim Test  One', '010-0000-1234'), row('123456', '시험이', '01000005678'), ''].join('\r\n')));
   a.equal(r.fatal, undefined); a.equal(r.rows.length, 2);
-  a.deepEqual(r.rows[0], { region: '가지역단', team: '나팀', branch: '다지점', team_code: 'T1', month: '3', emp_id: 'ab12c3', name: 'Kim Test One', last4: '1234' });
+  a.deepEqual(r.rows[0], { region: '가지역단', team: '나팀', branch: '다지점', team_code: 'T1', month: '3', emp_id: 'ab12c3', name: 'Kim Test One' });
   const j = JSON.stringify(r.rows); for (const x of ['비밀', '77', 'TC팀장', '개월', 'X1', '0100000']) a.ok(!j.includes(x), x);
-  a.deepEqual(r.dropped, ['지점코드', '대리점명', '연령', '성별', '팀장자격', '팀장경력차월']);
+  a.deepEqual(r.dropped, ['지점코드', '대리점명', '연령', '성별', '휴대폰', '팀장자격', '팀장경력차월']);
 });
-t('오류 줄: 중복, 형식, 성명 없음, 번호 없음 / 앞자리 0 보정', () => {
-  const r = R.parse(R.fromText([HEAD, row('111111', '가', '01000001111'), row('111111', '나', '01000001111'), row('12', '다', '01000001111'), row('222222', ' ', '01000001111'), row('333333', '라', ' '), row('44444', '마', 1000001111)].join('\n')));
-  a.equal(r.rows.length, 2); a.equal(r.errors.length, 4); a.equal(r.rows[1].emp_id, '044444'); a.equal(r.warnings.length, 1);
+t('오류 줄: 중복, 형식, 성명 없음 / 앞자리 0 보정 / 휴대폰은 받지 않는다', () => {
+  const r = R.parse(R.fromText([HEAD, row('111111', '가', '01000001111'), row('111111', '나', ''), row('12', '다', ''), row('222222', ' ', ''), row('333333', '라', ' '), row('44444', '마', 1000001111)].join('\n')));
+  a.equal(r.rows.length, 3); a.equal(r.errors.length, 3); a.equal(r.rows[2].emp_id, '044444'); a.equal(r.warnings.length, 1); a.ok(!JSON.stringify(r.rows).includes('0100000'));
 });
-t('머리글 누락', () => { a.match(R.parse([['가', '나']]).fatal, /머리글/); a.match(R.parse([['사번', '성명'], ['111111', '가']]).fatal, /휴대폰/); });
+t('머리글 누락', () => { a.match(R.parse([['가', '나']]).fatal, /머리글/); a.match(R.parse([['사번', '성명'], ['111111', '가']]).fatal, /지역단/); });
+t('직원 명단(성명, 사번, 본부): 본부는 지역단으로, 3으로 시작하면 직원', () => {
+  const r = R.parse([['성명', '사번', '본부'], ['시험직원', 312345, '개인마케팅교육본부'], [null, null, null]]);
+  a.deepEqual(r.rows, [{ region: '개인마케팅교육본부', emp_id: '312345', name: '시험직원' }]); a.deepEqual(r.errors, []);
+  a.equal(R.kind('312345'), '직원'); a.equal(R.kind('z00079'), '플래너'); a.equal(R.kind('712345'), '플래너');
+  const m = (id, x) => Object.assign({ emp_id: id, role: 'member', name: '시험직원', region: '개인마케팅교육본부', branch: '어떤지점' }, x);
+  const d = R.diff(r.rows, [m('312345'), m('399999'), m('z00079')], r.skipped);
+  a.equal(d.same.length, 1); a.deepEqual(d.missing.map(x => x.emp_id), ['399999']);      /* 플래너는 빠진 사람이 아니다 */
+});
 t('비교: 신규·변경·빠짐, 관리자는 제외', () => {
   const o = { region: 'a', team: 'b', branch: 'c', team_code: 'd', month: '1', name: 'n' };
   const d = R.diff([{ ...o, emp_id: '000001', month: '2' }, { ...o, emp_id: '000002' }], [{ ...o, emp_id: '000001', role: 'member' }, { ...o, emp_id: '000003', role: 'member' }, { emp_id: '313766', role: 'admin' }]);
@@ -59,9 +67,9 @@ t('앱·페이지 이름에 이상한 값이 와도 통계가 멈추지 않는�
   a.deepEqual(r.app, [{ k: 'constructor', visits: 1, visitors: 1, cards: 0 }]); a.deepEqual(r.page, [{ k: 'constructor', n: 1 }]);
 });
 t('전화번호가 잘못된 줄의 사람은 빠진 사람으로 보지 않는다', () => {
-  const r = R.parse(R.fromText([HEAD, row('111111', '가', '01000001111'), row('222222', '나', ''), row('??', '다', '01000003333')].join('\n')));
-  const m = id => ({ emp_id: id, role: 'member', name: 'x' }), d = R.diff(r.rows, [m('111111'), m('222222'), m('333333')], r.skipped);
-  a.deepEqual(d.missing.map(x => x.emp_id), ['333333']); a.equal(r.unread, 1);
+  const r = R.parse(R.fromText([HEAD, row('111111', '가', '01000001111'), row('222222', ' ', ''), row('??', '다', '01000003333')].join('\n')));
+  const m = id => ({ emp_id: id, role: 'member', name: 'x' }), d = R.diff(r.rows, [m('111111'), m('222222'), m('144444')], r.skipped);
+  a.deepEqual(d.missing.map(x => x.emp_id), ['144444']); a.equal(r.unread, 1);
 });
 
 t('관리자 사번의 소속이 바뀌면 변경으로 보여 준다(성명은 바꾸지 않는다)', () => {
