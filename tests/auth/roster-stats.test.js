@@ -52,3 +52,14 @@ t('앱별 통계: 고르면 그 앱만, 안 고르면 전체, 앱 이름이 없�
   const apps = [{ k: 'demo-app', visits: 2, visitors: 2, cards: 1 }, { k: 'self-learning', visits: 1, visitors: 1, cards: 0 }];
   a.deepEqual(all.app, apps); a.deepEqual(one.app, apps);
 });
+
+t('앱·페이지 이름에 이상한 값이 와도 통계가 멈추지 않는다', () => {
+  const at = '2027-03-02T01:00:00Z', D = { members: [{ emp_id: 'z00079', role: 'member' }], visits: [{ emp_id: 'z00079', at, app: 'constructor' }], activity: [{ emp_id: 'z00079', at, kind: 'page', page: 'constructor', title: '', app: 'constructor' }] };
+  const r = S.calc(D, '2027-03-02', '2027-03-02', 'day');
+  a.deepEqual(r.app, [{ k: 'constructor', visits: 1, visitors: 1, cards: 0 }]); a.deepEqual(r.page, [{ k: 'constructor', n: 1 }]);
+});
+t('전화번호가 잘못된 줄의 사람은 빠진 사람으로 보지 않는다', () => {
+  const r = R.parse(R.fromText([HEAD, row('111111', '가', '01000001111'), row('222222', '나', ''), row('??', '다', '01000003333')].join('\n')));
+  const m = id => ({ emp_id: id, role: 'member', name: 'x' }), d = R.diff(r.rows, [m('111111'), m('222222'), m('333333')], r.skipped);
+  a.deepEqual(d.missing.map(x => x.emp_id), ['333333']); a.equal(r.unread, 1);
+});

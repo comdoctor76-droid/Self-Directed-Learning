@@ -45,7 +45,7 @@
 
   /* 서버 쪽 확인: 로그인이 막혔거나 초기화됐으면 다시 로그인 */
   ready.then(function () { return window.AUTH.refresh(); }).then(function (r) {
-    if (!r) { window.AUTH.clearSession(); toLogin('expired'); }
+    if (!r) toLogin('expired');
     else if (!r.consent) toLogin('setup'); else { s = r; return window.AUTH.visit(); }
   }).catch(function () { /* 네트워크 오류 시에는 이 기기 기록을 믿고 계속 */ });
 

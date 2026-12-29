@@ -13,23 +13,29 @@
 npm install -g firebase-tools
 firebase login
 cd firebase
-firebase use --add                 # 방금 만든 프로젝트를 고른다
-cd functions && npm install && cd ..
+firebase use --add
+cd functions
+npm install
+cd ..
 firebase functions:secrets:set LAST4_KEY
 firebase functions:secrets:set SETUP_CODE
 firebase deploy --only firestore,functions
 ```
+한 줄씩 실행하고 끝난 것을 확인한 뒤 다음 줄로 넘어간다.
+- `firebase use --add` 에서는 방금 만든 프로젝트를 고르고, 별칭(alias)은 `default` 라고 쓴다.
+- 배포 중에 이미지 보관 기간을 물으면 그대로 Enter 를 누른다.
 - `LAST4_KEY`: 휴대폰 뒤 4자리를 바꾸는 열쇠. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` 로 만든 값을 붙여 넣는다. **나중에 바꾸면 아직 첫 로그인을 하지 않은 사람이 본인 확인을 할 수 없다.** 바꿨다면 명단을 다시 올린다.
 - `SETUP_CODE`: 관리자를 처음 만들 때 한 번 쓰는 코드. 같은 방법으로 길게 만든다.
 - 두 값을 저장소, 메신저, 이 대화에 적지 않는다.
 - 배포가 끝나면 `api` 함수의 주소(`https://…`)가 나온다.
 
 ## 3. 화면을 서버에 연결하기
-`auth/auth-config.js` 에서 두 줄을 바꾸고 올린다. 주소는 공개해도 된다.
+`auth/auth-config.js` 에서 두 줄을 바꾼다. 주소는 공개해도 된다.
 ```
 mode: 'server',
 api: '2단계에서 나온 주소',
 ```
+서버는 실제 사이트 주소에서 온 요청만 받으므로, 시험하려면 **`auth/` 폴더만 먼저 `main` 에 올려야 한다.** 학습 페이지는 바꾸지 않으므로 방문자에게 보이는 것은 그대로다. 승인받은 뒤에 한다.
 
 ## 4. 관리자 만들고 시험하기
 1. `…/Self-Directed-Learning/auth/login.html?setup=1` 을 열어 비밀코드, 사번, 성명, 뒤 4자리를 넣는다. 이어서 비밀번호를 만든다.
@@ -60,6 +66,7 @@ api: '2단계에서 나온 주소',
 | 앱이 열리지 않는다 | 앱에서 6-1의 한 줄을 지우면 로그인 없이 열린다 |
 | 플래너가 비밀번호를 잊었다 | 관리자 → 명단 → 관리 → 비밀번호 초기화 |
 | ‘관리자에게 초기화를 요청’이 나온다 | 관리자 → 명단 → 관리 → 잠금 풀기. 본인이 틀린 것인지 먼저 확인한다 |
+| 본인이 개인정보 삭제를 요청했다 | 관리자 → 명단 → 관리 → 계정과 기록 모두 지우기. 다음 명단에서도 그 사람을 빼야 다시 등록되지 않는다 |
 | 관리자가 비밀번호를 잊었다 | Firebase 콘솔 → Firestore → `meta/bootstrap` 문서를 지우고 4-1을 같은 사번으로 다시 한다 |
 | 교육장에서 여러 명이 한꺼번에 ‘잠겼습니다’ | 같은 인터넷에서 한 시간에 100번 넘게 틀리면 그곳만 최대 1시간 막힌다 |
 | 서버를 이전으로 되돌리기 | 이전 버전 코드를 내려받아 `firebase deploy --only functions` |
@@ -70,7 +77,10 @@ api: '2단계에서 나온 주소',
 
 ## 시험 돌리기
 ```
-cd firebase/functions && npm install && cp .secret.local.example .secret.local && npm test
+cd firebase/functions
+npm install
+cp .secret.local.example .secret.local
+npm test
 ```
 Java 21 이상이 필요하다. 브라우저 시험은 모의 서버를 켜 둔 채 `node --test tests/auth/browser.js` (Playwright 필요).
 

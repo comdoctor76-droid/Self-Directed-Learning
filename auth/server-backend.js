@@ -14,7 +14,7 @@ window.SERVER_BACKEND = function (C, env) {
       j = await r.json();
     } catch (_) { throw err('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.', 'net'); } finally { clearTimeout(t); }
     if (j && j.ok) return j.result;
-    if (j && j.code === 'auth') env.clear();
+    if (j && j.code === 'auth' && s && (env.session() || {}).token === s.token) env.clear();   /* 그사이 다른 사람이 로그인했으면 그대로 둔다 */
     throw err((j && j.msg) || '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.', (j && j.code) || 'server');
   }
   function withToken(r) { return Object.assign({}, r.member, { token: r.token, exp: r.exp }); }
@@ -43,6 +43,7 @@ window.SERVER_BACKEND = function (C, env) {
     updateMember: function (id, p) { return call('updateMember', { id: id, patch: p }); },
     setBlocked: function (id, on) { return call('setBlocked', { id: id, on: on }); },
     resetMember: function (id) { return call('resetMember', { id: id }); },
+    eraseMember: function (id) { return call('eraseMember', { id: id }); },
     bootstrapAdmin: function (a) { return call('bootstrapAdmin', a); }
   };
 };

@@ -11,7 +11,7 @@ const { promisify } = require('node:util');
 const scrypt = promisify(crypto.scrypt);
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-const LOCK_N = 5, LOCK_MS = 15 * MIN, FIRST_MAX = 15, IP_MAX = 100, SESSION_MS = 24 * HOUR, TICKET_MS = 10 * MIN;
+const LOCK_N = 5, LOCK_MS = 15 * MIN, FIRST_MAX = 15, IP_SHARDS = 10, IP_EACH = 10, SESSION_MS = 24 * HOUR, TICKET_MS = 10 * MIN;
 const ACTS_MAX = 500, VISITS_MAX = 100, EVENTS_MAX = 100;
 const ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
 const SHOW = ['emp_id'].concat(ORG, ['role', 'active', 'blocked', 'learn', 'consent_at', 'consent_ver']);
@@ -46,6 +46,21 @@ async function pwOk(pw, c) {    /* 계정이 없어도 같은 계산을 해서 �
   return same(h, has ? c.pw : '') && has;
 }
 
+/* 한 사람의 하루 기록이 문서 하나다. fn 이 false 를 돌려주면 저장하지 않는다 */
+async function editDay(store, id, day, fn) {
+  await store.tx(async t => {
+    const m = await t.get('members', id), k = day + '_' + id;
+    const d = await t.get('days', k) || { day, emp_id: id, visits: [], acts: [] };
+    if (m && fn(d, m) !== false) await t.set('days', k, d);
+  });
+}
+/* 학습 기록과 접속 지역을 지운다. 끝나야 wipe 표시를 내리므로, 중간에 멈추면 매일 정리가 마저 지운다 */
+async function wipeLearning(store, id) {
+  const days = await store.list('days', { field: 'emp_id', from: id, to: id });
+  for (let i = 0; i < days.length; i += 20) await Promise.all(days.slice(i, i + 20).map(x => editDay(store, id, x.day, d => { d.acts = []; d.visits.forEach(v => { v.sd = ''; v.sgg = ''; }); })));
+  await store.tx(async t => { const m = await t.get('members', id); if (m && m.wipe) { m.wipe = false; await t.set('members', id, m); } });
+}
+
 function createService({ store, now, last4Key, setupCode, locate }) {
   const iso = () => new Date(now()).toISOString();
   const hashL4 = (id, l4) => crypto.createHmac('sha256', last4Key).update(id + ':' + l4).digest('hex');
@@ -53,9 +68,23 @@ function createService({ store, now, last4Key, setupCode, locate }) {
   /* ── 잠금: 확인하기 전에 횟수를 먼저 올려, 동시에 보내도 5번을 넘지 못하게 한다 ── */
   const lockedMsg = until => err('locked', '여러 번 틀려 잠겼습니다. ' + Math.ceil((until - now()) / MIN) + '분 뒤 다시 시도해 주세요.');
   const lockedForever = () => err('locked', '여러 번 틀려 잠겼습니다. ‘비밀번호를 잊었어요’에서 관리자에게 초기화를 요청해 주세요.');
+  /* 한 곳(IP)에서 한 시간에 100번. 교육장에서 한꺼번에 로그인해도 밀리지 않게 10칸에 나누어 센다 */
+  async function takeIp(ip) {
+    const base = 'i:' + sha(ip).slice(0, 32) + ':', from = crypto.randomInt(IP_SHARDS); let until = Infinity;
+    for (let i = 0; i < IP_SHARDS; i++) {
+      const k = base + (from + i) % IP_SHARDS;
+      const full = await store.tx(async t => {
+        const x = await t.get('fails', k), live = x && x.until > now();
+        if (live && x.n >= IP_EACH) return x.until;
+        await t.set('fails', k, { n: live ? x.n + 1 : 1, until: live ? x.until : now() + HOUR, at: now() }); return 0;
+      });
+      if (!full) return k; until = Math.min(until, full);
+    }
+    throw lockedMsg(until);
+  }
+  const giveBack = k => store.tx(async t => { const x = await t.get('fails', k); if (x && x.n > 0) { x.n--; await t.set('fails', k, x); } });
   async function attempt(kind, id, ip, badMsg, check) {
-    const key = kind + ':' + id, ipKey = 'i:' + sha(ip || '').slice(0, 32);
-    if (ip) { const f = await store.get('fails', ipKey); if (f && f.until > now() && f.n >= IP_MAX) throw lockedMsg(f.until); }
+    const key = kind + ':' + id, spot = ip ? await takeIp(ip) : null;
     const f = await store.tx(async t => {
       let x = await t.get('fails', key) || { n: 0, total: 0, until: 0 };
       if (kind === 'f' && x.total >= FIRST_MAX) throw lockedForever();
@@ -66,11 +95,7 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       await t.set('fails', key, x); return x;
     });
     const r = await check();
-    if (r) { await store.del('fails', key); return r; }
-    if (ip) await store.tx(async t => {
-      const x = await t.get('fails', ipKey), live = x && x.until > now();
-      await t.set('fails', ipKey, { n: live ? x.n + 1 : 1, until: live ? x.until : now() + HOUR, at: now() });
-    });
+    if (r) { await store.del('fails', key); if (spot) await giveBack(spot); return r; }
     if (kind === 'f' && f.total >= FIRST_MAX) throw lockedForever();
     if (f.until) throw lockedMsg(f.until);
     throw err('bad', badMsg);
@@ -98,29 +123,20 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     });
   }
 
-  /* ── 방문과 학습 기록: 한 사람의 하루가 문서 하나 ── */
-  async function editDay(id, day, fn) {
-    await store.tx(async t => {
-      const m = await t.get('members', id), k = day + '_' + id;
-      const d = await t.get('days', k) || { day, emp_id: id, visits: [], acts: [] };
-      if (m && fn(d, m) !== false) await t.set('days', k, d);
-    });
-  }
+  /* ── 방문과 학습 기록 ── */
   async function addVisit(id, a, ctx) {
     const place = locate(ctx.ip) || {};
-    await editDay(id, kstDay(now()), (d, m) => {
+    await editDay(store, id, kstDay(now()), (d, m) => {
       if (d.visits.length >= VISITS_MAX) return false;
       d.ip_day = d.day;                       /* 자동 삭제가 IP 있는 문서만 찾게 한다 */
       d.visits.push({ at: iso(), device: DEVICES.includes(a.device) ? a.device : '기타', ip: text(ctx.ip, 45), sd: m.learn ? place.sd || '' : '', sgg: m.learn ? place.sgg || '' : '', app: appOf(a.app) });
     });
   }
-  async function wipeLearning(id) {
-    const days = await store.list('days', { field: 'emp_id', from: id, to: id });
-    for (let i = 0; i < days.length; i += 20) await Promise.all(days.slice(i, i + 20).map(x => editDay(id, x.day, d => { d.acts = []; d.visits.forEach(v => { v.sd = ''; v.sgg = ''; }); })));
-  }
+  /* 기록 때문에 로그인이 막히지 않게 한다 */
+  const tryVisit = (id, a, ctx) => addVisit(id, a, ctx).catch(e => console.error('방문 기록 실패', e.code || ''));
   async function applyConsent(id, learn, ver) {
-    const m = await change(id, () => Object.assign({ learn: !!learn }, ver ? { consent_ver: ver, consent_at: iso() } : {}));
-    if (!learn) await wipeLearning(id);
+    const m = await change(id, () => Object.assign({ learn: !!learn, wipe: !learn }, ver ? { consent_ver: ver, consent_at: iso() } : {}));
+    if (!learn) await wipeLearning(store, id);
     return pub(m);
   }
   function version(a) { const v = text(a.ver, 40); if (!v) throw err('bad', '필수 항목에 동의해야 로그인할 수 있습니다.'); return v; }
@@ -144,11 +160,12 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       const m = await store.tx(async t => {
         const tk = await t.get('tickets', k), x = tk && await t.get('members', tk.emp), c = tk && await t.get('creds', tk.emp);
         if (!tk || !x || x.active || x.blocked || (x.sv || 0) !== tk.sv) throw err('ticket', MSG.ticket);
-        Object.assign(x, { active: true, learn: !!a.learn, consent_at: iso(), consent_ver: ver });
+        Object.assign(x, { active: true, learn: !!a.learn, wipe: !a.learn, consent_at: iso(), consent_ver: ver });
         await t.set('members', tk.emp, x); await t.set('creds', tk.emp, Object.assign(c || {}, h)); await t.del('tickets', k);
         return x;
       });
-      await addVisit(m.emp_id, a, ctx);
+      if (!a.learn) await wipeLearning(store, m.emp_id).catch(e => console.error('학습 기록 지우기는 매일 정리에서 마저 한다', e.code || ''));
+      await tryVisit(m.emp_id, a, ctx);
       return issue(m);
     },
     async login(token, a, ctx) {
@@ -157,7 +174,7 @@ function createService({ store, now, last4Key, setupCode, locate }) {
         const [x, c] = await Promise.all([store.get('members', id), store.get('creds', id)]);
         return await pwOk(a.pw, c) && x && x.active && !x.blocked ? x : null;
       });
-      await addVisit(id, a, ctx);
+      await tryVisit(id, a, ctx);
       return issue(m);
     },
     async logout(token) { if (typeof token === 'string' && token) await store.del('sessions', sha(token)); return null; },
@@ -190,7 +207,7 @@ function createService({ store, now, last4Key, setupCode, locate }) {
         if (!e || !KINDS.includes(e.kind) || !(at > now() - DAY && at < now() + 5 * MIN)) return;
         const d = kstDay(at); (by[d] = by[d] || []).push({ at: new Date(at).toISOString(), app: appOf(e.app), kind: e.kind, page: text(e.page, 100), title: text(e.title, 200) });
       });
-      for (const d of Object.keys(by)) await editDay(id, d, (x, m) => { if (!m.learn) return false; x.acts = x.acts.concat(by[d]).slice(0, ACTS_MAX); });
+      for (const d of Object.keys(by)) await editDay(store, id, d, (x, m) => { if (!m.learn) return false; x.acts = x.acts.concat(by[d]).slice(0, ACTS_MAX); });
       return null;
     },
 
@@ -254,6 +271,16 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       });
       return null;
     },
+    /* 본인이 삭제를 요청했을 때: 계정과 모든 기록을 바로 지운다. 중간에 멈추면 다시 부르면 된다 */
+    async eraseMember(token, a) {
+      await admin(token); const id = normId(a.id);
+      const days = async () => store.bulk((await store.list('days', { field: 'emp_id', from: id, to: id })).map(d => ({ col: 'days', id: d._id })));
+      if (((await store.get('members', id)) || {}).role === 'admin') throw err('bad', '관리자 계정은 지울 수 없습니다.');
+      await days();
+      await store.bulk([['members', id], ['creds', id], ['requests', id], ['fails', 'p:' + id], ['fails', 'f:' + id]].map(([col, k]) => ({ col, id: k })));
+      await days();                                    /* 지우는 사이에 들어온 기록 */
+      return null;
+    },
     /* 처음 한 번. 관리자가 비밀번호를 잃으면 콘솔에서 meta/bootstrap 을 지우고 다시 한다 */
     async bootstrapAdmin(token, a, ctx) {
       const id = normId(a.id), name = text(a.name, 40), l4 = hashL4(id, last4(a.last4)), no = () => err('forbidden', '관리자를 만들 수 없습니다. 비밀코드를 확인하거나, 이미 만들었는지 확인해 주세요.');
@@ -277,4 +304,4 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     }
   };
 }
-module.exports = { createService, kstDay };
+module.exports = { createService, kstDay, wipeLearning };

@@ -19,22 +19,23 @@
   function top(o) { return Object.keys(o).map(function (x) { return { k: x, n: o[x] }; }).sort(function (a, b) { return b.n - a.n || (a.k < b.k ? -1 : 1); }); }
   function size(o) { return Object.keys(o).length; }
 
+  function map() { return Object.create(null); }          /* 이름에 constructor 같은 값이 와도 안전하다 */
   function appOf(x) { return x.app || 'self-learning'; }
   /* only: 앱 하나만 볼 때 그 앱 이름. 앱별 표(app)는 언제나 전체 앱을 센다 */
   function calc(D, from, to, unit, only) {
-    var admin = {}, mem = {};
+    var admin = map(), mem = map();
     D.members.forEach(function (m) { if (m.role === 'admin') admin[m.emp_id] = 1; else mem[m.emp_id] = m; });
     function pick(list) { return list.filter(function (x) { if (admin[x.emp_id]) return false; var d = day(x.at); return d >= from && d <= to; }); }
-    var V = pick(D.visits), A = pick(D.activity), apps = {};
-    function ap(x) { var p = appOf(x); return apps[p] || (apps[p] = { k: p, visits: 0, users: {}, cards: 0 }); }
+    var V = pick(D.visits), A = pick(D.activity), apps = map();
+    function ap(x) { var p = appOf(x); return apps[p] || (apps[p] = { k: p, visits: 0, users: map(), cards: 0 }); }
     V.forEach(function (v) { var p = ap(v); p.visits++; p.users[v.emp_id] = 1; });
     A.forEach(function (x) { if (x.kind === 'card') ap(x).cards++; });
     if (only) { V = V.filter(function (x) { return appOf(x) === only; }); A = A.filter(function (x) { return appOf(x) === only; }); }
-    var users = {}, series = {}, hours = [], week = [], dev = {}, card = {}, page = {}, sd = {}, sgg = {}, noloc = 0, i;
+    var users = map(), series = map(), hours = [], week = [], dev = map(), card = map(), page = map(), sd = map(), sgg = map(), noloc = 0, i;
     for (i = 0; i < 24; i++) hours.push(0);
     for (i = 0; i < 7; i++) week.push({ n: 0, days: 0 });
     for (var d = from; d <= to; d = add(d, 1)) {
-      var b = bucket(d, unit); if (!series[b]) series[b] = { k: b, visits: 0, users: {}, cards: 0 };
+      var b = bucket(d, unit); if (!series[b]) series[b] = { k: b, visits: 0, users: map(), cards: 0 };
       week[new Date(d + 'T00:00:00Z').getUTCDay()].days++;
     }
     function u(id) { return users[id] || (users[id] = { emp_id: id, visits: 0, cards: 0, pages: 0, last: '' }); }
@@ -42,8 +43,8 @@
       var dd = day(v.at), s = series[bucket(dd, unit)], x = u(v.emp_id);
       s.visits++; s.users[v.emp_id] = 1; x.visits++; if (v.at > x.last) x.last = v.at;
       hours[k(v.at).getUTCHours()]++; week[k(v.at).getUTCDay()].n++; inc(dev, v.device || '알 수 없음');
-      if (v.sd) { (sd[v.sd] = sd[v.sd] || { visits: 0, users: {} }).visits++; sd[v.sd].users[v.emp_id] = 1;
-        if (v.sgg) { var g = v.sd + '|' + v.sgg; (sgg[g] = sgg[g] || { visits: 0, users: {} }).visits++; sgg[g].users[v.emp_id] = 1; } }
+      if (v.sd) { (sd[v.sd] = sd[v.sd] || { visits: 0, users: map() }).visits++; sd[v.sd].users[v.emp_id] = 1;
+        if (v.sgg) { var g = v.sd + '|' + v.sgg; (sgg[g] = sgg[g] || { visits: 0, users: map() }).visits++; sgg[g].users[v.emp_id] = 1; } }
       else noloc++;
     });
     A.forEach(function (a) {
@@ -52,7 +53,7 @@
       if (a.kind === 'page') { x.pages++; inc(page, a.page); }
     });
     function org(f) {
-      var o = {};
+      var o = map();
       Object.keys(mem).forEach(function (id) { var m = mem[id]; if (m.blocked) return; var g = m[f] || '(미입력)'; o[g] = o[g] || { k: g, total: 0, used: 0, visits: 0 }; o[g].total++; if (users[id] && users[id].visits) { o[g].used++; o[g].visits += users[id].visits; } });
       return Object.keys(o).map(function (g) { o[g].rate = o[g].used / o[g].total; return o[g]; }).sort(function (a, b) { return b.rate - a.rate || b.visits - a.visits; });
     }

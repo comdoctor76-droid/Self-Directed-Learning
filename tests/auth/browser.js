@@ -109,9 +109,20 @@ if (ONLY !== 'demo') {
     await login(v, 'z00079', 'newer2027'); await v.locator('.msg.show', { hasText: '맞지 않습니다' }).waitFor();
     await first(v, 'z00079', '0007', 'again2027', false); await h1(v, '시험용 학습 페이지');
 
+    /* 다른 탭에서 로그아웃하거나 사람이 바뀌면, 늦게 온 응답이 덮어쓰지 않는다 */
+    await v.goto(v.auth + 'privacy.html');
+    const late = next => v.evaluate(async n => { const p = AUTH.refresh(); n ? localStorage.setItem('sdl_auth_session', n) : localStorage.removeItem('sdl_auth_session'); await p; return localStorage.getItem('sdl_auth_session'); }, next);
+    const keep = await v.evaluate(() => localStorage.getItem('sdl_auth_session')), other = JSON.stringify(Object.assign(JSON.parse(keep), { emp: 'z00089', name: '다른 사람', token: 'other' }));
+    assert.equal(await late(''), null); await v.evaluate(k => localStorage.setItem('sdl_auth_session', k), keep); assert.equal(await late(other), other);
+
+    /* 명단에서 읽지 못한 줄이 있으면 로그인 막기를 고를 수 없다 */
+    await a.click('[data-t=m]'); await a.click('#imp'); await a.fill('#xt', [HEAD, line('z00079', '시험플래너07', '0007')].join('\n')); assert.equal(await a.locator('#mb').count(), 1);
+    await a.fill('#xt', [HEAD, line('z00079', '시험플래너07', '0007'), line('??', '모름', '0009')].join('\n')); assert.equal(await a.locator('#mb').count(), 0); await a.click('[data-close]');
+
     /* 초기화 요청 */
     await u.goto(u.auth + 'login.html'); await u.click('#f2'); await u.fill('#id', 'z00089'); await u.fill('#nm', '시험플래너08'); await u.click('button[type=submit]'); await u.locator('.msg.info').waitFor();
     await a.reload(); await a.click('[data-t=r]'); await a.locator('#rt', { hasText: '일치' }).waitFor();
+    await a.click('[data-t=m]'); await a.click('[data-e=z00079]'); await a.click('#er'); await a.locator('#mc', { hasText: '명단 1명' }).waitFor();
     for (const x of [a, u, v]) assert.deepEqual(x.errors, []);
   });
 }

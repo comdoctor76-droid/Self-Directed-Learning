@@ -214,4 +214,41 @@ module.exports = function run(label, makeStore) {
     assert.deepEqual(await w.store.get('totals', '2027-03-02'), { day: '2027-03-02', visits: 2, visitors: 2, cards: 1, apps: { 'self-learning': 2 } });
     assert.ok(await w.store.get('members', ID));
   });
+  it('한 곳에서 동시에 쏟아져도 100번을 넘겨 확인하지 않는다', async w => {
+    const r = await Promise.allSettled(Array.from({ length: 160 }, (_, i) => w.svc.call('verifyFirst', null, { id: 'y' + (10000 + i), last4: '1234' }, { ip: '203.0.113.9' })));
+    assert.deepEqual([r.filter(x => x.reason.code === 'bad').length, r.filter(x => x.reason.code === 'locked').length], [100, 60]);
+  });
+  it('맞게 들어온 사람은 한 곳의 횟수를 쓰지 않는다', async w => {
+    await w.join(ID, L4);
+    for (let i = 0; i < 25; i++) await w.call('login', null, { id: ID, pw: PW });
+    assert.equal((await w.store.list('fails')).reduce((n, f) => n + f.n, 0), 0);
+  });
+  it('초기화 뒤 선택 동의를 하지 않으면 예전 학습 기록을 지운다', async w => {
+    const { token } = await w.join(ID, L4);
+    await w.call('log', token, { events: [{ app: 'heart-chop', kind: 'card', page: 'a.html', title: '카드', at: new Date(T0).toISOString() }] });
+    await w.call('resetMember', w.admin, { id: ID }); await w.join(ID, L4, false);
+    const d = await w.call('data', w.admin, { from: '2027-03-02', to: '2027-03-02' });
+    assert.deepEqual(d.activity, []); assert.ok(d.visits.every(v => v.sgg === ''));
+  });
+  it('지우다 멈춘 학습 기록은 매일 정리에서 마저 지운다', async w => {
+    const { token } = await w.join(ID, L4), list = w.store.list;
+    await w.call('log', token, { events: [{ app: 'heart-chop', kind: 'card', page: 'a.html', title: '카드', at: new Date(T0).toISOString() }] });
+    w.store.list = async (c, q) => { if (c === 'days') throw new Error('끊김'); return list(c, q); };
+    try { await assert.rejects(w.call('setLearn', token, { on: false })); } finally { w.store.list = list; }
+    await cleanup(w.store, w.t);
+    assert.deepEqual((await w.call('data', w.admin, { from: '2027-03-02', to: '2027-03-02' })).activity, []);
+  });
+  it('방문 기록을 저장하지 못해도 로그인은 된다', async w => {
+    await w.join(ID, L4); const tx = w.store.tx, err = console.error; console.error = () => {};
+    w.store.tx = fn => tx(t => fn(Object.assign({}, t, { get: (c, id) => { if (c === 'days') throw new Error('끊김'); return t.get(c, id); } })));
+    try { assert.ok((await w.call('login', null, { id: ID, pw: PW })).token); } finally { w.store.tx = tx; console.error = err; }
+  });
+  it('한 사람의 계정과 기록을 모두 지운다', async w => {
+    const { token } = await w.join(ID, L4); await w.call('requestReset', null, { id: ID, name: '시험' });
+    await w.fails('eraseMember', token, { id: ID }, 'forbidden'); await w.fails('eraseMember', w.admin, { id: ADMIN }, 'bad');
+    await w.call('eraseMember', w.admin, { id: ID });
+    assert.equal(await w.call('me', token), null);
+    for (const c of ['members', 'creds', 'requests', 'days', 'fails']) assert.ok(!JSON.stringify(await w.store.list(c)).includes(ID), c);
+    await w.call('eraseMember', w.admin, { id: ID });              /* 중간에 멈췄을 때 다시 눌러도 된다 */
+  });
 };

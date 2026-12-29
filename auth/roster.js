@@ -31,7 +31,8 @@
     return rows;
   }
   function parse(rows) {
-    var out = { rows: [], errors: [], warnings: [], dropped: [] }, h = -1, col = {};
+    /* skipped: 사번은 읽었지만 등록하지 못한 사람, unread: 사번도 읽지 못한 줄 수 */
+    var out = { rows: [], errors: [], warnings: [], dropped: [], skipped: [], unread: 0 }, h = -1, col = {};
     for (var i = 0; i < Math.min(rows.length, 15) && h < 0; i++) {
       var m = {}; (rows[i] || []).forEach(function (x, j) { var k = headKey(x); if (k && m[k] === undefined) m[k] = j; });
       if (m.emp_id !== undefined && m.name !== undefined) { h = i; col = m; }
@@ -47,11 +48,11 @@
       var o = {}; FIELDS.forEach(function (f) { o[f[0]] = clean(src[col[f[0]]]); });
       var id = o.emp_id.replace(/\.0+$/, '').toLowerCase();
       if (/^\d{3,5}$/.test(id)) { out.warnings.push(line + ': 사번 ' + id + ' 앞에 0을 붙였습니다.'); id = ('000000' + id).slice(-6); }
-      if (!/^[0-9a-z]{6}$/.test(id)) { out.errors.push(line + ': 사번이 6자리가 아닙니다.'); continue; }
-      if (!o.name) { out.errors.push(line + ': 성명이 비어 있습니다.'); continue; }
+      if (!/^[0-9a-z]{6}$/.test(id)) { out.errors.push(line + ': 사번이 6자리가 아닙니다.'); out.unread++; continue; }
+      if (!o.name) { out.errors.push(line + ': 성명이 비어 있습니다.'); out.skipped.push(id); continue; }
       if (seen[id]) { out.errors.push(line + ': 사번 ' + id + '이(가) ' + seen[id] + '번째 줄과 겹칩니다.'); continue; }
       var ph = clean(src[col.phone]).replace(/\.0+$/, '').replace(/\D/g, '');
-      if (ph.length < 9) { out.errors.push(line + ': 휴대폰 번호가 없거나 짧습니다.'); continue; }
+      if (ph.length < 9) { out.errors.push(line + ': 휴대폰 번호가 없거나 짧습니다.'); out.skipped.push(id); continue; }
       seen[id] = r + 1; o.emp_id = id; o.month = o.month.replace(/\.0+$/, ''); o.last4 = ph.slice(-4);
       out.rows.push(o);
     }
@@ -59,9 +60,10 @@
     return out;
   }
   /* 지금 명단과 비교. 관리자 계정은 건드리지 않는다 */
-  function diff(rows, members) {
+  function diff(rows, members, skipped) {
     var cur = {}, inn = {}, d = { add: [], change: [], same: [], missing: [], back: [] };
     members.forEach(function (m) { cur[m.emp_id] = m; });
+    (skipped || []).forEach(function (id) { inn[id] = 1; });
     rows.forEach(function (o) {
       inn[o.emp_id] = 1; var m = cur[o.emp_id];
       if (!m) { d.add.push(o); return; }

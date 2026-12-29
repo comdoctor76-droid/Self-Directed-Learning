@@ -141,6 +141,11 @@
       },
       setBlocked: async function (id, on) { var d = await admin(), m = d.members[id]; if (m.role === 'admin') throw err('관리자 계정은 막을 수 없습니다.'); m.blocked = !!on; save(d); },
       resetMember: async function (id) { var d = await admin(); if (!d.members[id]) throw err('등록되지 않은 사번입니다.'); if (d.members[id].role === 'admin') throw err('관리자 비밀번호는 ‘내 정보’에서 바꿔 주세요.'); wipe(d, id); save(d); },
+      eraseMember: async function (id) {
+        var d = await admin(), m = d.members[id]; if (m && m.role === 'admin') throw err('관리자 계정은 지울 수 없습니다.');
+        [d.members, d.cred, d.req].forEach(function (o) { delete o[id]; }); delete d.fail['p' + id]; delete d.fail['f' + id];
+        d.visits = d.visits.filter(function (v) { return v.emp_id !== id; }); d.activity = d.activity.filter(function (x) { return x.emp_id !== id; }); save(d);
+      },
       /* 체험 전용 */
       demoAdmin: async function () { var d = await load(), a = d.members[DEMO_ADMIN]; a.active = true; a.learn = false; a.consent_ver = ver(); a.consent_at = a.consent_at || now(); save(d); return a; },
       demoReset: function () { localStorage.removeItem(KEY); clearSess(); }
@@ -171,7 +176,12 @@
     consent: async function (learn) { return sessOf(await B().consent(learn), readSess()); },
     setLearn: async function (on) { return sessOf(await B().setLearn(on), readSess()); },
     changePassword: async function (cur, pw) { var e = pwRule(pw, readSess().emp); if (e) throw err(e); return B().changePassword(cur, pw); },
-    refresh: async function () { var m = await B().me(); if (!m) { clearSess(); return null; } return sessOf(m, readSess()); },
+    /* 기다리는 사이 다른 탭에서 로그아웃하거나 사람이 바뀌었으면 늦게 온 응답을 버린다 */
+    refresh: async function () {
+      var a = readSess(), m = await B().me(), b = readSess();
+      if (!a || !b || a.emp !== b.emp || a.token !== b.token) return b;
+      if (!m) { clearSess(); return null; } return sessOf(m, b);
+    },
     requestReset: async function (id, name) { id = need(id); if (!String(name || '').trim()) throw err('성명을 입력해 주세요.'); return B().requestReset(id, name); },
     log: function (ev) { var s = readSess(); if (s && s.learn) B().log(ev).catch(function () {}); },
     /* 앱마다 하루에 한 번만 방문으로 남긴다 (로그인한 앱은 로그인 기록이 방문) */
