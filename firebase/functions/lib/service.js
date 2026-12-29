@@ -7,11 +7,12 @@
    ═══════════════════════════════════════════════════════════════ */
 'use strict';
 const crypto = require('node:crypto');
+const passkey = require('./passkey.js');
 const { promisify } = require('node:util');
 const scrypt = promisify(crypto.scrypt);
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-const LOCK_N = 5, LOCK_MS = 15 * MIN, FIRST_MAX = 15, IP_SHARDS = 10, IP_EACH = 10, SESSION_MS = 24 * HOUR, TICKET_MS = 10 * MIN;
+const LOCK_N = 5, LOCK_MS = 15 * MIN, FIRST_MAX = 15, IP_SHARDS = 10, IP_EACH = 10, SESSION_MS = 24 * HOUR, TICKET_MS = 10 * MIN, KEYS_MAX = 3;
 const ACTS_MAX = 500, VISITS_MAX = 100, EVENTS_MAX = 100;
 const ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
 const SHOW = ['emp_id'].concat(ORG, ['role', 'active', 'blocked', 'learn', 'consent_at', 'consent_ver']);
@@ -119,6 +120,16 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     await store.set('tickets', sha(ticket), { emp: m.emp_id, sv: m.sv || 0, exp: now() + TICKET_MS });
     return { ticket, name: m.name };
   }
+  /* 지문·얼굴 인증에 한 번만 쓰는 문제 */
+  async function challenge(extra) {
+    const c = crypto.randomBytes(32).toString('base64url');
+    await store.set('challenges', sha(c), Object.assign({ exp: now() + TICKET_MS }, extra)); return c;
+  }
+  async function pending(a, ctx) {
+    const k = sha(text(a.challenge, 100)), x = await store.get('challenges', k);
+    if (!x || x.exp <= now() || !ctx.origin) throw err('ticket', MSG.ticket);
+    return [k, x];
+  }
   async function need(token) { const m = await who(token); if (!m) throw err('auth', MSG.auth); return m; }
   async function admin(token) { const m = await need(token); if (m.role !== 'admin') throw err('forbidden', '관리자만 할 수 있습니다.'); return m; }
   /* 명단에 있는 사람 한 명을 고친다. fn 은 바꿀 값만 돌려준다 */
@@ -216,6 +227,49 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       return null;
     },
 
+    /* ── 지문·얼굴 인증(패스키) ── */
+    async passkeyInfo(token) { const m = await need(token); return { n: (((await store.get('creds', m.emp_id)) || {}).keys || []).length }; },
+    /* 로그인한 채 둔 화면에서 남이 자기 지문을 등록하지 못하게, 비밀번호를 다시 받는다 */
+    async passkeyStart(token, a, ctx) {
+      const m = await need(token);
+      await attempt('p', m.emp_id, ctx.ip, '지금 비밀번호가 맞지 않습니다.', async () => pwOk(a.pw, await store.get('creds', m.emp_id)));
+      return { challenge: await challenge({ emp: m.emp_id, sv: m.sv || 0 }), emp: m.emp_id, name: m.name };
+    },
+    async passkeyAdd(token, a, ctx) {
+      const m = await need(token), [k, x] = await pending(a, ctx);
+      if (x.emp !== m.emp_id || x.sv !== (m.sv || 0)) throw err('ticket', MSG.ticket);
+      const key = passkey.register(a, ctx.origin); if (!key) throw err('bad', '지문·얼굴 인증을 등록하지 못했습니다. 다시 해 주세요.');
+      await store.tx(async t => {
+        const c = await t.get('creds', m.emp_id); if (!c || !await t.get('challenges', k)) throw err('ticket', MSG.ticket);
+        c.keys = (c.keys || []).filter(o => o.id !== key.id).concat(Object.assign(key, { alg: a.alg, at: iso() })).slice(-KEYS_MAX);
+        await t.set('creds', m.emp_id, c); await t.del('challenges', k);
+      });
+      return null;
+    },
+    /* 사번을 묻지 않는다: 휴대폰이 어느 계정인지 알려 주므로 누가 등록했는지 새지 않는다 */
+    async recoverStart(token, a, ctx) {
+      const spot = ctx.ip ? await takeIp(ctx.ip) : null;
+      return { challenge: await challenge({ spot }) };
+    },
+    async recover(token, a, ctx) {
+      const [k, x] = await pending(a, ctx), id = normId(a.id), no = () => err('bad', '이 지문·얼굴 인증으로는 바꿀 수 없습니다. 관리자에게 초기화를 요청해 주세요.');
+      const c0 = await store.get('creds', id), saved = c0 && (c0.keys || []).find(o => o.id === a.credId);
+      if (!passkey.verify(a, saved, ctx.origin)) throw no();
+      checkPw(a.pw, id);
+      const h = await hashPw(a.pw);
+      const m = await store.tx(async t => {
+        const u = await t.get('members', id), c = await t.get('creds', id);
+        if (!await t.get('challenges', k)) throw err('ticket', MSG.ticket);
+        if (!u || !u.active || u.blocked || !c || !(c.keys || []).some(o => o.id === a.credId)) throw no();
+        u.sv = (u.sv || 0) + 1;
+        await t.set('members', id, u); await t.set('creds', id, Object.assign(c, h)); await t.del('challenges', k);
+        await t.del('fails', 'p:' + id); await t.del('fails', 'f:' + id); await t.del('requests', id);
+        return u;
+      });
+      if (x.spot) await giveBack(x.spot);
+      await tryVisit(id, a, ctx);
+      return issue(m);
+    },
     /* ── 관리자 ── */
     async data(token, a) {
       await admin(token);

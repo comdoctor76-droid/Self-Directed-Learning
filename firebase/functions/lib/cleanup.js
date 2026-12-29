@@ -25,7 +25,7 @@ async function cleanup(store, now) {
     d.visits.forEach(v => { v.ip = ''; }); delete d.ip_day; await t.set('days', x._id, d);
   }));
   /* 3) 만료된 로그인 표와 확인 표 */
-  for (const c of ['sessions', 'tickets']) await store.bulk((await store.list(c, { field: 'exp', to: now })).map(x => ({ col: c, id: x._id })));
+  for (const c of ['sessions', 'tickets', 'challenges']) await store.bulk((await store.list(c, { field: 'exp', to: now })).map(x => ({ col: c, id: x._id })));
   /* 4) 명단에서 빠진 지 30일 지난 사람 */
   await each(await store.list('members', { field: 'blocked_at', to: new Date(now - 30 * DAY).toISOString() }), m => store.tx(async t => {
     const x = await t.get('members', m._id); if (!x || !x.blocked || x.role === 'admin') return;

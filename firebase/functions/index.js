@@ -42,7 +42,7 @@ exports.api = onRequest({ region: REGION, secrets: [LAST4_KEY, SETUP_CODE], memo
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (_) { b = null; } }   /* 화면은 text/plain 으로 보낸다 */
   if (!b || typeof b !== 'object' || (req.rawBody && req.rawBody.length > 2 * 1024 * 1024)) return send(req, res, 400, { ok: false, code: 'bad', msg: '보낸 내용이 너무 크거나 형식이 맞지 않습니다.' });
-  try { send(req, res, 200, { ok: true, result: await svc().call(b.op, b.token, b.args, { ip: ipOf(req) }) }); }
+  try { send(req, res, 200, { ok: true, result: await svc().call(b.op, b.token, b.args, { ip: ipOf(req), origin }) }); }
   catch (e) {
     if (e.userMsg) return send(req, res, 200, { ok: false, code: e.code, msg: e.userMsg });
     console.error('api 오류', String(b.op).slice(0, 30), e.code || '', e.stack ? e.stack.split('\n').slice(1, 4).join(' ') : '');   /* 사번과 입력값은 남기지 않는다 */

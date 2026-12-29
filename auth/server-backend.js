@@ -46,6 +46,11 @@ window.SERVER_BACKEND = function (C, env) {
     setBlocked: function (id, on) { return call('setBlocked', { id: id, on: on }); },
     resetMember: function (id) { return call('resetMember', { id: id }); },
     eraseMember: function (id) { return call('eraseMember', { id: id }); },
+    passkeyInfo: function () { return call('passkeyInfo'); },
+    passkeyStart: function (pw) { return call('passkeyStart', { pw: pw }); },
+    passkeyAdd: function (a) { return call('passkeyAdd', a); },
+    recoverStart: function () { return call('recoverStart'); },
+    recover: function (proof, pw) { return call('recover', Object.assign({ pw: pw, app: env.app(), device: env.device() }, proof)).then(withToken); },
     bootstrapAdmin: function (a) { return call('bootstrapAdmin', a); }
   };
 };

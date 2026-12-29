@@ -2,11 +2,26 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { createService } = require('../../firebase/functions/lib/service.js');
 const { cleanup } = require('../../firebase/functions/lib/cleanup.js');
 const MIN = 60000, HOUR = 60 * MIN, T0 = Date.parse('2027-03-02T01:00:00Z');   /* 한국 시각 오전 10시 */
 const ID = 'z00079', NAME = '시험플래너', FIRST = 'welcome-2027', PW = 'study2027', VER = 'v1', ADMIN = 'z99999', CODE = 'setup-code-for-tests';
 const row = (id, x) => Object.assign({ emp_id: id, name: NAME, region: '시험1지역단', team: '빛고을교육팀', branch: '무등지점', team_code: 'T111', month: '3' }, x);
+/* 시험용 인증기: 휴대폰의 지문·얼굴 인증이 만드는 것과 같은 모양의 자료를 만든다 */
+const SITE = 'https://comdoctor76-droid.github.io', RP = 'comdoctor76-droid.github.io', b64 = b => Buffer.from(b).toString('base64url');
+function phone(alg = -7) {
+  const k = alg === -7 ? crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }) : crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const credId = b64(crypto.randomBytes(16));
+  const authData = (rp, flags) => Buffer.concat([crypto.createHash('sha256').update(rp).digest(), Buffer.from([flags, 0, 0, 0, 0])]);
+  const client = (type, challenge, origin) => Buffer.from(JSON.stringify({ type, challenge, origin }));
+  return {
+    add: (challenge, o = {}) => ({ challenge, credId, alg, publicKey: b64(k.publicKey.export({ type: 'spki', format: 'der' })), clientData: b64(client('webauthn.create', challenge, o.origin || SITE)), authData: b64(authData(o.rp || RP, o.flags === undefined ? 0x45 : o.flags)) }),
+    get: (challenge, o = {}) => { const a = authData(o.rp || RP, o.flags === undefined ? 0x05 : o.flags), c = client(o.type || 'webauthn.get', o.signed || challenge, o.origin || SITE);
+      return { challenge, id: o.id || ID, credId, authData: b64(a), clientData: b64(c), signature: b64(crypto.sign('sha256', Buffer.concat([a, crypto.createHash('sha256').update(c).digest()]), k.privateKey)), pw: o.pw || 'brandnew2027' }; }
+  };
+}
+const AT = { origin: SITE };
 const who = (id, x) => Object.assign({ id, name: id === 'z99999' ? '시험관리자' : NAME, code: FIRST }, x);
 
 async function world(makeStore) {
@@ -276,4 +291,47 @@ module.exports = function run(label, makeStore) {
     const m = await w.call('me', w.admin);                                   /* 로그아웃되지 않는다 */
     assert.equal(m.region, '전남지역단'); assert.equal(m.role, 'admin'); assert.equal(m.name, '시험관리자'); assert.equal(m.blocked, false);
     assert.ok((await w.call('login', null, { id: ADMIN, pw: PW })).token);
-  });};
+  });  const enroll = async (w, p, token) => { const { challenge } = await w.call('passkeyStart', token, { pw: PW }, AT); await w.call('passkeyAdd', token, p.add(challenge), AT); };
+  const ask = async w => (await w.call('recoverStart', null, {}, AT)).challenge;
+  it('지문·얼굴 인증을 등록하면 스스로 비밀번호를 다시 만든다', async w => {
+    for (const alg of [-7, -257]) {
+      const { token } = alg === -7 ? await w.join(ID) : await w.call('login', null, { id: ID, pw: PW }), p = phone(alg);
+      await enroll(w, p, token); assert.equal((await w.call('passkeyInfo', token)).n, alg === -7 ? 1 : 2);
+      for (let i = 0; i < 5; i++) await w.call('login', null, { id: ID, pw: 'wrong123' }).catch(() => {});      /* 잠겨 있어도 된다 */
+      await w.call('requestReset', null, { id: ID, name: NAME });
+      const r = await w.call('recover', null, p.get(await ask(w), { pw: PW }), AT);
+      assert.ok(r.token); assert.equal(await w.call('me', token), null);                      /* 다른 기기는 로그아웃 */
+      assert.deepEqual(await w.call('listRequests', w.admin), []);
+      assert.ok((await w.call('login', null, { id: ID, pw: PW })).token);
+    }
+  });
+  it('등록에는 지금 비밀번호가 필요하고, 기기 인증 표시가 없으면 받지 않는다', async w => {
+    const { token } = await w.join(ID), p = phone();
+    await w.fails('passkeyStart', token, { pw: 'wrong123' }, 'bad', AT);
+    await w.fails('passkeyStart', null, { pw: PW }, 'auth', AT);
+    for (const o of [{ origin: 'https://evil.example' }, { rp: 'evil.example' }, { flags: 0x41 }]) {
+      const { challenge } = await w.call('passkeyStart', token, { pw: PW }, AT);
+      await w.fails('passkeyAdd', token, p.add(challenge, o), 'bad', AT);
+    }
+    await w.fails('passkeyAdd', token, p.add('made-up'), 'ticket', AT);
+    assert.equal((await w.call('passkeyInfo', token)).n, 0);
+  });
+  it('남의 기기, 다른 사번, 가짜 주소, 다시 보내기로는 못 바꾼다', async w => {
+    const { token } = await w.join(ID), p = phone(); await enroll(w, p, token); await w.join('z00089');
+    await w.fails('recover', null, phone().get(await ask(w)), 'bad', AT);
+    await w.fails('recover', null, p.get(await ask(w), { id: 'z00089' }), 'bad', AT);
+    for (const o of [{ origin: 'https://evil.example' }, { rp: 'evil.example' }, { flags: 0x01 }, { type: 'webauthn.create' }, { signed: 'old-challenge' }]) await w.fails('recover', null, p.get(await ask(w), o), 'bad', AT);
+    await w.fails('recover', null, p.get('made-up'), 'ticket', AT);
+    await w.fails('recover', null, p.get(await ask(w), { pw: 'short' }), 'bad', AT);
+    const once = p.get(await ask(w)); await w.call('recover', null, once, AT); await w.fails('recover', null, once, 'ticket', AT);
+    const late = p.get(await ask(w)); w.t += 11 * MIN; await w.fails('recover', null, late, 'ticket', AT);
+    assert.ok((await w.call('login', null, { id: 'z00089', pw: PW })).token);
+  });
+  it('막거나 초기화하면 지문·얼굴 인증도 쓸 수 없다', async w => {
+    const { token } = await w.join(ID), p = phone(); await enroll(w, p, token);
+    await w.call('setBlocked', w.admin, { id: ID, on: true }); await w.fails('recover', null, p.get(await ask(w)), 'bad', AT);
+    await w.call('setBlocked', w.admin, { id: ID, on: false }); await w.call('resetMember', w.admin, { id: ID });
+    await w.fails('recover', null, p.get(await ask(w)), 'bad', AT);
+    await w.join(ID); await w.fails('recover', null, p.get(await ask(w)), 'bad', AT);
+  });
+};

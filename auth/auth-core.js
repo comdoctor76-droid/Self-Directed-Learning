@@ -186,6 +186,7 @@
       if (!a || !b || a.emp !== b.emp || a.token !== b.token) return b;
       if (!m) { clearSess(); return null; } return sessOf(m, b);
     },
+    recover: async function (proof, pw) { var e = pwRule(pw, proof.id); if (e) throw err(e); var s = sessOf(await B().recover(proof, pw)); await this.visit(true); return s; },
     requestReset: async function (id, name) { id = need(id); if (!String(name || '').trim()) throw err('성명을 입력해 주세요.'); return B().requestReset(id, name); },
     log: function (ev) { var s = readSess(); if (s && s.learn) B().log(ev).catch(function () {}); },
     /* 앱마다 하루에 한 번만 방문으로 남긴다 (로그인한 앱은 로그인 기록이 방문) */

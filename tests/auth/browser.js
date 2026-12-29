@@ -11,7 +11,7 @@ before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); servers.forEach(s => { s.closeAllConnections(); s.close(); }); });
 
 /* 운영 주소와 같은 모양으로 두 앱을 띄운다. 설정 파일만 바꿔 끼운다 */
-async function site(mode, api = API) {
+async function site(mode, api = API, host = '127.0.0.1') {
   const s = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html');
     const f = u.startsWith('/Self-Directed-Learning/') ? path.join(ROOT, u.slice(24)) : u.startsWith('/other-app/') ? path.join(OTHER, u.slice(11)) : '';
@@ -20,11 +20,11 @@ async function site(mode, api = API) {
     r.writeHead(200, { 'Content-Type': (TYPE[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' }).end(b);
   });
   await new Promise(ok => s.listen(0, '127.0.0.1', ok)); servers.push(s);
-  return `http://127.0.0.1:${s.address().port}`;
+  return `http://${host}:${s.address().port}`;
 }
 async function open(base) {
   const c = await browser.newContext(), p = await c.newPage(); p.errors = [];
-  await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  await c.route(u => !['127.0.0.1', 'localhost'].includes(u.hostname), r => r.abort());
   p.on('pageerror', e => p.errors.push(e.message)); p.on('dialog', d => d.accept()); p.setDefaultTimeout(8000);
   p.base = base; p.auth = base + '/Self-Directed-Learning/auth/'; return p;
 }
@@ -129,5 +129,18 @@ if (ONLY !== 'demo') {
     await a.reload(); await a.click('[data-t=r]'); await a.locator('#rt', { hasText: '일치' }).waitFor();
     await a.click('[data-t=m]'); await a.click('[data-e=z00079]'); await a.click('#er'); await a.locator('#mc', { hasText: '명단 1명' }).waitFor();
     for (const x of [a, u, v]) assert.deepEqual(x.errors, []);
+  });
+  test('서버 모드: 지문·얼굴 인증으로 비밀번호를 다시 만든다 (가상 인증기)', async () => {
+    const base = await site('server', API, 'localhost'), a = await open(base), u = await open(base);
+    await serverReady(a);
+    const cdp = await u.context().newCDPSession(u); await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    await u.goto(u.auth + 'login.html'); await first(u, 'z00079', '시험플래너07', 'study2027', true);
+    await u.click('#pk'); await u.locator('.msg.ok', { hasText: '등록했습니다' }).waitFor(); await u.click('#ok'); await u.waitForURL(x => !x.pathname.endsWith('login.html'));
+    await u.goto(u.auth + 'profile.html'); await u.locator('#pkn', { hasText: '등록한 기기 1개' }).waitFor(); await u.click('#out'); await h1(u, '로그인');
+    await u.click('#f2'); await u.click('#pk'); await h1(u, '새 비밀번호 만들기'); assert.match(await u.textContent('#sub'), /z00079/);
+    await u.fill('#p1', 'forgot2027'); await u.fill('#p2', 'forgot2027'); await u.click('button[type=submit]'); await u.waitForURL(x => !x.pathname.endsWith('login.html'));
+    await u.goto(u.auth + 'profile.html'); await u.click('#out'); await login(u, 'z00079', 'forgot2027'); await u.waitForURL(x => !x.pathname.endsWith('login.html'));
+    for (const x of [a, u]) assert.deepEqual(x.errors, []);
   });
 }
