@@ -15,7 +15,7 @@
     var members = [], n = 0;
     ORG.forEach(function (o, oi) { o[2].forEach(function (b, bi) { for (var i = 0; i < 8; i++) { n++;
       members.push({ emp_id: 'z' + ('0000' + n).slice(-4) + '9', name: '시험플래너' + ('0' + n).slice(-2), region: o[0], team: o[1], branch: b + '지점', team_code: 'T' + (oi + 1) + (bi + 1) + (i % 3 + 1), month: String(1 + Math.floor(R() * 60)),
-        role: 'member', last4: ('0000' + n).slice(-4), w: R() * R(), first: Math.floor(R() * 70) }); } }); });
+        role: 'member', w: R() * R(), first: Math.floor(R() * 70) }); } }); });
     var visits = [], acts = [], base = new Date(today + 'T00:00:00+09:00').getTime();
     members.forEach(function (m, i) {
       if (i % 7 === 6) return;                          /* 아직 한 번도 로그인하지 않은 사람 */
@@ -28,12 +28,13 @@
         var t = t0 + hr * 3600000 + Math.floor(R() * 3000000), dev = W([['안드로이드', 48], ['아이폰', 22], ['Windows PC', 24], ['태블릿', 6]]);
         if (t > Date.now()) continue;
         var L = R() < .82 ? LOC[m.branch.replace('지점', '')] : P(FAR), un = R() < .07;
-        visits.push({ emp_id: m.emp_id, at: new Date(t).toISOString(), device: dev, ip: P(['192.0.2.', '198.51.100.', '203.0.113.']) + (1 + Math.floor(R() * 254)), sd: m.learn && !un ? L[0] : '', sgg: m.learn && !un ? L[1] : '' });
+        visits.push({ emp_id: m.emp_id, at: new Date(t).toISOString(), device: dev, ip: P(['192.0.2.', '198.51.100.', '203.0.113.']) + (1 + Math.floor(R() * 254)), sd: m.learn && !un ? L[0] : '', sgg: m.learn && !un ? L[1] : '', app: 'self-learning' });
+        if (n++ % 5 === 0) { visits.push(Object.assign({}, visits[visits.length - 1], { at: new Date(t + 1000).toISOString(), app: 'demo-app' })); if (m.learn) acts.push({ emp_id: m.emp_id, at: new Date(t + 2000).toISOString(), kind: 'card', page: 'demo-app/index.html', title: '시험 카드: 다른 앱', app: 'demo-app' }); }
         if (!m.learn) continue;
         var c = 1 + Math.floor(R() * 4), pages = {};
         while (c--) { var x = W(CARD); t += 60000 + Math.floor(R() * 240000);
-          if (!pages[x[1]]) { pages[x[1]] = 1; acts.push({ emp_id: m.emp_id, at: new Date(t - 30000).toISOString(), kind: 'page', page: x[1], title: '' }); }
-          acts.push({ emp_id: m.emp_id, at: new Date(t).toISOString(), kind: 'card', page: x[1], title: x[0] }); }
+          if (!pages[x[1]]) { pages[x[1]] = 1; acts.push({ emp_id: m.emp_id, at: new Date(t - 30000).toISOString(), kind: 'page', page: x[1], title: '', app: 'self-learning' }); }
+          acts.push({ emp_id: m.emp_id, at: new Date(t).toISOString(), kind: 'card', page: x[1], title: x[0], app: 'self-learning' }); }
       }
     });
     return { members: members, visits: visits, activity: acts };

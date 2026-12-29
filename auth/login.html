@@ -7,7 +7,7 @@
 <script src="auth-config.js"></script>
 <script src="privacy-text.js"></script>
 <script src="demo-data.js"></script>
-<script src="auth-core.js"></script>
+<script src="server-backend.js"></script><script src="auth-core.js"></script>
 </head><body>
 <header class="hero"><div class="hero-in"><div class="kick" id="kick">스스로 학습하기</div><h1 id="ttl"></h1><p id="sub"></p></div></header>
 <main class="page" id="pg"></main>
@@ -18,34 +18,36 @@ var A=window.AUTH,C=A.config,P=window.PRIVACY,qs=new URLSearchParams(location.se
 /* 돌아갈 주소: 같은 사이트만 허용 */
 function safe(u){try{var x=new URL(u,location.href);return x.protocol===location.protocol&&x.host===location.host&&/^(https?|file):$/.test(x.protocol)?x.href:null;}catch(e){return null;}}
 var NEXT=qs.get('next')&&safe(qs.get('next'));
+A.app(qs.get('app'));var TITLE=A.appName();document.title='로그인 | '+TITLE;
 function go(){var s=A.session();location.replace(NEXT||(s&&s.role==='admin'?'admin.html':C.home));}
 function h(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function $(q){return pg.querySelector(q);}
 function view(k,t,s,html){document.getElementById('kick').textContent=k;document.getElementById('ttl').textContent=t;var e=document.getElementById('sub');e.textContent=s||'';e.style.display=s?'':'none';pg.innerHTML='<div class="msg" role="alert"></div>'+html;scrollTo(0,0);}
 function msg(t,k){var m=$('.msg');m.className='msg show '+(k||'');m.textContent=t;m.scrollIntoView({block:'nearest'});}
 function form(fn){$('form').onsubmit=function(e){e.preventDefault();var b=$('button[type=submit]');b.disabled=true;$('.msg').className='msg';
-  Promise.resolve().then(fn).catch(function(x){msg(x.userMsg||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');if(x.code==='ticket')setTimeout(first,1800);}).finally(function(){if(b.isConnected)b.disabled=false;});};}
+  Promise.resolve().then(fn).catch(function(x){msg(x.userMsg||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');if(x.code==='ticket')setTimeout(function(){first();},1800);}).finally(function(){if(b.isConnected)b.disabled=false;});};}
 function after(){var s=A.session();if(!s)return login();if(!s.consent)return consent(null);go();}
 var ID='<label class="fld"><span>사번</span><input id="id" name="username" autocomplete="username" maxlength="6" autocapitalize="off" spellcheck="false"></label>';
 
 function login(note){
-  view('스스로 학습하기','로그인','사번과 비밀번호를 입력해 주세요.','<form>'+ID+
+  view(TITLE,'로그인','사번과 비밀번호를 입력해 주세요.','<form>'+ID+
   '<label class="fld"><span>비밀번호</span><input id="pw" type="password" autocomplete="current-password"></label>'+
   '<button class="btn full" type="submit">로그인</button></form>'+
-  '<p style="margin-top:28px;font-weight:700;color:#1A2744">처음 오셨나요?</p><p class="hint" style="margin:2px 0 12px">사번과 휴대폰 번호로 본인을 확인한 뒤 비밀번호를 만듭니다.</p><button class="btn sec full" id="f1">처음 로그인</button>'+
+  '<p style="margin-top:28px;font-weight:700;color:#1A2744">처음 오셨나요?</p><p class="hint" style="margin:2px 0 12px">사번, 성명, 첫 접속 코드로 확인한 뒤 비밀번호를 만듭니다.</p><button class="btn sec full" id="f1">처음 로그인</button>'+
   '<div class="links"><button class="lnk" id="f2">비밀번호를 잊었어요</button><a class="lnk" href="privacy.html">개인정보 안내</a></div>'+
-  (C.mode==='demo'?'<div class="demo"><b>체험용 계정</b> (지어낸 명단이며 이 브라우저에만 저장됩니다)<table><tr><th>처음 로그인</th><td>사번 z00079</td><td>뒤 4자리 0007</td></tr><tr><th>관리자</th><td>사번 '+h(C.adminId)+'</td><td>뒤 4자리 0000</td></tr></table><button class="btn sec sm" id="d1">관리자 화면 바로 보기</button> <button class="btn sec sm" id="d2">체험 자료 처음으로</button></div>':''));
+  (C.mode==='demo'?'<div class="demo"><b>체험용 계정</b> (지어낸 명단이며 이 브라우저에만 저장됩니다)<table><tr><th>처음 로그인</th><td>사번 z00079 · 성명 시험플래너07</td><td>코드 '+h(A.demoCode)+'</td></tr></table><button class="btn sec sm" id="d1">관리자 화면 바로 보기</button> <button class="btn sec sm" id="d2">체험 자료 처음으로</button></div>':''));
   if(note)msg(note,'info');
   form(function(){return A.login($('#id').value,$('#pw').value).then(after);});
   $('#f1').onclick=function(){first();};$('#f2').onclick=forgot;
   if($('#d1')){$('#d1').onclick=function(){A.demoAdmin().then(function(){location.href='admin.html';});};$('#d2').onclick=function(){A.backend().demoReset();login('체험 자료를 처음 상태로 돌렸습니다.');};}
   $('#id').focus();
 }
-function first(){
-  view('처음 로그인 1/3','본인 확인','회사에 등록된 휴대폰 번호로 확인합니다.','<form>'+ID+
-  '<label class="fld"><span>휴대폰 번호 뒤 4자리</span><input id="l4" inputmode="numeric" maxlength="4" autocomplete="off"><small>5번 틀리면 15분 동안 잠깁니다.</small></label>'+
+function first(note){
+  view('처음 로그인 1/3','본인 확인','명단에 등록된 성명과 안내받은 첫 접속 코드로 확인합니다.','<form>'+ID+
+  '<label class="fld"><span>성명</span><input id="nm" autocomplete="name"></label><label class="fld"><span>첫 접속 코드</span><input id="fc" autocomplete="off" autocapitalize="off" spellcheck="false"><small>5번 틀리면 15분 동안 잠깁니다.</small></label>'+
   '<button class="btn full" type="submit">확인</button></form><div class="links"><button class="lnk" id="bk">로그인으로 돌아가기</button></div>');
-  form(function(){var id=$('#id').value;return A.verifyFirst(id,$('#l4').value).then(function(r){consent({id:id,ticket:r.ticket,name:r.name});});});
+  if(note)msg(note,'info');
+  form(function(){var id=$('#id').value;return A.verifyFirst(id,$('#nm').value,$('#fc').value).then(function(r){consent({id:id,ticket:r.ticket,name:r.name});});});
   $('#bk').onclick=function(){login();};$('#id').focus();
 }
 /* 필수와 선택을 나누어 각각 동의받는다. 미리 체크해 두지 않는다 */
@@ -72,15 +74,21 @@ function password(t,learn){
 }
 /* 기존 이용 안내: 첫 로그인을 마치면 한 번 보여 준다 */
 function notice(){
-  view('이용 안내','시작하기 전에','','<p>본 자료는 <b>교육을 이수한 교육생에게 공개되는 자료</b>입니다. 사번을 다른 사람에게 빌려주면 <b>계정이 정지될 수 있습니다</b>.</p><p style="margin:14px 0 26px">스스로 학습하는 목적으로만 사용해 주세요. 문의는 게시판이나 개별 연락으로 부탁드립니다.<br><br><b>현대해상화재보험 호남지역단 이승학 전임강사</b></p><button class="btn full" id="ok">확인했습니다</button>');
+  view('이용 안내','시작하기 전에','','<p>본 자료는 <b>교육을 이수한 교육생에게 공개되는 자료</b>입니다. 사번을 다른 사람에게 빌려주면 <b>계정이 정지될 수 있습니다</b>.</p><p style="margin:14px 0 26px">스스로 학습하는 목적으로만 사용해 주세요. 문의는 게시판이나 개별 연락으로 부탁드립니다.<br><br><b>현대해상화재보험 전남지역단 이승학 전임강사</b></p><button class="btn full" id="ok">확인했습니다</button>');
   $('#ok').onclick=go;$('#ok').focus();
 }
 function forgot(){
-  view('스스로 학습하기','비밀번호 초기화 요청','관리자가 확인하고 초기화해 드립니다.','<form>'+ID+'<label class="fld"><span>성명</span><input id="nm" autocomplete="name"></label><button class="btn full" type="submit">요청 보내기</button></form><div class="links"><button class="lnk" id="bk">로그인으로 돌아가기</button></div>');
+  view(TITLE,'비밀번호 초기화 요청','관리자가 확인하고 초기화해 드립니다.','<form>'+ID+'<label class="fld"><span>성명</span><input id="nm" autocomplete="name"></label><button class="btn full" type="submit">요청 보내기</button></form><div class="links"><button class="lnk" id="bk">로그인으로 돌아가기</button></div>');
   form(function(){return A.requestReset($('#id').value,$('#nm').value).then(function(){login('요청을 보냈습니다. 관리자가 초기화하면 ‘처음 로그인’으로 비밀번호를 다시 만들 수 있습니다.');});});
   $('#bk').onclick=function(){login();};$('#id').focus();
 }
-if(A.session()&&qs.get('why')!=='expired')after();else login(qs.get('why')==='expired'?'로그인 시간이 지났거나 계정 상태가 바뀌었습니다. 다시 로그인해 주세요.':'');
+/* 관리자 최초 만들기: login.html?setup=1 (서버를 배포한 뒤 한 번만) */
+function setup(){
+  view('처음 준비','관리자 만들기','서버를 준비할 때 정한 비밀코드로 한 번만 만들 수 있습니다.','<form><label class="fld"><span>비밀코드</span><input id="code" type="password" autocomplete="off"></label>'+ID+'<label class="fld"><span>성명</span><input id="nm" autocomplete="name"></label><button class="btn full" type="submit">관리자 만들기</button></form>');
+  form(function(){var id=$('#id').value;return A.backend().bootstrapAdmin({code:$('#code').value,id:id,name:$('#nm').value}).then(function(r){consent({id:id,ticket:r.ticket,name:r.name});});});
+  $('#code').focus();
+}
+if(qs.get('setup')&&C.mode!=='demo')setup();else if(A.session()&&qs.get('why')!=='expired')after();else login(qs.get('why')==='expired'?'로그인 시간이 지났거나 계정 상태가 바뀌었습니다. 다시 로그인해 주세요.':'');
 })();
 </script>
 </body></html>

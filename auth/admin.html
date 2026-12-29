@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>관리자 | 스스로 학습하기</title>
+<title>로그인 관리자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="auth.css">
-<script src="auth-config.js"></script><script src="privacy-text.js"></script><script src="demo-data.js"></script><script src="auth-core.js"></script>
+<script src="auth-config.js"></script><script src="privacy-text.js"></script><script src="demo-data.js"></script><script src="server-backend.js"></script><script src="auth-core.js"></script>
 <script src="roster.js"></script><script src="stats.js"></script><script src="kr-map.js"></script><script src="vendor/read-excel-file.min.js"></script>
 <style>
 .hero{padding:36px 24px 0}.hero-in{max-width:1120px}.page{max-width:1168px}
@@ -54,22 +54,23 @@ textarea.in{min-height:110px;font-size:14px;white-space:pre;overflow:auto}
 @media(max-width:640px){.hero{padding:26px 20px 0}.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){border-left:0;padding-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--line)}.kpi dd{font-size:30px}.f2{grid-template-columns:1fr}dialog{padding:22px 18px}.seg{overflow-x:auto;max-width:100%}.tabs{gap:22px}}
 </style>
 </head><body>
-<header class="hero"><div class="hero-in"><div class="hd"><div><div class="kick">스스로 학습하기</div><h1>관리자</h1></div><div class="me"><span id="who"></span><a href="profile.html?back=admin.html">내 정보</a><button id="out">로그아웃</button></div></div>
+<header class="hero"><div class="hero-in"><div class="hd"><div><div class="kick">여러 앱이 함께 쓰는 로그인</div><h1>관리자</h1></div><div class="me"><span id="who"></span><a href="profile.html?back=admin.html">내 정보</a><button id="out">로그아웃</button></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-t="s" aria-selected="true">이용 통계</button><button role="tab" data-t="u" aria-selected="false">사용자</button><button role="tab" data-t="m" aria-selected="false">명단</button><button role="tab" data-t="r" aria-selected="false">초기화 요청<span id="rq"></span></button></div></div></header>
 <main class="page">
 <div id="demo" class="draft" style="display:none">체험 모드입니다. 명단, 기록, IP는 모두 지어낸 값이고 이 브라우저에만 저장됩니다.</div>
-<div class="bar" id="flt"><span class="seg" id="pre"></span><input class="in" type="date" id="from" aria-label="시작일"> ~ <input class="in" type="date" id="to" aria-label="종료일"></div>
+<div class="bar" id="flt"><select class="in" id="app" aria-label="앱"></select><span class="seg" id="pre"></span><input class="in" type="date" id="from" aria-label="시작일"> ~ <input class="in" type="date" id="to" aria-label="종료일"></div>
 <section class="panel on" id="P-s">
   <p class="note" id="scope"></p>
   <dl class="kpi" id="kpi"></dl>
   <div class="sec"><header><h2>기간별 추이</h2><div class="bar" style="margin:0"><span class="seg" id="mea"></span><span class="seg" id="unit"></span><button class="btn sec sm" id="tv">표로 보기</button><button class="btn sec sm" id="csvd">CSV 내려받기</button></div></header><div id="trend"></div></div>
+  <div class="sec"><header><h2>앱별 이용</h2></header><div id="apps"></div></div>
   <div class="two"><div class="sec"><header><h2>요일별 하루 평균 방문</h2></header><div id="week"></div></div><div class="sec"><header><h2>시간대별 방문</h2></header><div id="hour"></div></div></div>
   <div class="sec"><header><h2 id="mapt">접속 지역</h2><button class="btn sec sm" id="mapb">전국 보기</button></header><div class="map"><div><div id="map"></div><div class="lg" id="lg"></div></div><div><div id="loc"></div></div></div><p class="note" style="margin-top:12px" id="mapn"></p></div>
   <div class="two"><div class="sec"><header><h2>소속별 이용률</h2><span class="seg" id="org"></span></header><div id="orgv"></div></div><div class="sec"><header><h2>접속 기기</h2></header><div id="dev"></div></div></div>
   <div class="two"><div class="sec"><header><h2>많이 학습한 카드</h2></header><div id="card"></div></div><div class="sec"><header><h2>페이지별 이용</h2></header><div id="page"></div></div></div>
 </section>
 <section class="panel" id="P-u"><div class="sec" style="margin-top:20px"><header><h2>이용이 많은 순서</h2><div class="bar" style="margin:0"><input class="in" id="uq" type="search" placeholder="이름, 사번, 소속" aria-label="사용자 찾기"><button class="btn sec sm" id="csvu">CSV 내려받기</button></div></header><div class="tw" id="ut"></div><p class="note" style="margin-top:10px">이름을 누르면 접속 기록과 IP를 볼 수 있습니다.</p></div></section>
-<section class="panel" id="P-m"><div class="sec"><header><h2 id="mc">명단</h2><button class="btn sm" id="imp">명단 올리기</button></header><div class="bar"><input class="in" id="mq" type="search" placeholder="이름, 사번, 소속" aria-label="명단에서 찾기"><select class="in" id="mr" aria-label="지역단"></select><select class="in" id="ms" aria-label="상태"><option value="">모든 상태</option><option value="on">사용 중</option><option value="no">첫 로그인 전</option><option value="bl">로그인 막음</option></select></div><div class="tw" id="mt"></div></div></section>
+<section class="panel" id="P-m"><div class="sec"><header><h2 id="mc">명단</h2><button class="btn sec sm" id="fcb">첫 접속 코드</button> <button class="btn sm" id="imp">명단 올리기</button></header><div class="bar"><input class="in" id="mq" type="search" placeholder="이름, 사번, 소속" aria-label="명단에서 찾기"><select class="in" id="mr" aria-label="지역단"></select><select class="in" id="ms" aria-label="상태"><option value="">모든 상태</option><option value="on">사용 중</option><option value="no">첫 로그인 전</option><option value="bl">로그인 막음</option></select></div><div class="tw" id="mt"></div></div></section>
 <section class="panel" id="P-r"><div class="sec"><header><h2>비밀번호 초기화 요청</h2></header><p style="margin-bottom:16px">초기화하면 쓰던 비밀번호가 사라지고, 본인이 ‘처음 로그인’에서 다시 만듭니다.</p><div class="tw" id="rt"></div></div></section>
 </main>
 <dialog id="dlg"></dialog><div id="tip"></div><div id="toast" role="status"></div>
@@ -80,7 +81,7 @@ var A=window.AUTH,S=A.session(),$=function(i){return document.getElementById(i);
 if(!S||!S.consent){location.replace('login.html?next='+encodeURIComponent(location.href));return;}
 if(S.role!=='admin'){document.body.innerHTML='<header class="hero" style="padding-bottom:30px"><div class="hero-in"><h1>관리자만 볼 수 있습니다</h1></div></header><main class="page"><a class="btn" href="'+A.config.home+'">학습 화면으로</a></main>';return;}
 var B=A.backend(),D,R,mem={},today=STATS.day(new Date().toISOString());
-var ST={pre:'30',from:STATS.add(today,-29),to:today,unit:'day',mea:'visitors',tbl:false,org:'region',sd:null};
+var ST={pre:'30',from:STATS.add(today,-29),to:today,unit:'day',mea:'visitors',tbl:false,org:'region',sd:null,app:''};
 var PAGES={'index.html':'메인','farmer-guide.html':'농부의 마음으로 고객을 짓다','sales-guide.html':'특약나열식 제안의 문제점','receipt-guide.html':'상담 1일차: 의료비 영수증','priority-guide.html':'상담 2일차: 중증질환과 보험','bias-guide.html':'고객이 범하는 인지적 오류','lung-cancer-guide.html':'폐암 가이드','breast-cancer-guide.html':'유방암 가이드','cancer-guide.html':'항암치료 가이드','corporate-guide.html':'법인컨설팅 가이드','test.html':'시험용 학습 페이지'};
 var MEA={visitors:['방문자','명'],visits:['방문','회'],cards:['카드 열람','회']},WD='일월화수목금토';
 function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -106,19 +107,28 @@ function rank(el,a,none){if(!a.length){el.innerHTML='<p class="empty">'+(none||'
   el.innerHTML='<table class="rk">'+a.map(function(x){return'<tr'+(x.tip?' data-tip="'+h(x.tip)+'"':'')+'><td class="t">'+(x.btn?'<button class="lnk" style="padding:0" data-sd="'+h(x.btn)+'">'+h(x.k)+'</button>':h(x.k))+(x.sub?'<small>'+h(x.sub)+'</small>':'')+'</td><td class="b"><i style="width:'+(mx?x.v/mx*100:0)+'%"></i></td><td class="n">'+h(x.n)+'</td></tr>';}).join('')+'</table>';}
 
 /* ── 통계 ── */
-function calc(){R=STATS.calc(D,ST.from,ST.to,ST.unit);var n=R.days;R.prev=STATS.calc(D,STATS.add(ST.from,-n),STATS.add(ST.from,-1),'month');draw();}
+/* 고른 기간과 바로 앞 기간만 서버에서 읽고, 이미 읽은 기간이면 다시 읽지 않는다 */
+var got=null,turn=0;
+function calc(){var n=STATS.span(ST.from,ST.to),a=STATS.add(ST.from,-n),b=ST.to,me=++turn;
+  if(D&&got&&got[0]<=a&&got[1]>=b){show();return Promise.resolve();}
+  $('scope').textContent='기록을 불러오는 중입니다.';
+  return B.data(a,b).then(function(x){if(me!==turn)return;D=x;got=[a,b];people();show();}).catch(function(e){if(me===turn)$('scope').textContent=e.userMsg||'기록을 불러오지 못했습니다.';fail(e);});}
+function show(){R=STATS.calc(D,ST.from,ST.to,ST.unit,ST.app);R.prev=STATS.calc(D,STATS.add(ST.from,-R.days),STATS.add(ST.from,-1),'month',ST.app);draw();}
+function appName(k){return A.appName(k);}
+function pageName(k){var i=String(k||'').indexOf('/');return i>0?appName(k.slice(0,i))+' · '+k.slice(i+1):PAGES[k]||k;}
 function cmp(a,b){if(!b)return'이전 기간 기록 없음';var d=a-b;return d===0?'이전 기간과 같음':'이전 기간보다 '+N(Math.abs(d))+(d>0?' 늘어남':' 줄어듦');}
 function draw(){
   var k=R.kpi,p=R.prev.kpi;
-  $('scope').textContent=ST.from+' ~ '+ST.to+' ('+R.days+'일). 관리자 계정은 뺐습니다.'+(R.noLearn?' 학습 기록에 동의하지 않은 '+R.noLearn+'명은 카드, 페이지, 지역 통계에 들어가지 않습니다.':'');
+  var au=R.app.reduce(function(s,x){return Math.max(s,x.visits);},0);rank($('apps'),R.app.map(function(x){return{k:appName(x.k),sub:'방문자 '+N(x.visitors)+'명, 카드 열람 '+N(x.cards)+'회',v:x.visits,max:au,n:N(x.visits)+'회'};}));
+  $('scope').textContent=(ST.app?appName(ST.app):'모든 앱')+' · '+ST.from+' ~ '+ST.to+' ('+R.days+'일). 관리자 계정은 뺐습니다. 방문은 앱마다 하루 첫 접속과 로그인을 셉니다.'+(R.noLearn?' 학습 기록에 동의하지 않은 '+R.noLearn+'명은 카드, 페이지, 지역 통계에 들어가지 않습니다.':'');
   $('kpi').innerHTML=[['방문자',N(k.visitors),'명',cmp(k.visitors,p.visitors)],['방문',N(k.visits),'회',cmp(k.visits,p.visits)],['카드 열람',N(k.cards),'회',cmp(k.cards,p.cards)],['이용률',Math.round(k.rate*100),'%','명단 '+N(k.total)+'명 중 '+N(k.used)+'명']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'<small>'+x[2]+'</small></dd><p>'+x[3]+'</p></div>';}).join('');
   trend();
   cols($('week'),[1,2,3,4,5,6,0].map(function(i){var v=R.week[i];return{x:WD[i],v:v,lab:v.toFixed(1),tip:WD[i]+'요일 하루 평균 '+v.toFixed(1)+'회'};}),{s:1,val:1,max:7});
   cols($('hour'),R.hours.map(function(v,i){return{x:i+'시',v:v,tip:i+'시~'+(i+1)+'시 '+N(v)+'회'};}),{s:1,max:8});
   org();
   var dv=R.device.reduce(function(s,x){return s+x.n;},0);rank($('dev'),R.device.map(function(x){return{k:x.k,v:x.n,n:pct(x.n/dv),tip:x.k+' '+N(x.n)+'회'};}));
-  rank($('card'),R.card.slice(0,10).map(function(x){return{k:x.title,sub:PAGES[x.page]||x.page,v:x.n,n:N(x.n)+'회'};}));
-  rank($('page'),R.page.slice(0,10).map(function(x){return{k:PAGES[x.k]||x.k,v:x.n,n:N(x.n)+'회'};}));
+  rank($('card'),R.card.slice(0,10).map(function(x){return{k:x.title,sub:pageName(x.page),v:x.n,n:N(x.n)+'회'};}));
+  rank($('page'),R.page.slice(0,10).map(function(x){return{k:pageName(x.k),v:x.n,n:N(x.n)+'회'};}));
   map();users();}
 function lab(b){return ST.unit==='month'?+b.slice(5)+'월':+b.slice(5,7)+'.'+ +b.slice(8);}
 function trend(){var m=MEA[ST.mea];$('tv').textContent=ST.tbl?'그래프로 보기':'표로 보기';
@@ -144,12 +154,12 @@ $('map').onclick=$('loc').onclick=pickSd;$('map').onkeydown=function(e){if(e.key
 /* ── 사용자 ── */
 function match(m,q){return!q||[m.name,m.emp_id,m.region,m.team,m.branch].join(' ').toLowerCase().indexOf(q)>=0;}
 function users(){var q=$('uq').value.trim().toLowerCase(),l=R.users.filter(function(u){return match(mem[u.emp_id]||{},q);});
-  $('ut').innerHTML='<table class="tb"><tr><th>순위</th><th>성명</th><th>사번</th><th>지역단</th><th>지원교육팀</th><th>지점</th><th class="r">방문</th><th class="r">카드 열람</th><th>마지막 접속</th></tr>'+l.map(function(u){var m=mem[u.emp_id]||{};return'<tr><td>'+(R.users.indexOf(u)+1)+'</td><td><button class="lnk" style="padding:0" data-u="'+h(u.emp_id)+'">'+h(m.name||'(삭제됨)')+'</button></td><td>'+h(u.emp_id)+'</td><td>'+h(m.region)+'</td><td>'+h(m.team)+'</td><td>'+h(m.branch)+'</td><td class="r">'+N(u.visits)+'</td><td class="r">'+(m.learn?N(u.cards):'미동의')+'</td><td>'+dt(u.last)+'</td></tr>';}).join('')+'</table>'+(l.length?'':'<p class="empty">찾는 사용자가 없습니다.</p>');}
+  $('ut').innerHTML='<table class="tb"><tr><th>순위</th><th>성명</th><th>사번</th><th>구분</th><th>지역단</th><th>지원교육팀</th><th>지점</th><th class="r">방문</th><th class="r">카드 열람</th><th>마지막 접속</th></tr>'+l.map(function(u){var m=mem[u.emp_id]||{};return'<tr><td>'+(R.users.indexOf(u)+1)+'</td><td><button class="lnk" style="padding:0" data-u="'+h(u.emp_id)+'">'+h(m.name||'(삭제됨)')+'</button></td><td>'+h(u.emp_id)+'</td><td>'+ROSTER.kind(u.emp_id)+'</td><td>'+h(m.region)+'</td><td>'+h(m.team)+'</td><td>'+h(m.branch)+'</td><td class="r">'+N(u.visits)+'</td><td class="r">'+(m.learn?N(u.cards):'미동의')+'</td><td>'+dt(u.last)+'</td></tr>';}).join('')+'</table>'+(l.length?'':'<p class="empty">찾는 사용자가 없습니다.</p>');}
 function detail(id){var m=mem[id],u=R.users.filter(function(x){return x.emp_id===id;})[0]||{visits:0,cards:0},lim=STATS.add(today,-89);
   var v=D.visits.filter(function(x){return x.emp_id===id;}).sort(function(a,b){return a.at<b.at?1:-1;}),a=D.activity.filter(function(x){return x.emp_id===id&&x.kind!=='page';}).sort(function(x,y){return x.at<y.at?1:-1;});
-  open('<h2>'+h(m.name)+'</h2><p>'+h([m.region,m.team,m.branch].filter(Boolean).join(' / '))+'</p><p class="note">사번 '+h(id)+' · 팀코드 '+h(m.team_code||'없음')+' · '+h(m.month||'-')+'차월 · 선택한 기간에 방문 '+N(u.visits)+'회, 카드 '+N(u.cards)+'회</p><h3>접속 기록</h3><div class="tw" style="max-height:280px"><table class="tb"><tr><th>일시</th><th>IP</th><th>추정 지역</th><th>기기</th></tr>'+
-  v.slice(0,100).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td>'+(STATS.day(x.at)>=lim?h(x.ip):'기간이 지나 지움')+'</td><td>'+(x.sd?h(x.sd+' '+x.sgg):m.learn?'알 수 없음':'미동의')+'</td><td>'+h(x.device)+'</td></tr>';}).join('')+'</table>'+(v.length?'':'<p class="empty">접속 기록이 없습니다.</p>')+'</div><p class="note" style="margin-top:8px">최근 100건까지 보여 줍니다. IP는 90일이 지나면 지웁니다. 추정 지역은 실제 위치와 다를 수 있습니다.</p><h3>최근 학습한 카드</h3>'+
-  (m.learn?'<div class="tw" style="max-height:240px"><table class="tb"><tr><th>일시</th><th>카드</th><th>페이지</th></tr>'+a.slice(0,50).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td class="wrap">'+h(x.title)+'</td><td>'+h(PAGES[x.page]||x.page)+'</td></tr>';}).join('')+'</table>'+(a.length?'':'<p class="empty">학습한 카드가 없습니다.</p>')+'</div>':'<p>학습 기록에 동의하지 않아 기록이 없습니다.</p>')+'<div class="act"><button class="btn sec" data-close>닫기</button></div>');}
+  open('<h2>'+h(m.name)+'</h2><p>'+h([m.region,m.team,m.branch].filter(Boolean).join(' / '))+'</p><p class="note">'+ROSTER.kind(id)+' · 사번 '+h(id)+' · 팀코드 '+h(m.team_code||'없음')+' · '+h(m.month||'-')+'차월 · 선택한 기간에 방문 '+N(u.visits)+'회, 카드 '+N(u.cards)+'회</p><h3>접속 기록</h3><div class="tw" style="max-height:280px"><table class="tb"><tr><th>일시</th><th>IP</th><th>추정 지역</th><th>기기</th></tr>'+
+  v.slice(0,100).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td>'+(STATS.day(x.at)>=lim?h(x.ip):'기간이 지나 지움')+'</td><td>'+(x.sd?h(x.sd+' '+x.sgg):m.learn?'알 수 없음':'미동의')+'</td><td>'+h(x.device)+'</td></tr>';}).join('')+'</table>'+(v.length?'':'<p class="empty">접속 기록이 없습니다.</p>')+'</div><p class="note" style="margin-top:8px">화면에 불러온 기간에서 최근 100건까지 보여 줍니다. IP는 90일이 지나면 지웁니다. 추정 지역은 실제 위치와 다를 수 있습니다.</p><h3>최근 학습한 카드</h3>'+
+  (m.learn?'<div class="tw" style="max-height:240px"><table class="tb"><tr><th>일시</th><th>카드</th><th>페이지</th></tr>'+a.slice(0,50).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td class="wrap">'+h(x.title)+'</td><td>'+h(pageName(x.page))+'</td></tr>';}).join('')+'</table>'+(a.length?'':'<p class="empty">학습한 카드가 없습니다.</p>')+'</div>':'<p>학습 기록에 동의하지 않아 기록이 없습니다.</p>')+'<div class="act"><button class="btn sec" data-close>닫기</button></div>');}
 $('ut').onclick=function(e){var u=e.target.dataset.u;if(u&&mem[u])detail(u);};$('uq').oninput=users;
 
 /* ── 명단 ── */
@@ -157,25 +167,31 @@ function stat(m){return m.blocked?['bl','로그인 막음']:m.active?['ok','사�
 function roster(){var q=$('mq').value.trim().toLowerCase(),r=$('mr').value,s=$('ms').value,all=D.members.filter(function(m){return m.role!=='admin';});
   var l=all.filter(function(m){return match(m,q)&&(!r||m.region===r)&&(!s||s==={ok:'on',no:'no',bl:'bl'}[stat(m)[0]]);});
   $('mc').textContent='명단 '+N(all.length)+'명'+(l.length!==all.length?' 중 '+N(l.length)+'명':'');
-  $('mt').innerHTML='<table class="tb"><tr>'+ROSTER.FIELDS.map(function(f){return'<th>'+f[1]+'</th>';}).join('')+'<th>상태</th><th></th></tr>'+l.map(function(m){var t=stat(m);return'<tr>'+ROSTER.FIELDS.map(function(f){return'<td>'+h(m[f[0]])+'</td>';}).join('')+'<td class="st '+t[0]+'">'+t[1]+'</td><td><button class="lnk" style="padding:0" data-e="'+h(m.emp_id)+'" aria-label="'+h(m.name)+' 관리">관리</button></td></tr>';}).join('')+'</table>'+(l.length?'':'<p class="empty">조건에 맞는 사람이 없습니다.</p>');}
+  $('mt').innerHTML='<table class="tb"><tr>'+ROSTER.FIELDS.map(function(f){return'<th>'+f[1]+'</th>';}).join('')+'<th>구분</th><th>상태</th><th></th></tr>'+l.map(function(m){var t=stat(m);return'<tr>'+ROSTER.FIELDS.map(function(f){return'<td>'+h(m[f[0]])+'</td>';}).join('')+'<td>'+ROSTER.kind(m.emp_id)+'</td><td class="st '+t[0]+'">'+t[1]+'</td><td><button class="lnk" style="padding:0" data-e="'+h(m.emp_id)+'" aria-label="'+h(m.name)+' 관리">관리</button></td></tr>';}).join('')+'</table>'+(l.length?'':'<p class="empty">조건에 맞는 사람이 없습니다.</p>');}
 function fillR(){var v=$('mr').value,o={};D.members.forEach(function(m){if(m.region)o[m.region]=1;});$('mr').innerHTML='<option value="">모든 지역단</option>'+Object.keys(o).sort().map(function(x){return'<option>'+h(x)+'</option>';}).join('');$('mr').value=v;}
 $('mq').oninput=$('mr').onchange=$('ms').onchange=roster;
 $('mt').onclick=function(e){var id=e.target.dataset.e;if(!id)return;var m=mem[id];
-  open('<h2>'+h(m.name)+' 관리</h2><p class="note" style="margin-bottom:16px">사번 '+h(id)+' · '+stat(m)[1]+'</p><form><div class="f2">'+ROSTER.FIELDS.filter(function(f){return f[0]!=='emp_id';}).map(function(f){return'<label class="fld"><span>'+f[1]+'</span><input data-f="'+f[0]+'" value="'+h(m[f[0]])+'"></label>';}).join('')+'</div><label class="fld"><span>휴대폰 번호 뒤 4자리 바꾸기</span><input id="n4" inputmode="numeric" maxlength="4" autocomplete="off"><small>번호가 바뀐 경우에만 입력하세요. 저장된 값은 볼 수 없습니다.</small></label><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><h3>계정</h3><div class="act" style="margin-top:0"><button class="btn sec sm" id="rs"'+(m.active?'':' disabled')+'>비밀번호 초기화</button><button class="btn sec sm" id="bk">'+(m.blocked?'로그인 다시 허용':'로그인 막기')+'</button></div>','nar');
-  var dl=$('dlg');dl.querySelector('form').onsubmit=function(x){x.preventDefault();var p={};dl.querySelectorAll('[data-f]').forEach(function(i){p[i.dataset.f]=i.value;});var l4=$('n4').value;if(!p.name.trim()){toast('성명을 입력해 주세요.');return;}if(l4&&!/^\d{4}$/.test(l4)){toast('뒤 4자리를 숫자로 입력해 주세요.');return;}if(l4)p.last4=l4;run(B.updateMember(id,p),'저장했습니다.');};
-  $('rs').onclick=function(){if(confirm(m.name+'님의 비밀번호를 초기화할까요? 본인이 ‘처음 로그인’에서 다시 만들어야 합니다.'))run(B.resetMember(id),'초기화했습니다.');};
+  open('<h2>'+h(m.name)+' 관리</h2><p class="note" style="margin-bottom:16px">사번 '+h(id)+' · '+stat(m)[1]+'</p><form><div class="f2">'+ROSTER.FIELDS.filter(function(f){return f[0]!=='emp_id';}).map(function(f){return'<label class="fld"><span>'+f[1]+'</span><input data-f="'+f[0]+'" value="'+h(m[f[0]])+'"></label>';}).join('')+'</div><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><h3>계정</h3><div class="act" style="margin-top:0"><button class="btn sec sm" id="rs">'+(m.active?'비밀번호 초기화':'잠금 풀기')+'</button><button class="btn sec sm" id="bk">'+(m.blocked?'로그인 다시 허용':'로그인 막기')+'</button><button class="btn sec sm" id="er">계정과 기록 모두 지우기</button></div><p class="note" style="margin-top:10px">모두 지우기는 본인이 개인정보 삭제를 요청했을 때 씁니다. 되돌릴 수 없습니다.</p>','nar');
+  var dl=$('dlg');dl.querySelector('form').onsubmit=function(x){x.preventDefault();var p={};dl.querySelectorAll('[data-f]').forEach(function(i){p[i.dataset.f]=i.value;});if(!p.name.trim()){toast('성명을 입력해 주세요.');return;}run(B.updateMember(id,p),'저장했습니다.');};
+  $('rs').onclick=function(){if(!m.active)run(B.resetMember(id),'잠금을 풀었습니다.');else if(confirm(m.name+'님의 비밀번호를 초기화할까요? 본인이 ‘처음 로그인’에서 다시 만들어야 합니다.'))run(B.resetMember(id),'초기화했습니다.');};
+  $('er').onclick=function(){if(confirm(m.name+'님의 계정과 접속·학습 기록을 모두 지울까요? 되돌릴 수 없습니다.'))run(B.eraseMember(id).then(function(){got=null;}),'모두 지웠습니다.');};
   $('bk').onclick=function(){if(m.blocked||confirm(m.name+'님의 로그인을 막을까요?'))run(B.setBlocked(id,!m.blocked),m.blocked?'로그인을 허용했습니다.':'로그인을 막았습니다.');};};
 function run(p,ok){return p.then(function(){$('dlg').close();toast(ok);return reload();}).catch(fail);}
+/* 첫 접속 코드: 저장된 값은 다시 볼 수 없다 */
+$('fcb').onclick=function(){B.firstCodeInfo().then(function(x){
+  open('<h2>첫 접속 코드</h2><p style="margin:8px 0 14px">처음 로그인하는 직원과 플래너가 사번, 성명과 함께 넣는 코드입니다. '+(x?'지금 코드는 '+dt(x.at)+'에 정했습니다.':'<b>아직 정하지 않아 처음 로그인을 할 수 없습니다.</b>')+'</p><form><label class="fld"><span>새 코드</span><input id="nc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><small>8자 이상. 다른 곳의 비밀번호를 쓰지 마세요. 저장한 뒤에는 다시 볼 수 없으니 적어 두세요.</small></label><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><p class="note" style="margin-top:10px">코드를 아는 사람은 아직 가입하지 않은 다른 사람의 사번으로 먼저 가입할 수 있습니다. 대상자에게만 알리고, 가입이 끝나면 바꾸세요.</p>','nar');
+  $('dlg').querySelector('form').onsubmit=function(e){e.preventDefault();var c=$('nc').value.trim();if(c.length<8){toast('8자 이상으로 정해 주세요.');return;}run(B.setFirstCode(c),'첫 접속 코드를 저장했습니다.');};
+}).catch(fail);};
 /* 명단 올리기: 파일은 이 브라우저 안에서만 읽고, 필요한 항목만 꺼낸다 */
 $('imp').onclick=function(){
-  open('<h2>명단 올리기</h2><p style="margin-top:8px">엑셀 파일은 이 컴퓨터 안에서만 읽습니다. 지역단, 지원교육팀, 지점, 팀코드, 차월, 사번, 성명과 휴대폰 뒤 4자리만 등록하고 나머지 열은 버립니다.</p><div class="drop"><label class="fld" style="margin:0"><span>엑셀 파일(.xlsx)</span><input type="file" id="xf" accept=".xlsx"><small>암호가 걸린 파일은 읽을 수 없습니다. 엑셀에서 열어 아래에 붙여 넣으세요.</small></label></div><label class="fld"><span>또는 엑셀에서 복사해 붙여 넣기</span><textarea class="in" id="xt" spellcheck="false" placeholder="머리글 줄부터 복사해서 붙여 넣으세요"></textarea></label><div id="pv" aria-live="polite"></div><div class="act"><button class="btn" id="go" disabled>명단 등록</button><button class="btn sec" data-close>닫기</button></div>');
+  open('<h2>명단 올리기</h2><p style="margin-top:8px">엑셀 파일은 이 컴퓨터 안에서만 읽습니다. ‘사번’, ‘성명’, ‘지역단(또는 본부)’ 열이 필요합니다. 지원교육팀, 지점, 팀코드, 차월은 있으면 함께 등록합니다. 휴대폰 번호 등 나머지 열은 버립니다. 3으로 시작하는 사번은 직원입니다.</p><div class="drop"><label class="fld" style="margin:0"><span>엑셀 파일(.xlsx)</span><input type="file" id="xf" accept=".xlsx"><small>암호가 걸린 파일은 읽을 수 없습니다. 엑셀에서 열어 아래에 붙여 넣으세요.</small></label></div><label class="fld"><span>또는 엑셀에서 복사해 붙여 넣기</span><textarea class="in" id="xt" spellcheck="false" placeholder="머리글 줄부터 복사해서 붙여 넣으세요"></textarea></label><div id="pv" aria-live="polite"></div><div class="act"><button class="btn" id="go" disabled>명단 등록</button><button class="btn sec" data-close>닫기</button></div>');
   var plan=null;
   function show(rows){plan=null;$('go').disabled=true;$('go').textContent='명단 등록';var r=ROSTER.parse(rows);if(r.fatal){$('pv').innerHTML='<div class="msg show">'+h(r.fatal)+'</div>';return;}
-    var d=ROSTER.diff(r.rows,D.members);plan={r:r,d:d};
-    $('pv').innerHTML='<h3>등록 전 확인</h3><table class="pt"><tr><th>새로 등록</th><td>'+N(d.add.length)+'명</td></tr><tr><th>정보 변경</th><td>'+N(d.change.length)+'명</td></tr><tr><th>변경 없음</th><td>'+N(d.same.length)+'명</td></tr><tr><th>등록 못 함</th><td>'+N(r.errors.length)+'줄</td></tr>'+(r.dropped.length?'<tr><th>버리는 열</th><td>'+h(r.dropped.join(', '))+', 휴대폰(뒤 4자리만 사용)</td></tr>':'')+'</table>'+
+    var d=ROSTER.diff(r.rows,D.members,r.skipped);plan={r:r,d:d};
+    $('pv').innerHTML='<h3>등록 전 확인</h3><table class="pt"><tr><th>새로 등록</th><td>'+N(d.add.length)+'명 (직원 '+N(d.add.filter(function(o){return ROSTER.kind(o.emp_id)==='직원';}).length)+'명)</td></tr><tr><th>정보 변경</th><td>'+N(d.change.length)+'명</td></tr><tr><th>변경 없음</th><td>'+N(d.same.length)+'명</td></tr><tr><th>등록 못 함</th><td>'+N(r.errors.length)+'줄</td></tr>'+(r.dropped.length?'<tr><th>버리는 열</th><td>'+h(r.dropped.join(', '))+'</td></tr>':'')+'</table>'+
       (r.errors.length?'<div class="msg show" style="margin-top:12px">'+r.errors.slice(0,20).map(h).join('<br>')+(r.errors.length>20?'<br>그 밖에 '+(r.errors.length-20)+'줄':'')+'</div>':'')+(r.warnings.length?'<div class="msg show info">'+r.warnings.slice(0,10).map(h).join('<br>')+(r.warnings.length>10?'<br>그 밖에 '+(r.warnings.length-10)+'건':'')+'</div>':'')+
-      '<div class="tw" style="max-height:220px;margin-top:12px"><table class="tb"><tr><th>구분</th>'+ROSTER.FIELDS.map(function(f){return'<th>'+f[1]+'</th>';}).join('')+'</tr>'+d.add.map(function(o){return[o,'신규'];}).concat(d.change.map(function(c){return[c.row,'변경: '+c.what.join(', ')];})).slice(0,200).map(function(x){return'<tr><td>'+h(x[1])+'</td>'+ROSTER.FIELDS.map(function(f){return'<td>'+h(x[0][f[0]])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'+
-      (d.missing.length?'<h3>새 명단에 없는 사람 '+N(d.missing.length)+'명</h3><p>'+h(d.missing.slice(0,30).map(function(m){return m.name+'('+m.emp_id+')';}).join(', '))+(d.missing.length>30?' 외 '+(d.missing.length-30)+'명':'')+'</p><label class="chk"><input type="checkbox" id="mb"><span>이 사람들의 로그인을 막습니다. 일부 소속만 올릴 때는 체크하지 마세요.</span></label>':'');
+      '<div class="tw" style="max-height:220px;margin-top:12px"><table class="tb"><tr><th>구분</th>'+ROSTER.FIELDS.map(function(f){return'<th>'+f[1]+'</th>';}).join('')+'</tr>'+d.add.map(function(o){return[o,'신규'];}).concat(d.change.map(function(c){return[c.row,'변경: '+c.what.join(', ')];})).slice(0,200).map(function(x){return'<tr><td>'+h(x[1])+'</td>'+ROSTER.FIELDS.map(function(f){return'<td>'+h(x[0][f[0]]||'')+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'+
+      (d.missing.length?'<h3>새 명단에 없는 사람 '+N(d.missing.length)+'명</h3><p>'+h(d.missing.slice(0,30).map(function(m){return m.name+'('+m.emp_id+')';}).join(', '))+(d.missing.length>30?' 외 '+(d.missing.length-30)+'명':'')+'</p>'+(r.unread?'<p class="note">사번을 읽지 못한 줄이 '+N(r.unread)+'개 있어 로그인 막기를 고를 수 없습니다. 명단을 고쳐서 다시 넣어 주세요.</p>':'<label class="chk"><input type="checkbox" id="mb"><span>이 사람들의 로그인을 막습니다. 일부 소속만 올릴 때는 체크하지 마세요.</span></label>'):'');
     $('go').disabled=!r.rows.length;$('go').textContent=N(r.rows.length)+'명 등록';}
   $('xf').onchange=function(){var f=this.files[0];if(!f)return;$('xt').value='';Promise.resolve().then(function(){return readXlsxFile(f);}).then(function(x){return Array.isArray(x)&&x[0]&&x[0].data?x[0].data:x;}).then(show).catch(function(e){console.error(e);$('go').disabled=true;plan=null;$('pv').innerHTML='<div class="msg show">이 파일을 읽지 못했습니다. 암호를 걸었거나 옛 형식(.xls)이면 엑셀에서 열어 붙여 넣어 주세요.</div>';});};
   $('xt').oninput=function(){if(this.value.trim())show(ROSTER.fromText(this.value));};
@@ -189,15 +205,18 @@ $('rt').onclick=function(e){var a=e.target.dataset.ok,b=e.target.dataset.no;if(a
 /* ── 공통 ── */
 function open(html,cls){var d=$('dlg');d.className=cls||'';d.innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0;}
 $('dlg').onclick=function(e){if(e.target===this||e.target.closest('[data-close]'))this.close();};
-function reload(){return B.data().then(function(x){D=x;mem={};D.members.forEach(function(m){mem[m.emp_id]=m;});fillR();roster();calc();return reqs();}).catch(fail);}
+function people(){mem={};D.members.forEach(function(m){mem[m.emp_id]=m;});fillR();roster();}
+/* 명단을 고친 뒤에는 명단만 다시 읽는다 */
+function reload(){return(D?B.members().then(function(l){D.members=l;people();return calc();}):calc()).then(function(){return D&&reqs();}).catch(fail);}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){document.querySelectorAll('[data-t]').forEach(function(x){x.setAttribute('aria-selected',x===b);});['s','u','m','r'].forEach(function(t){$('P-'+t).classList.toggle('on',t===b.dataset.t);});$('flt').style.display=/[su]/.test(b.dataset.t)?'':'none';};});
 function dates(){$('from').value=ST.from;$('to').value=ST.to;$('from').max=$('to').max=today;}
+$('app').innerHTML='<option value="">모든 앱</option>'+Object.keys(A.config.apps||{}).map(function(k){return'<option value="'+h(k)+'">'+h(A.config.apps[k])+'</option>';}).join('');$('app').onchange=function(){ST.app=this.value;calc();};
 seg('pre',[['1','오늘'],['7','7일'],['30','30일'],['90','90일'],['365','1년']],'pre',function(v){ST.to=today;ST.from=STATS.add(today,1-v);ST.unit=v>90?'month':v>30?'week':'day';segU();dates();calc();});
 function segU(){seg('unit',[['day','일'],['week','주'],['month','월']],'unit',calc);}segU();
 seg('mea',Object.keys(MEA).map(function(k){return[k,MEA[k][0]];}),'mea',trend);seg('org',[['region','지역단'],['team','지원교육팀']],'org',org);
 $('from').onchange=$('to').onchange=function(){var a=$('from').value,b=$('to').value;if(!a||!b)return;if(a>b||STATS.span(a,b)>400){toast(a>b?'시작일이 종료일보다 늦습니다.':'최대 400일까지 볼 수 있습니다.');dates();return;}ST.from=a;ST.to=b;ST.pre='';$('pre').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',false);});calc();};
 $('tv').onclick=function(){ST.tbl=!ST.tbl;trend();};
-$('csvd').onclick=function(){csv([['기간','방문자','방문','카드 열람']].concat(R.series.map(function(s){return[s.k,s.visitors,s.visits,s.cards];})),'이용통계_'+ST.from+'_'+ST.to+'.csv');};
+$('csvd').onclick=function(){csv([['기간','방문자','방문','카드 열람']].concat(R.series.map(function(s){return[s.k,s.visitors,s.visits,s.cards];})),'이용통계_'+ST.from+'_'+ST.to+(ST.app?'_'+ST.app:'')+'.csv');};
 $('csvu').onclick=function(){csv([['사번','성명','지역단','지원교육팀','지점','방문','카드 열람','마지막 접속']].concat(R.users.map(function(u){var m=mem[u.emp_id]||{};return[u.emp_id,m.name,m.region,m.team,m.branch,u.visits,m.learn?u.cards:'미동의',dt(u.last)];})),'사용자별_'+ST.from+'_'+ST.to+'.csv');};
 $('out').onclick=function(){A.logout().then(function(){location.href='login.html';});};
 $('who').textContent=S.name;$('demo').style.display=A.config.mode==='demo'?'':'none';dates();
