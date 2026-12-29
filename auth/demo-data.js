@@ -15,7 +15,7 @@
     var members = [], n = 0;
     ORG.forEach(function (o, oi) { o[2].forEach(function (b, bi) { for (var i = 0; i < 8; i++) { n++;
       members.push({ emp_id: 'z' + ('0000' + n).slice(-4) + '9', name: '시험플래너' + ('0' + n).slice(-2), region: o[0], team: o[1], branch: b + '지점', team_code: 'T' + (oi + 1) + (bi + 1) + (i % 3 + 1), month: String(1 + Math.floor(R() * 60)),
-        role: 'member', last4: ('0000' + n).slice(-4), w: R() * R(), first: Math.floor(R() * 70) }); } }); });
+        role: 'member', w: R() * R(), first: Math.floor(R() * 70) }); } }); });
     var visits = [], acts = [], base = new Date(today + 'T00:00:00+09:00').getTime();
     members.forEach(function (m, i) {
       if (i % 7 === 6) return;                          /* 아직 한 번도 로그인하지 않은 사람 */
