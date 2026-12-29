@@ -10,16 +10,18 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const { createService } = require('./lib/service.js');
 const { firestoreStore } = require('./lib/store-firestore.js');
+const { createLocator } = require('./lib/geo.js');
 const { cleanup } = require('./lib/cleanup.js');
 
 const REGION = 'asia-northeast3', SITE = 'https://comdoctor76-droid.github.io', LOCAL = process.env.FUNCTIONS_EMULATOR === 'true';
 const LAST4_KEY = defineSecret('LAST4_KEY'), SETUP_CODE = defineSecret('SETUP_CODE');
 const store = firestoreStore();
-let service;
+let service, places = null;
+try { places = require('./data/kr-geo.json'); } catch (_) { console.warn('지역 자료가 없어 접속 지역을 비워 둡니다. scripts/build-geo.js 참고'); }
 function svc() {
   if (!service) {
     const last4Key = LAST4_KEY.value(); if (!last4Key) throw new Error('LAST4_KEY 가 없습니다.');
-    service = createService({ store, now: Date.now, last4Key, setupCode: SETUP_CODE.value(), locate: () => ({ sd: '', sgg: '' }) });
+    service = createService({ store, now: Date.now, last4Key, setupCode: SETUP_CODE.value(), locate: createLocator(places) });
   }
   return service;
 }
@@ -37,7 +39,8 @@ exports.api = onRequest({ region: REGION, secrets: [LAST4_KEY, SETUP_CODE], memo
   res.set('Access-Control-Allow-Origin', origin);
   if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST').set('Access-Control-Allow-Headers', 'Content-Type').set('Access-Control-Max-Age', '3600'); return res.status(204).end(); }
   if (req.method !== 'POST') return send(req, res, 405, { ok: false, code: 'bad', msg: '없는 기능입니다.' });
-  const b = req.body;
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (_) { b = null; } }   /* 화면은 text/plain 으로 보낸다 */
   if (!b || typeof b !== 'object' || (req.rawBody && req.rawBody.length > 2 * 1024 * 1024)) return send(req, res, 400, { ok: false, code: 'bad', msg: '보낸 내용이 너무 크거나 형식이 맞지 않습니다.' });
   try { send(req, res, 200, { ok: true, result: await svc().call(b.op, b.token, b.args, { ip: ipOf(req) }) }); }
   catch (e) {

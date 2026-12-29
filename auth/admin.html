@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>관리자 | 스스로 학습하기</title>
+<title>로그인 관리자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="auth.css">
-<script src="auth-config.js"></script><script src="privacy-text.js"></script><script src="demo-data.js"></script><script src="auth-core.js"></script>
+<script src="auth-config.js"></script><script src="privacy-text.js"></script><script src="demo-data.js"></script><script src="server-backend.js"></script><script src="auth-core.js"></script>
 <script src="roster.js"></script><script src="stats.js"></script><script src="kr-map.js"></script><script src="vendor/read-excel-file.min.js"></script>
 <style>
 .hero{padding:36px 24px 0}.hero-in{max-width:1120px}.page{max-width:1168px}
@@ -54,15 +54,16 @@ textarea.in{min-height:110px;font-size:14px;white-space:pre;overflow:auto}
 @media(max-width:640px){.hero{padding:26px 20px 0}.kpi{grid-template-columns:1fr 1fr}.kpi div:nth-child(3){border-left:0;padding-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--line)}.kpi dd{font-size:30px}.f2{grid-template-columns:1fr}dialog{padding:22px 18px}.seg{overflow-x:auto;max-width:100%}.tabs{gap:22px}}
 </style>
 </head><body>
-<header class="hero"><div class="hero-in"><div class="hd"><div><div class="kick">스스로 학습하기</div><h1>관리자</h1></div><div class="me"><span id="who"></span><a href="profile.html?back=admin.html">내 정보</a><button id="out">로그아웃</button></div></div>
+<header class="hero"><div class="hero-in"><div class="hd"><div><div class="kick">여러 앱이 함께 쓰는 로그인</div><h1>관리자</h1></div><div class="me"><span id="who"></span><a href="profile.html?back=admin.html">내 정보</a><button id="out">로그아웃</button></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-t="s" aria-selected="true">이용 통계</button><button role="tab" data-t="u" aria-selected="false">사용자</button><button role="tab" data-t="m" aria-selected="false">명단</button><button role="tab" data-t="r" aria-selected="false">초기화 요청<span id="rq"></span></button></div></div></header>
 <main class="page">
 <div id="demo" class="draft" style="display:none">체험 모드입니다. 명단, 기록, IP는 모두 지어낸 값이고 이 브라우저에만 저장됩니다.</div>
-<div class="bar" id="flt"><span class="seg" id="pre"></span><input class="in" type="date" id="from" aria-label="시작일"> ~ <input class="in" type="date" id="to" aria-label="종료일"></div>
+<div class="bar" id="flt"><select class="in" id="app" aria-label="앱"></select><span class="seg" id="pre"></span><input class="in" type="date" id="from" aria-label="시작일"> ~ <input class="in" type="date" id="to" aria-label="종료일"></div>
 <section class="panel on" id="P-s">
   <p class="note" id="scope"></p>
   <dl class="kpi" id="kpi"></dl>
   <div class="sec"><header><h2>기간별 추이</h2><div class="bar" style="margin:0"><span class="seg" id="mea"></span><span class="seg" id="unit"></span><button class="btn sec sm" id="tv">표로 보기</button><button class="btn sec sm" id="csvd">CSV 내려받기</button></div></header><div id="trend"></div></div>
+  <div class="sec"><header><h2>앱별 이용</h2></header><div id="apps"></div></div>
   <div class="two"><div class="sec"><header><h2>요일별 하루 평균 방문</h2></header><div id="week"></div></div><div class="sec"><header><h2>시간대별 방문</h2></header><div id="hour"></div></div></div>
   <div class="sec"><header><h2 id="mapt">접속 지역</h2><button class="btn sec sm" id="mapb">전국 보기</button></header><div class="map"><div><div id="map"></div><div class="lg" id="lg"></div></div><div><div id="loc"></div></div></div><p class="note" style="margin-top:12px" id="mapn"></p></div>
   <div class="two"><div class="sec"><header><h2>소속별 이용률</h2><span class="seg" id="org"></span></header><div id="orgv"></div></div><div class="sec"><header><h2>접속 기기</h2></header><div id="dev"></div></div></div>
@@ -80,7 +81,7 @@ var A=window.AUTH,S=A.session(),$=function(i){return document.getElementById(i);
 if(!S||!S.consent){location.replace('login.html?next='+encodeURIComponent(location.href));return;}
 if(S.role!=='admin'){document.body.innerHTML='<header class="hero" style="padding-bottom:30px"><div class="hero-in"><h1>관리자만 볼 수 있습니다</h1></div></header><main class="page"><a class="btn" href="'+A.config.home+'">학습 화면으로</a></main>';return;}
 var B=A.backend(),D,R,mem={},today=STATS.day(new Date().toISOString());
-var ST={pre:'30',from:STATS.add(today,-29),to:today,unit:'day',mea:'visitors',tbl:false,org:'region',sd:null};
+var ST={pre:'30',from:STATS.add(today,-29),to:today,unit:'day',mea:'visitors',tbl:false,org:'region',sd:null,app:''};
 var PAGES={'index.html':'메인','farmer-guide.html':'농부의 마음으로 고객을 짓다','sales-guide.html':'특약나열식 제안의 문제점','receipt-guide.html':'상담 1일차: 의료비 영수증','priority-guide.html':'상담 2일차: 중증질환과 보험','bias-guide.html':'고객이 범하는 인지적 오류','lung-cancer-guide.html':'폐암 가이드','breast-cancer-guide.html':'유방암 가이드','cancer-guide.html':'항암치료 가이드','corporate-guide.html':'법인컨설팅 가이드','test.html':'시험용 학습 페이지'};
 var MEA={visitors:['방문자','명'],visits:['방문','회'],cards:['카드 열람','회']},WD='일월화수목금토';
 function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -106,19 +107,28 @@ function rank(el,a,none){if(!a.length){el.innerHTML='<p class="empty">'+(none||'
   el.innerHTML='<table class="rk">'+a.map(function(x){return'<tr'+(x.tip?' data-tip="'+h(x.tip)+'"':'')+'><td class="t">'+(x.btn?'<button class="lnk" style="padding:0" data-sd="'+h(x.btn)+'">'+h(x.k)+'</button>':h(x.k))+(x.sub?'<small>'+h(x.sub)+'</small>':'')+'</td><td class="b"><i style="width:'+(mx?x.v/mx*100:0)+'%"></i></td><td class="n">'+h(x.n)+'</td></tr>';}).join('')+'</table>';}
 
 /* ── 통계 ── */
-function calc(){R=STATS.calc(D,ST.from,ST.to,ST.unit);var n=R.days;R.prev=STATS.calc(D,STATS.add(ST.from,-n),STATS.add(ST.from,-1),'month');draw();}
+/* 고른 기간과 바로 앞 기간만 서버에서 읽고, 이미 읽은 기간이면 다시 읽지 않는다 */
+var got=null,turn=0;
+function calc(){var n=STATS.span(ST.from,ST.to),a=STATS.add(ST.from,-n),b=ST.to,me=++turn;
+  if(D&&got&&got[0]<=a&&got[1]>=b){show();return Promise.resolve();}
+  $('scope').textContent='기록을 불러오는 중입니다.';
+  return B.data(a,b).then(function(x){if(me!==turn)return;D=x;got=[a,b];people();show();}).catch(function(e){if(me===turn)$('scope').textContent=e.userMsg||'기록을 불러오지 못했습니다.';fail(e);});}
+function show(){R=STATS.calc(D,ST.from,ST.to,ST.unit,ST.app);R.prev=STATS.calc(D,STATS.add(ST.from,-R.days),STATS.add(ST.from,-1),'month',ST.app);draw();}
+function appName(k){return A.appName(k);}
+function pageName(k){var i=String(k||'').indexOf('/');return i>0?appName(k.slice(0,i))+' · '+k.slice(i+1):PAGES[k]||k;}
 function cmp(a,b){if(!b)return'이전 기간 기록 없음';var d=a-b;return d===0?'이전 기간과 같음':'이전 기간보다 '+N(Math.abs(d))+(d>0?' 늘어남':' 줄어듦');}
 function draw(){
   var k=R.kpi,p=R.prev.kpi;
-  $('scope').textContent=ST.from+' ~ '+ST.to+' ('+R.days+'일). 관리자 계정은 뺐습니다.'+(R.noLearn?' 학습 기록에 동의하지 않은 '+R.noLearn+'명은 카드, 페이지, 지역 통계에 들어가지 않습니다.':'');
+  var au=R.app.reduce(function(s,x){return Math.max(s,x.visits);},0);rank($('apps'),R.app.map(function(x){return{k:appName(x.k),sub:'방문자 '+N(x.visitors)+'명, 카드 열람 '+N(x.cards)+'회',v:x.visits,max:au,n:N(x.visits)+'회'};}));
+  $('scope').textContent=(ST.app?appName(ST.app):'모든 앱')+' · '+ST.from+' ~ '+ST.to+' ('+R.days+'일). 관리자 계정은 뺐습니다. 방문은 앱마다 하루 첫 접속과 로그인을 셉니다.'+(R.noLearn?' 학습 기록에 동의하지 않은 '+R.noLearn+'명은 카드, 페이지, 지역 통계에 들어가지 않습니다.':'');
   $('kpi').innerHTML=[['방문자',N(k.visitors),'명',cmp(k.visitors,p.visitors)],['방문',N(k.visits),'회',cmp(k.visits,p.visits)],['카드 열람',N(k.cards),'회',cmp(k.cards,p.cards)],['이용률',Math.round(k.rate*100),'%','명단 '+N(k.total)+'명 중 '+N(k.used)+'명']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'<small>'+x[2]+'</small></dd><p>'+x[3]+'</p></div>';}).join('');
   trend();
   cols($('week'),[1,2,3,4,5,6,0].map(function(i){var v=R.week[i];return{x:WD[i],v:v,lab:v.toFixed(1),tip:WD[i]+'요일 하루 평균 '+v.toFixed(1)+'회'};}),{s:1,val:1,max:7});
   cols($('hour'),R.hours.map(function(v,i){return{x:i+'시',v:v,tip:i+'시~'+(i+1)+'시 '+N(v)+'회'};}),{s:1,max:8});
   org();
   var dv=R.device.reduce(function(s,x){return s+x.n;},0);rank($('dev'),R.device.map(function(x){return{k:x.k,v:x.n,n:pct(x.n/dv),tip:x.k+' '+N(x.n)+'회'};}));
-  rank($('card'),R.card.slice(0,10).map(function(x){return{k:x.title,sub:PAGES[x.page]||x.page,v:x.n,n:N(x.n)+'회'};}));
-  rank($('page'),R.page.slice(0,10).map(function(x){return{k:PAGES[x.k]||x.k,v:x.n,n:N(x.n)+'회'};}));
+  rank($('card'),R.card.slice(0,10).map(function(x){return{k:x.title,sub:pageName(x.page),v:x.n,n:N(x.n)+'회'};}));
+  rank($('page'),R.page.slice(0,10).map(function(x){return{k:pageName(x.k),v:x.n,n:N(x.n)+'회'};}));
   map();users();}
 function lab(b){return ST.unit==='month'?+b.slice(5)+'월':+b.slice(5,7)+'.'+ +b.slice(8);}
 function trend(){var m=MEA[ST.mea];$('tv').textContent=ST.tbl?'그래프로 보기':'표로 보기';
@@ -148,8 +158,8 @@ function users(){var q=$('uq').value.trim().toLowerCase(),l=R.users.filter(funct
 function detail(id){var m=mem[id],u=R.users.filter(function(x){return x.emp_id===id;})[0]||{visits:0,cards:0},lim=STATS.add(today,-89);
   var v=D.visits.filter(function(x){return x.emp_id===id;}).sort(function(a,b){return a.at<b.at?1:-1;}),a=D.activity.filter(function(x){return x.emp_id===id&&x.kind!=='page';}).sort(function(x,y){return x.at<y.at?1:-1;});
   open('<h2>'+h(m.name)+'</h2><p>'+h([m.region,m.team,m.branch].filter(Boolean).join(' / '))+'</p><p class="note">사번 '+h(id)+' · 팀코드 '+h(m.team_code||'없음')+' · '+h(m.month||'-')+'차월 · 선택한 기간에 방문 '+N(u.visits)+'회, 카드 '+N(u.cards)+'회</p><h3>접속 기록</h3><div class="tw" style="max-height:280px"><table class="tb"><tr><th>일시</th><th>IP</th><th>추정 지역</th><th>기기</th></tr>'+
-  v.slice(0,100).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td>'+(STATS.day(x.at)>=lim?h(x.ip):'기간이 지나 지움')+'</td><td>'+(x.sd?h(x.sd+' '+x.sgg):m.learn?'알 수 없음':'미동의')+'</td><td>'+h(x.device)+'</td></tr>';}).join('')+'</table>'+(v.length?'':'<p class="empty">접속 기록이 없습니다.</p>')+'</div><p class="note" style="margin-top:8px">최근 100건까지 보여 줍니다. IP는 90일이 지나면 지웁니다. 추정 지역은 실제 위치와 다를 수 있습니다.</p><h3>최근 학습한 카드</h3>'+
-  (m.learn?'<div class="tw" style="max-height:240px"><table class="tb"><tr><th>일시</th><th>카드</th><th>페이지</th></tr>'+a.slice(0,50).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td class="wrap">'+h(x.title)+'</td><td>'+h(PAGES[x.page]||x.page)+'</td></tr>';}).join('')+'</table>'+(a.length?'':'<p class="empty">학습한 카드가 없습니다.</p>')+'</div>':'<p>학습 기록에 동의하지 않아 기록이 없습니다.</p>')+'<div class="act"><button class="btn sec" data-close>닫기</button></div>');}
+  v.slice(0,100).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td>'+(STATS.day(x.at)>=lim?h(x.ip):'기간이 지나 지움')+'</td><td>'+(x.sd?h(x.sd+' '+x.sgg):m.learn?'알 수 없음':'미동의')+'</td><td>'+h(x.device)+'</td></tr>';}).join('')+'</table>'+(v.length?'':'<p class="empty">접속 기록이 없습니다.</p>')+'</div><p class="note" style="margin-top:8px">화면에 불러온 기간에서 최근 100건까지 보여 줍니다. IP는 90일이 지나면 지웁니다. 추정 지역은 실제 위치와 다를 수 있습니다.</p><h3>최근 학습한 카드</h3>'+
+  (m.learn?'<div class="tw" style="max-height:240px"><table class="tb"><tr><th>일시</th><th>카드</th><th>페이지</th></tr>'+a.slice(0,50).map(function(x){return'<tr><td>'+dt(x.at)+'</td><td class="wrap">'+h(x.title)+'</td><td>'+h(pageName(x.page))+'</td></tr>';}).join('')+'</table>'+(a.length?'':'<p class="empty">학습한 카드가 없습니다.</p>')+'</div>':'<p>학습 기록에 동의하지 않아 기록이 없습니다.</p>')+'<div class="act"><button class="btn sec" data-close>닫기</button></div>');}
 $('ut').onclick=function(e){var u=e.target.dataset.u;if(u&&mem[u])detail(u);};$('uq').oninput=users;
 
 /* ── 명단 ── */
@@ -161,9 +171,9 @@ function roster(){var q=$('mq').value.trim().toLowerCase(),r=$('mr').value,s=$('
 function fillR(){var v=$('mr').value,o={};D.members.forEach(function(m){if(m.region)o[m.region]=1;});$('mr').innerHTML='<option value="">모든 지역단</option>'+Object.keys(o).sort().map(function(x){return'<option>'+h(x)+'</option>';}).join('');$('mr').value=v;}
 $('mq').oninput=$('mr').onchange=$('ms').onchange=roster;
 $('mt').onclick=function(e){var id=e.target.dataset.e;if(!id)return;var m=mem[id];
-  open('<h2>'+h(m.name)+' 관리</h2><p class="note" style="margin-bottom:16px">사번 '+h(id)+' · '+stat(m)[1]+'</p><form><div class="f2">'+ROSTER.FIELDS.filter(function(f){return f[0]!=='emp_id';}).map(function(f){return'<label class="fld"><span>'+f[1]+'</span><input data-f="'+f[0]+'" value="'+h(m[f[0]])+'"></label>';}).join('')+'</div><label class="fld"><span>휴대폰 번호 뒤 4자리 바꾸기</span><input id="n4" inputmode="numeric" maxlength="4" autocomplete="off"><small>번호가 바뀐 경우에만 입력하세요. 저장된 값은 볼 수 없습니다.</small></label><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><h3>계정</h3><div class="act" style="margin-top:0"><button class="btn sec sm" id="rs"'+(m.active?'':' disabled')+'>비밀번호 초기화</button><button class="btn sec sm" id="bk">'+(m.blocked?'로그인 다시 허용':'로그인 막기')+'</button></div>','nar');
+  open('<h2>'+h(m.name)+' 관리</h2><p class="note" style="margin-bottom:16px">사번 '+h(id)+' · '+stat(m)[1]+'</p><form><div class="f2">'+ROSTER.FIELDS.filter(function(f){return f[0]!=='emp_id';}).map(function(f){return'<label class="fld"><span>'+f[1]+'</span><input data-f="'+f[0]+'" value="'+h(m[f[0]])+'"></label>';}).join('')+'</div><label class="fld"><span>휴대폰 번호 뒤 4자리 바꾸기</span><input id="n4" inputmode="numeric" maxlength="4" autocomplete="off"><small>번호가 바뀐 경우에만 입력하세요. 저장된 값은 볼 수 없습니다.</small></label><div class="act"><button class="btn" type="submit">저장</button><button class="btn sec" type="button" data-close>닫기</button></div></form><h3>계정</h3><div class="act" style="margin-top:0"><button class="btn sec sm" id="rs">'+(m.active?'비밀번호 초기화':'잠금 풀기')+'</button><button class="btn sec sm" id="bk">'+(m.blocked?'로그인 다시 허용':'로그인 막기')+'</button></div>','nar');
   var dl=$('dlg');dl.querySelector('form').onsubmit=function(x){x.preventDefault();var p={};dl.querySelectorAll('[data-f]').forEach(function(i){p[i.dataset.f]=i.value;});var l4=$('n4').value;if(!p.name.trim()){toast('성명을 입력해 주세요.');return;}if(l4&&!/^\d{4}$/.test(l4)){toast('뒤 4자리를 숫자로 입력해 주세요.');return;}if(l4)p.last4=l4;run(B.updateMember(id,p),'저장했습니다.');};
-  $('rs').onclick=function(){if(confirm(m.name+'님의 비밀번호를 초기화할까요? 본인이 ‘처음 로그인’에서 다시 만들어야 합니다.'))run(B.resetMember(id),'초기화했습니다.');};
+  $('rs').onclick=function(){if(!m.active)run(B.resetMember(id),'잠금을 풀었습니다.');else if(confirm(m.name+'님의 비밀번호를 초기화할까요? 본인이 ‘처음 로그인’에서 다시 만들어야 합니다.'))run(B.resetMember(id),'초기화했습니다.');};
   $('bk').onclick=function(){if(m.blocked||confirm(m.name+'님의 로그인을 막을까요?'))run(B.setBlocked(id,!m.blocked),m.blocked?'로그인을 허용했습니다.':'로그인을 막았습니다.');};};
 function run(p,ok){return p.then(function(){$('dlg').close();toast(ok);return reload();}).catch(fail);}
 /* 명단 올리기: 파일은 이 브라우저 안에서만 읽고, 필요한 항목만 꺼낸다 */
@@ -189,15 +199,18 @@ $('rt').onclick=function(e){var a=e.target.dataset.ok,b=e.target.dataset.no;if(a
 /* ── 공통 ── */
 function open(html,cls){var d=$('dlg');d.className=cls||'';d.innerHTML=html;if(!d.open)d.showModal();d.scrollTop=0;}
 $('dlg').onclick=function(e){if(e.target===this||e.target.closest('[data-close]'))this.close();};
-function reload(){return B.data().then(function(x){D=x;mem={};D.members.forEach(function(m){mem[m.emp_id]=m;});fillR();roster();calc();return reqs();}).catch(fail);}
+function people(){mem={};D.members.forEach(function(m){mem[m.emp_id]=m;});fillR();roster();}
+/* 명단을 고친 뒤에는 명단만 다시 읽는다 */
+function reload(){return(D?B.members().then(function(l){D.members=l;people();return calc();}):calc()).then(function(){return D&&reqs();}).catch(fail);}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){document.querySelectorAll('[data-t]').forEach(function(x){x.setAttribute('aria-selected',x===b);});['s','u','m','r'].forEach(function(t){$('P-'+t).classList.toggle('on',t===b.dataset.t);});$('flt').style.display=/[su]/.test(b.dataset.t)?'':'none';};});
 function dates(){$('from').value=ST.from;$('to').value=ST.to;$('from').max=$('to').max=today;}
+$('app').innerHTML='<option value="">모든 앱</option>'+Object.keys(A.config.apps||{}).map(function(k){return'<option value="'+h(k)+'">'+h(A.config.apps[k])+'</option>';}).join('');$('app').onchange=function(){ST.app=this.value;calc();};
 seg('pre',[['1','오늘'],['7','7일'],['30','30일'],['90','90일'],['365','1년']],'pre',function(v){ST.to=today;ST.from=STATS.add(today,1-v);ST.unit=v>90?'month':v>30?'week':'day';segU();dates();calc();});
 function segU(){seg('unit',[['day','일'],['week','주'],['month','월']],'unit',calc);}segU();
 seg('mea',Object.keys(MEA).map(function(k){return[k,MEA[k][0]];}),'mea',trend);seg('org',[['region','지역단'],['team','지원교육팀']],'org',org);
 $('from').onchange=$('to').onchange=function(){var a=$('from').value,b=$('to').value;if(!a||!b)return;if(a>b||STATS.span(a,b)>400){toast(a>b?'시작일이 종료일보다 늦습니다.':'최대 400일까지 볼 수 있습니다.');dates();return;}ST.from=a;ST.to=b;ST.pre='';$('pre').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',false);});calc();};
 $('tv').onclick=function(){ST.tbl=!ST.tbl;trend();};
-$('csvd').onclick=function(){csv([['기간','방문자','방문','카드 열람']].concat(R.series.map(function(s){return[s.k,s.visitors,s.visits,s.cards];})),'이용통계_'+ST.from+'_'+ST.to+'.csv');};
+$('csvd').onclick=function(){csv([['기간','방문자','방문','카드 열람']].concat(R.series.map(function(s){return[s.k,s.visitors,s.visits,s.cards];})),'이용통계_'+ST.from+'_'+ST.to+(ST.app?'_'+ST.app:'')+'.csv');};
 $('csvu').onclick=function(){csv([['사번','성명','지역단','지원교육팀','지점','방문','카드 열람','마지막 접속']].concat(R.users.map(function(u){var m=mem[u.emp_id]||{};return[u.emp_id,m.name,m.region,m.team,m.branch,u.visits,m.learn?u.cards:'미동의',dt(u.last)];})),'사용자별_'+ST.from+'_'+ST.to+'.csv');};
 $('out').onclick=function(){A.logout().then(function(){location.href='login.html';});};
 $('who').textContent=S.name;$('demo').style.display=A.config.mode==='demo'?'':'none';dates();

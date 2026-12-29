@@ -7,7 +7,7 @@
 <script src="auth-config.js"></script>
 <script src="privacy-text.js"></script>
 <script src="demo-data.js"></script>
-<script src="auth-core.js"></script>
+<script src="server-backend.js"></script><script src="auth-core.js"></script>
 </head><body>
 <header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>내 정보</h1><p id="who"></p></div></header>
 <main class="page">
@@ -24,10 +24,11 @@
 if(!s||!s.consent){location.replace('login.html?next='+encodeURIComponent(location.href));return;}
 var b=new URLSearchParams(location.search).get('back'),home=s.role==='admin'?'admin.html':A.config.home;
 try{var u=new URL(b||home,location.href);$('back').href=u.protocol===location.protocol&&u.host===location.host?u.href:home;}catch(e){$('back').href=home;}
+A.app(new URLSearchParams(location.search).get('app'));document.querySelector('.kick').textContent=A.appName();
 function msg(i,t,k){$(i).className='msg show '+(k||'');$(i).textContent=t;}
 A.me().then(function(m){if(!m){A.clearSession();location.replace('login.html?why=expired');return;}
 $('who').textContent=m.name+' · 사번 '+m.emp_id;$('lr').checked=!!m.learn;
-[['지역단',m.region],['지원교육팀',m.team],['지점',m.branch],['팀코드',m.team_code],['차월',m.month]].forEach(function(r){var t=$('org').insertRow(),h=document.createElement('th');h.textContent=r[0];t.appendChild(h);t.insertCell().textContent=r[1]||'없음';});});
+[['지역단',m.region],['지원교육팀',m.team],['지점',m.branch],['팀코드',m.team_code],['차월',m.month]].forEach(function(r){var t=$('org').insertRow(),h=document.createElement('th');h.textContent=r[0];t.appendChild(h);t.insertCell().textContent=r[1]||'없음';});}).catch(function(e){msg('m1',e.userMsg||'정보를 불러오지 못했습니다.');});
 $('lr').onchange=function(){var c=this,on=c.checked;if(!on&&!confirm('지금까지 모은 내 학습 기록과 접속 지역을 지우고 기록을 멈출까요?')){c.checked=true;return;}
 A.setLearn(on).then(function(){msg('m1',on?'동의했습니다. 지금부터 학습 기록을 남깁니다.':'동의를 거두고 기록을 지웠습니다.','ok');}).catch(function(e){c.checked=!on;msg('m1',e.userMsg||'저장하지 못했습니다.');});};
 $('f').onsubmit=function(e){e.preventDefault();if($('p1').value!==$('p2').value){msg('m2','두 비밀번호가 다릅니다.');return;}

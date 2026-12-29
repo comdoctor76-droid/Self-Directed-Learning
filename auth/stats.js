@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    stats.js — 이용 통계 계산 (화면과 무관한 순수 계산, node 시험 가능)
-   입력: members, visits[{emp_id,at,device,sd,sgg}], activity[{emp_id,at,kind,page,title}], from/to = 'YYYY-MM-DD'(한국 날짜)
+   입력: members, visits[{emp_id,at,device,sd,sgg,app}], activity[{emp_id,at,kind,page,title,app}], from/to = 'YYYY-MM-DD'(한국 날짜)
    · 방문 = 로그인했거나 그날 처음 들어온 기록 1건. 관리자 계정은 모든 통계에서 뺀다.
    ═══════════════════════════════════════════════════════════════ */
 (function (root) {
@@ -19,11 +19,17 @@
   function top(o) { return Object.keys(o).map(function (x) { return { k: x, n: o[x] }; }).sort(function (a, b) { return b.n - a.n || (a.k < b.k ? -1 : 1); }); }
   function size(o) { return Object.keys(o).length; }
 
-  function calc(D, from, to, unit) {
+  function appOf(x) { return x.app || 'self-learning'; }
+  /* only: 앱 하나만 볼 때 그 앱 이름. 앱별 표(app)는 언제나 전체 앱을 센다 */
+  function calc(D, from, to, unit, only) {
     var admin = {}, mem = {};
     D.members.forEach(function (m) { if (m.role === 'admin') admin[m.emp_id] = 1; else mem[m.emp_id] = m; });
     function pick(list) { return list.filter(function (x) { if (admin[x.emp_id]) return false; var d = day(x.at); return d >= from && d <= to; }); }
-    var V = pick(D.visits), A = pick(D.activity);
+    var V = pick(D.visits), A = pick(D.activity), apps = {};
+    function ap(x) { var p = appOf(x); return apps[p] || (apps[p] = { k: p, visits: 0, users: {}, cards: 0 }); }
+    V.forEach(function (v) { var p = ap(v); p.visits++; p.users[v.emp_id] = 1; });
+    A.forEach(function (x) { if (x.kind === 'card') ap(x).cards++; });
+    if (only) { V = V.filter(function (x) { return appOf(x) === only; }); A = A.filter(function (x) { return appOf(x) === only; }); }
     var users = {}, series = {}, hours = [], week = [], dev = {}, card = {}, page = {}, sd = {}, sgg = {}, noloc = 0, i;
     for (i = 0; i < 24; i++) hours.push(0);
     for (i = 0; i < 7; i++) week.push({ n: 0, days: 0 });
@@ -59,6 +65,7 @@
       kpi: { visitors: ul.filter(function (x) { return x.visits; }).length, visits: V.length, cards: ul.reduce(function (s, x) { return s + x.cards; }, 0), total: active.length, used: used, rate: active.length ? used / active.length : 0 },
       series: Object.keys(series).sort().map(function (b) { var s = series[b]; return { k: b, visits: s.visits, visitors: size(s.users), cards: s.cards }; }),
       hours: hours, week: week.map(function (w) { return w.days ? w.n / w.days : 0; }),
+      app: Object.keys(apps).map(function (p) { var x = apps[p]; return { k: p, visits: x.visits, visitors: size(x.users), cards: x.cards }; }).sort(function (a, b) { return b.visits - a.visits || (a.k < b.k ? -1 : 1); }),
       device: top(dev), card: top(card).map(function (x) { var p = x.k.split('\u0001'); return { title: p[0], page: p[1], n: x.n }; }), page: top(page),
       region: org('region'), team: org('team'), sd: loc(sd), sgg: loc(sgg), noloc: noloc, users: ul,
       noLearn: active.filter(function (id) { return mem[id].consent_at && !mem[id].learn; }).length

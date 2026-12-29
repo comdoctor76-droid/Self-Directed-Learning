@@ -197,6 +197,7 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     /* ── 관리자 ── */
     async data(token, a) {
       await admin(token);
+      if (a.members) return { members: (await store.list('members')).map(pub) };     /* 명단만 다시 읽기 */
       if (!isDay(a.from) || !isDay(a.to)) throw err('bad', '기간을 확인해 주세요.');
       const [members, days] = await Promise.all([store.list('members'), store.list('days', { field: 'day', from: a.from, to: a.to })]);
       const flat = k => [].concat(...days.map(d => d[k].map(x => Object.assign({ emp_id: d.emp_id }, x))));

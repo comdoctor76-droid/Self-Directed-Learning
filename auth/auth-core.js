@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (window.AUTH) return;
-  var C = window.AUTH_CONFIG || {}, SESS_KEY = 'sdl_auth_session', HOUR = 3600000;
+  var C = window.AUTH_CONFIG || {}, SESS_KEY = 'sdl_auth_session', APP = 'self-learning', HOUR = 3600000;
   var LOCK_N = 5, LOCK_MS = 15 * 60000;
 
   function normId(id) { return String(id || '').trim().toLowerCase(); }
@@ -39,13 +39,14 @@
   }
   function put(s) { try { localStorage.setItem(SESS_KEY, JSON.stringify(s)); } catch (_) {} return s; }
   function sessOf(m, s) {
-    return put({ emp: m.emp_id, name: m.name, role: m.role, learn: !!m.learn, consent: m.consent_ver === ver(), visitDay: s && s.visitDay, exp: s ? s.exp : Date.now() + (C.sessionHours || 24) * HOUR });
+    return put({ emp: m.emp_id, name: m.name, role: m.role, learn: !!m.learn, consent: m.consent_ver === ver(), visits: (s && s.visits) || {}, token: m.token || (s && s.token) || null, exp: m.exp || (s ? s.exp : Date.now() + (C.sessionHours || 24) * HOUR) });
   }
   function clearSess() { try { localStorage.removeItem(SESS_KEY); } catch (_) {} }
 
   /* ═══ DemoBackend ═══ */
+  var DEMO_ADMIN = 'z99999';
   function DemoBackend() {
-    var KEY = 'sdl_auth_demo_v2', ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
+    var KEY = 'sdl_auth_demo_v3', ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
     var BAD_FIRST = '입력한 정보가 등록된 명단과 맞지 않습니다. 사번과 휴대폰 뒤 4자리를 확인해 주세요.';
     var BAD_PW = '사번 또는 비밀번호가 맞지 않습니다. 처음이시면 아래 ‘처음 로그인’을 눌러 주세요.';
     function kstToday() { return new Date(Date.now() + 9 * HOUR).toISOString().slice(0, 10); }
@@ -59,8 +60,8 @@
         d.members[m.emp_id] = { emp_id: m.emp_id, name: m.name, region: m.region, team: m.team, branch: m.branch, team_code: m.team_code, month: m.month, role: 'member', active: !!m.active, blocked: false, learn: !!m.learn, consent_at: m.consent_at || null, consent_ver: m.consent_at ? ver() : '' };
         d.cred[m.emp_id] = { l4: await sha256(d.salt + m.emp_id + ':' + m.last4) };
       }
-      var a = normId(C.adminId);
-      d.members[a] = { emp_id: a, name: C.adminName || '관리자', region: '', team: '', branch: '', team_code: '', month: '', role: 'admin', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
+      var a = DEMO_ADMIN;
+      d.members[a] = { emp_id: a, name: '시험관리자', region: '', team: '', branch: '', team_code: '', month: '', role: 'admin', active: false, blocked: false, learn: false, consent_at: null, consent_ver: '' };
       d.cred[a] = { l4: await sha256(d.salt + a + ':0000') };
       save(d); return d;
     }
@@ -74,7 +75,7 @@
     }
     function addVisit(d, id) {
       var m = d.members[id];   /* 체험 모드의 IP와 지역은 예시 값. 운영에서는 서버가 직접 확인한다 */
-      d.visits.push({ emp_id: id, at: now(), device: device(), ip: '192.0.2.1', sd: m.learn ? '전남광주' : '', sgg: m.learn ? '서구' : '' });
+      d.visits.push({ emp_id: id, at: now(), device: device(), ip: '192.0.2.1', sd: m.learn ? '전남광주' : '', sgg: m.learn ? '서구' : '', app: APP });
     }
     function wipe(d, id) { d.members[id].active = false; delete d.cred[id].pw; delete d.fail['p' + id]; delete d.fail['f' + id]; delete d.req[id]; }
     return {
@@ -115,9 +116,10 @@
       /* 등록 여부를 알려 주지 않도록 결과는 항상 같다 */
       requestReset: async function (id, name) { var d = await load(); if (!d.req[id]) { d.req[id] = { emp_id: id, name: String(name).trim().slice(0, 40), at: now() }; save(d); } },
       visit: async function () { var d = await load(), id = meId(); if (d.members[id]) { addVisit(d, id); save(d); } },
-      log: async function (ev) { var d = await load(), id = meId(), m = d.members[id]; if (!m || !m.learn) return; d.activity.push({ emp_id: id, at: now(), kind: ev.kind, page: ev.page, title: ev.title }); save(d); },
+      log: async function (ev) { var d = await load(), id = meId(), m = d.members[id]; if (!m || !m.learn) return; d.activity.push({ emp_id: id, at: now(), kind: ev.kind, page: ev.page, title: ev.title, app: APP }); save(d); },
       /* 관리자 */
       data: async function () { var d = await admin(); return { members: Object.keys(d.members).map(function (k) { return d.members[k]; }), visits: d.visits, activity: d.activity }; },
+      members: async function () { return (await this.data()).members; },
       listRequests: async function () { var d = await admin(); return Object.keys(d.req).map(function (k) { return d.req[k]; }); },
       dropRequest: async function (id) { var d = await admin(); delete d.req[id]; save(d); },
       importRoster: async function (rows, block) {
@@ -140,19 +142,26 @@
       setBlocked: async function (id, on) { var d = await admin(), m = d.members[id]; if (m.role === 'admin') throw err('관리자 계정은 막을 수 없습니다.'); m.blocked = !!on; save(d); },
       resetMember: async function (id) { var d = await admin(); if (!d.members[id]) throw err('등록되지 않은 사번입니다.'); if (d.members[id].role === 'admin') throw err('관리자 비밀번호는 ‘내 정보’에서 바꿔 주세요.'); wipe(d, id); save(d); },
       /* 체험 전용 */
-      demoAdmin: async function () { var d = await load(), a = d.members[normId(C.adminId)]; a.active = true; a.learn = false; a.consent_ver = ver(); a.consent_at = a.consent_at || now(); save(d); return a; },
+      demoAdmin: async function () { var d = await load(), a = d.members[DEMO_ADMIN]; a.active = true; a.learn = false; a.consent_ver = ver(); a.consent_at = a.consent_at || now(); save(d); return a; },
       demoReset: function () { localStorage.removeItem(KEY); clearSess(); }
     };
   }
 
   var backend = null;
   function B() {
-    if (!backend) { if (C.mode !== 'demo') throw err('운영 서버가 아직 준비되지 않았습니다.'); backend = DemoBackend(); }
+    if (!backend) { 
+      if (C.mode === 'demo') backend = DemoBackend();
+      else if (C.api && window.SERVER_BACKEND) backend = window.SERVER_BACKEND(C, { session: readSess, clear: clearSess, ver: ver, device: device, app: function () { return APP; } });
+      else throw err('운영 서버가 아직 준비되지 않았습니다.');
+    }
     return backend;
   }
   function need(id) { if (!validId(id)) throw err('사번은 영문·숫자 6자리입니다.'); return normId(id); }
 
   window.AUTH = {
+    demoAdminId: DEMO_ADMIN,
+    app: function (x) { if (/^[a-z0-9-]{1,40}$/.test(x || '')) APP = x; return APP; },
+    appName: function (x) { return (C.apps || {})[x || APP] || (x || '학습 앱'); },
     config: C, normId: normId, validId: validId, pwRule: pwRule, session: readSess, clearSession: clearSess, backend: B,
     verifyFirst: async function (id, l4) { id = need(id); if (!/^\d{4}$/.test(l4)) throw err('휴대폰 번호 뒤 4자리를 숫자로 입력해 주세요.'); return B().verifyFirst(id, l4); },
     activate: async function (t, pw, learn) { var s = sessOf(await B().activate(t, pw, learn)); await this.visit(true); return s; },
@@ -165,10 +174,11 @@
     refresh: async function () { var m = await B().me(); if (!m) { clearSess(); return null; } return sessOf(m, readSess()); },
     requestReset: async function (id, name) { id = need(id); if (!String(name || '').trim()) throw err('성명을 입력해 주세요.'); return B().requestReset(id, name); },
     log: function (ev) { var s = readSess(); if (s && s.learn) B().log(ev).catch(function () {}); },
-    /* 하루에 한 번만 방문으로 남긴다 (로그인한 날은 로그인 기록이 방문) */
+    /* 앱마다 하루에 한 번만 방문으로 남긴다 (로그인한 앱은 로그인 기록이 방문) */
     visit: async function (fresh) {
       var s = readSess(); if (!s) return; var d = new Date(Date.now() + 9 * HOUR).toISOString().slice(0, 10);
-      if (s.visitDay === d) return; s.visitDay = d; put(s); if (!fresh) await B().visit();
+      s.visits = s.visits || {};
+      if (s.visits[APP] === d) return; if (!fresh) await B().visit(); s = readSess(); if (!s) return; s.visits = s.visits || {}; s.visits[APP] = d; put(s);
     },
     demoAdmin: async function () { return sessOf(await B().demoAdmin()); }
   };

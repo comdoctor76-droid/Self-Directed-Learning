@@ -42,3 +42,13 @@ t('지도: 16개 시·도, 데모 지역 이름이 모두 지도에 있다', () 
   a.equal(Object.keys(M.sd).length, 16);
   for (const v of require('../../auth/demo-data.js').make('2027-01-05').visits) if (v.sd) a.ok(M.sgg[v.sd][v.sgg], v.sd + v.sgg);
 });
+
+t('앱별 통계: 고르면 그 앱만, 안 고르면 전체, 앱 이름이 없는 옛 기록은 self-learning', () => {
+  const at = '2027-03-02T01:00:00Z', m = id => ({ emp_id: id, role: 'member' });
+  const D = { members: [m('z00079'), m('z00089')], visits: [{ emp_id: 'z00079', at }, { emp_id: 'z00079', at, app: 'demo-app' }, { emp_id: 'z00089', at, app: 'demo-app' }],
+    activity: [{ emp_id: 'z00079', at, kind: 'card', page: 'a', title: 't', app: 'demo-app' }] };
+  const all = S.calc(D, '2027-03-02', '2027-03-02', 'day'), one = S.calc(D, '2027-03-02', '2027-03-02', 'day', 'demo-app'), old = S.calc(D, '2027-03-02', '2027-03-02', 'day', 'self-learning');
+  a.equal(all.kpi.visits, 3); a.equal(one.kpi.visits, 2); a.equal(one.kpi.cards, 1); a.equal(old.kpi.visits, 1); a.equal(old.kpi.cards, 0);
+  const apps = [{ k: 'demo-app', visits: 2, visitors: 2, cards: 1 }, { k: 'self-learning', visits: 1, visitors: 1, cards: 0 }];
+  a.deepEqual(all.app, apps); a.deepEqual(one.app, apps);
+});
