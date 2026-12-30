@@ -2,6 +2,11 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>하이플래너 소득계산기</title>
+<!-- 바탕화면·홈 화면에 앱으로 설치 -->
+<link rel="manifest" href="income.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/income-180.png">
+<meta name="apple-mobile-web-app-title" content="소득계산기"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1A2744">
+<script>addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; }); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 <!-- 이 파일에는 계산 내용이 없다. 로그인한 사람에게만 서버가 화면을 보낸다 -->
 <script src="auth/auth-guard.js" data-app="income-sim"></script>
 <link rel="stylesheet" href="auth/auth.css">
