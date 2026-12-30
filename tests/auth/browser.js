@@ -68,6 +68,9 @@ if (ONLY !== 'server') {
     const top = async () => { await h1(p, '내 정보'); const b = p.locator('#top'); assert.ok((await b.boundingBox()).y < 300); await b.click(); await h1(p, '시험용 학습 페이지'); };
     await p.goto(p.auth + 'test.html'); await p.click('text=내 정보'); await top();
     await p.evaluate(() => { location.href = 'profile.html'; }); await top();
+    /* 관리자 화면을 거쳐 와도 소득계산기로 갈 수 있다 */
+    await p.goto(p.auth + 'login.html?why=expired'); await p.click('#d1'); await h1(p, '관리자');
+    for (const sel of ['header .me', '#apps-go']) { const a = p.locator(sel + ' a', { hasText: '소득계산기' }); assert.match(await a.getAttribute('href'), /\.\.\/income\.html$/); if (sel === 'header .me') await p.click('text=내 정보'); }
     assert.deepEqual(p.errors, []);
   });
   test('서버 끊김: 로그인 화면은 알리고, 이미 로그인한 사람은 계속 쓴다', async () => {

@@ -12,6 +12,7 @@
 <header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>내 정보</h1><p id="who"></p></div></header>
 <main class="page">
 <a class="btn sec full" id="top" href="#" style="display:block;text-align:center;text-decoration:none;margin-bottom:24px">← 돌아가기</a>
+<div id="apps-go"></div>
 <div class="agree" style="border:0;padding-top:0"><h2>소속</h2><table class="pt" id="org"></table><p class="hint" id="orgn">회사 명단에서 가져온 정보입니다. 다르면 관리자에게 알려 주세요.</p></div>
 <div class="agree"><h2>비밀번호 바꾸기</h2><div class="msg" id="m2" role="alert"></div><form id="f">
 <label class="fld"><span>지금 비밀번호</span><input id="p0" type="password" autocomplete="current-password"></label>
@@ -28,6 +29,7 @@ if(!s||!s.consent){location.replace('login.html?next='+encodeURIComponent(locati
 var b=new URLSearchParams(location.search).get('back')||(/\/auth\/(login|profile)\.html/.test(document.referrer)?'':document.referrer),home=s.role==='admin'?'admin.html':A.config.home;
 try{var u=new URL(b||home,location.href);$('back').href=u.protocol===location.protocol&&u.host===location.host?u.href:home;}catch(e){$('back').href=home;}
 $('top').href=$('back').href;
+Object.keys(A.config.links||{}).forEach(function(k){var x=document.createElement('a');x.className='btn full';x.style.cssText='display:block;text-align:center;text-decoration:none;margin:-10px 0 24px';x.href=A.config.links[k];x.textContent=A.appName(k)+' 열기';$('apps-go').appendChild(x);});
 A.app(new URLSearchParams(location.search).get('app'));document.querySelector('.kick').textContent=A.appName();
 function msg(i,t,k){$(i).className='msg show '+(k||'');$(i).textContent=t;}
 A.me().then(function(m){if(!m){A.clearSession();location.replace('login.html?why=expired');return;}
