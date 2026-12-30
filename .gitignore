@@ -1,1 +1,9 @@
 .claude/settings.local.json
+
+# 설치 파일, 시험용 비밀값, 로그, 작업 폴더는 올리지 않는다
+node_modules/
+.secret.local
+.firebaserc
+*-debug.log
+test-results/
+.superpowers/
