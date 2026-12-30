@@ -73,6 +73,11 @@ if (ONLY !== 'server') {
     for (const sel of ['header .me', '#apps-go']) { const a = p.locator(sel + ' a', { hasText: '소득계산기' }); assert.match(await a.getAttribute('href'), /\.\.\/income\.html$/); if (sel === 'header .me') await p.click('text=내 정보'); }
     assert.deepEqual(p.errors, []);
   });
+  test('주소 없이 로그인한 사람은 소득계산기로 간다', async () => {
+    const p = await open(await site('demo'));
+    await p.goto(p.auth + 'login.html'); await first(p, 'z00079', '시험플래너07', 'study2027', true);
+    await p.waitForURL(x => !x.pathname.endsWith('login.html')); assert.match(p.url(), /\/Self-Directed-Learning\/income\.html$/);
+  });
   test('서버 끊김: 로그인 화면은 알리고, 이미 로그인한 사람은 계속 쓴다', async () => {
     const p = await open(await site('server', 'http://127.0.0.1:9/api'));
     await p.goto(p.auth + 'login.html'); await login(p, 'z00079', 'study2027');
