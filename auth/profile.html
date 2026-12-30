@@ -7,7 +7,7 @@
 <script src="auth-config.js"></script>
 <script src="privacy-text.js"></script>
 <script src="demo-data.js"></script>
-<script src="server-backend.js"></script><script src="auth-core.js"></script>
+<script src="server-backend.js"></script><script src="passkey.js"></script><script src="auth-core.js"></script>
 </head><body>
 <header class="hero"><div class="hero-in"><div class="kick">스스로 학습하기</div><h1>내 정보</h1><p id="who"></p></div></header>
 <main class="page">
@@ -16,6 +16,8 @@
 <label class="fld"><span>지금 비밀번호</span><input id="p0" type="password" autocomplete="current-password"></label>
 <label class="fld"><span>새 비밀번호</span><input id="p1" type="password" autocomplete="new-password"><small>8자 이상, 영문과 숫자를 함께 넣습니다.</small></label>
 <label class="fld"><span>한 번 더 입력</span><input id="p2" type="password" autocomplete="new-password"></label><button class="btn" type="submit">비밀번호 바꾸기</button></form></div>
+<div class="agree" id="pkbox" hidden><h2>지문·얼굴 인증</h2><p class="hint" id="pkn"></p><div class="msg" id="m3" role="alert"></div><form id="pkf">
+<label class="fld"><span>지금 비밀번호</span><input id="pkp" type="password" autocomplete="current-password"></label><button class="btn sec" type="submit">이 휴대폰 등록</button></form><p class="hint">비밀번호를 잊었을 때 관리자 없이 새로 만들 수 있습니다. 지문과 얼굴 정보는 휴대폰 밖으로 나가지 않습니다. 함께 쓰는 기기에서는 등록하지 마세요.</p></div>
 <div class="links"><a class="lnk" id="back" href="#">돌아가기</a><a class="lnk" href="privacy.html">개인정보 안내</a><button class="lnk" id="out">로그아웃</button></div>
 </main>
 <script>
@@ -30,6 +32,11 @@ $('who').textContent=m.name+' · '+(/^3\d{5}$/.test(m.emp_id)?'직원 · ':'')+'
 [['지역단',m.region],['지원교육팀',m.team],['지점',m.branch],['팀코드',m.team_code],['차월',m.month]].forEach(function(r){var t=$('org').insertRow(),h=document.createElement('th');h.textContent=r[0];t.appendChild(h);t.insertCell().textContent=r[1]||'없음';});}).catch(function(e){msg('m1',e.userMsg||'정보를 불러오지 못했습니다.');});
 $('f').onsubmit=function(e){e.preventDefault();if($('p1').value!==$('p2').value){msg('m2','두 비밀번호가 다릅니다.');return;}
 A.changePassword($('p0').value,$('p1').value).then(function(){$('f').reset();msg('m2','비밀번호를 바꿨습니다.','ok');}).catch(function(x){msg('m2',x.userMsg||'바꾸지 못했습니다.');});};
+var K=window.PASSKEY;
+function keys(){return K.count().then(function(n){$('pkn').textContent=n?'등록한 기기 '+n+'개':'아직 등록하지 않았습니다.';});}
+if(K.available()){$('pkbox').hidden=false;keys().catch(function(){});
+  $('pkf').onsubmit=function(e){e.preventDefault();$('m3').className='msg';
+  K.register($('pkp').value).then(function(){$('pkf').reset();msg('m3','등록했습니다.','ok');return keys();}).catch(function(x){msg('m3',x.userMsg||'등록하지 못했습니다.');});};}
 $('out').onclick=function(){A.logout().then(function(){location.href='login.html';});};
 })();
 </script>
