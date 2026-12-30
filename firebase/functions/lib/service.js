@@ -16,6 +16,7 @@ const LOCK_N = 5, LOCK_MS = 15 * MIN, FIRST_MAX = 15, IP_SHARDS = 10, IP_EACH = 
 const ACTS_MAX = 500, VISITS_MAX = 100, EVENTS_MAX = 100;
 const ORG = ['region', 'team', 'branch', 'team_code', 'month', 'name'];
 const SHOW = ['emp_id'].concat(ORG, ['role', 'active', 'blocked', 'learn', 'consent_at', 'consent_ver']);
+const CONTENT_MAX = 900 * 1024;      /* Firestore 문서 하나의 한도(1MiB)보다 조금 작게 */
 const DEVICES = ['태블릿', '아이폰', '안드로이드', 'Windows PC', 'Mac'], KINDS = ['page', 'card', 'image'];
 const MSG = {
   first: '입력한 정보가 맞지 않습니다. 사번, 성명, 첫 접속 코드를 확인해 주세요.',
@@ -145,7 +146,6 @@ function createService({ store, now, last4Key, setupCode, locate }) {
     const place = locate(ctx.ip) || {};
     await editDay(store, id, kstDay(now()), (d, m) => {
       if (d.visits.length >= VISITS_MAX) return false;
-      d.ip_day = d.day;                       /* 자동 삭제가 IP 있는 문서만 찾게 한다 */
       d.visits.push({ at: iso(), device: DEVICES.includes(a.device) ? a.device : '기타', ip: text(ctx.ip, 45), sd: m.learn ? place.sd || '' : '', sgg: m.learn ? place.sgg || '' : '', app: appOf(a.app) });
     });
   }
@@ -214,6 +214,12 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       const id = normId(a.id), name = text(a.name, 40); if (!name) throw err('bad', '성명을 입력해 주세요.');
       if (await store.get('members', id)) await store.tx(async t => { if (!await t.get('requests', id)) await t.set('requests', id, { emp_id: id, name, at: iso() }); });
       return null;
+    },
+    /* 공개 저장소에 둘 수 없는 앱 화면. 로그인한 사람에게만 본인 정보와 함께 보낸다 */
+    async content(token, a, ctx) {
+      const m = await need(token), x = await store.get('content', appOf(a.app));
+      if (!x) throw err('none', '아직 준비되지 않은 앱입니다. 담당자에게 문의해 주세요.');
+      return { html: x.html, me: { emp: m.emp_id, name: m.name, org: [m.region, m.branch].filter(Boolean).join(' '), ip: text(ctx.ip, 45) } };
     },
     async visit(token, a, ctx) { const m = await need(token); await addVisit(m.emp_id, a, ctx); return null; },
     async log(token, a) {
@@ -346,6 +352,13 @@ function createService({ store, now, last4Key, setupCode, locate }) {
       if (code.length < 8) throw err('bad', '첫 접속 코드는 8자 이상으로 정해 주세요.');
       await store.set('meta', 'firstcode', { hash: hashCode(code), at: iso() }); return null;
     },
+    async setContent(token, a) {
+      await admin(token);
+      if (typeof a.html !== 'string' || !/<\/html>\s*$/i.test(a.html)) throw err('bad', '화면 파일(.html)이 아닙니다.');
+      const size = Buffer.byteLength(a.html); if (size > CONTENT_MAX) throw err('bad', '파일이 너무 큽니다. 900KB 이하로 올려 주세요.');
+      await store.set('content', appOf(a.app), { html: a.html, label: text(a.label, 100), size, at: iso() }); return null;
+    },
+    async contentInfo(token, a) { await admin(token); const x = await store.get('content', appOf(a.app)); return x ? { label: x.label, size: x.size, at: x.at } : null; },
     async firstCodeInfo(token) { await admin(token); const x = await store.get('meta', 'firstcode'); return x ? { at: x.at } : null; },
     /* 처음 한 번. 관리자가 비밀번호를 잃으면 콘솔에서 meta/bootstrap 을 지우고 다시 한다 */
     async bootstrapAdmin(token, a, ctx) {

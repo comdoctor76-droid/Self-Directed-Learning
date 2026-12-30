@@ -37,9 +37,9 @@ async function signup(p, id, name, pw, learn) {
   await finish(p, pw, learn);
 }
 async function finish(p, pw, learn) {
-  await h1(p, '개인정보 수집'); for (const k of ['base', 'abroad'].concat(learn ? ['learn'] : [])) await p.check(`[data-k=${k}]`); await p.click('button[type=submit]');
+  await h1(p, '개인정보 수집'); for (const k of ['base', 'abroad', 'learn']) await p.check(`[data-k=${k}]`); await p.click('button[type=submit]');
   await h1(p, '비밀번호 만들기'); await p.fill('#p1', pw); await p.fill('#p2', pw); await p.click('button[type=submit]');
-  await h1(p, '시작하기 전에'); await p.click('#ok');
+  await h1(p, '시작하기 전에'); if (!p.stay) await p.click('#ok');
 }
 async function login(p, id, pw) { await h1(p, '로그인'); await p.fill('#id', id); await p.fill('#pw', pw); await p.click('button[type=submit]'); }
 const HEAD = ['지역단', '지원교육팀', '지점', '팀코드', '차월', '사번', '성명'].join('\t');
@@ -76,6 +76,24 @@ if (ONLY !== 'server') {
   });
 }
 if (ONLY !== 'demo') {
+  test('소득계산기: 링크로 열면 로그인하고, 서버가 보낸 화면이 본인 정보로 열린다', async () => {
+    const base = await site('server'), a = await open(base), u = await open(base), link = base + '/Self-Directed-Learning/income.html';
+    const file = v => ({ name: 'income.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html><body><h1>' + v + '</h1><p id="me"></p><script>var W=window.ME||{emp:"예시"};document.getElementById("me").textContent=[W.emp,W.name,W.org,W.ip].join("|")</' + 'script></body></html>') });
+    const up = async v => { await a.click('[data-t=m]'); await a.click('#sim'); await a.locator('dialog[open] #sf').waitFor(); await a.setInputFiles('#sf', file(v)); await a.click('#sg'); await a.locator('#toast', { hasText: '바꿨습니다' }).waitFor(); };
+    await serverReady(a);
+    await u.setExtraHTTPHeaders({ 'x-forwarded-for': '10.0.0.1, 203.0.113.7' });   /* 운영에서는 Google 이 맨 끝에 실제 주소를 붙인다 */
+    await u.goto(link); await h1(u, '로그인'); assert.equal(await u.textContent('#kick'), '하이플래너 소득계산기');
+    await first(u, 'z00079', '시험플래너07', 'study2027', false); await h1(u, '열지 못했습니다');
+    await a.click('[data-t=m]'); await a.click('#sim'); await a.setInputFiles('#sf', { name: 'x.html', mimeType: 'text/html', buffer: Buffer.from('<html></html>') }); await a.locator('#sv', { hasText: '소득계산기 파일이 아닙니다' }).waitFor(); await a.click('[data-close]');
+    await up('시험판 1'); await u.click('#r'); await h1(u, '시험판 1');
+    assert.match(await u.textContent('#me'), /^z00079\|시험플래너07\|시험1지역단 무등지점\|203\.0\.113\.7$/);
+    await up('시험판 2'); await u.reload(); await h1(u, '시험판 2');
+    await a.reload(); await a.locator('#kpi dd').first().waitFor(); await a.selectOption('#app', 'income-sim'); assert.equal((await a.locator('#kpi dd').allTextContents())[0], '1명');
+    await u.click('.auth-pill summary'); await u.click('.auth-pill button'); await h1(u, '로그인');
+    await login(u, 'z00079', 'study2027'); await h1(u, '시험판 2');
+    await a.click('[data-t=m]'); await a.click('[data-e=z00079]'); await a.click('#bk'); await a.locator('#toast', { hasText: '막았습니다' }).waitFor(); await u.reload(); await h1(u, '로그인');
+    for (const x of [a, u]) assert.deepEqual(x.errors, []);
+  });
   test('서버 모드: 관리자, 여러 앱, 차단과 초기화', async () => {
     const base = await site('server'), a = await open(base), u = await open(base), v = await open(base);
     await serverReady(a);
@@ -135,7 +153,7 @@ if (ONLY !== 'demo') {
     await serverReady(a);
     const cdp = await u.context().newCDPSession(u); await cdp.send('WebAuthn.enable');
     await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
-    await u.goto(u.auth + 'login.html'); await first(u, 'z00079', '시험플래너07', 'study2027', true);
+    await u.goto(u.auth + 'login.html'); u.stay = true; await first(u, 'z00079', '시험플래너07', 'study2027', true);   /* 안내 화면에서 등록한다 */
     await u.click('#pk'); await u.locator('.msg.ok', { hasText: '등록했습니다' }).waitFor(); await u.click('#ok'); await u.waitForURL(x => !x.pathname.endsWith('login.html'));
     await u.goto(u.auth + 'profile.html'); await u.locator('#pkn', { hasText: '등록한 기기 1개' }).waitFor(); await u.click('#out'); await h1(u, '로그인');
     await u.click('#f2'); await u.click('#pk'); await h1(u, '새 비밀번호 만들기'); assert.match(await u.textContent('#sub'), /z00079/);

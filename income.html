@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>하이플래너 소득계산기</title>
+<!-- 이 파일에는 계산 내용이 없다. 로그인한 사람에게만 서버가 화면을 보낸다 -->
+<script src="auth/auth-guard.js" data-app="income-sim"></script>
+<link rel="stylesheet" href="auth/auth.css">
+</head><body>
+<main class="page" style="padding-top:96px"><h1 id="t" style="font-size:24px;color:var(--ink)">소득계산기를 불러오는 중입니다</h1><p id="p" style="margin-top:10px">잠시만 기다려 주세요.</p><button class="btn" id="r" style="margin-top:20px" hidden>다시 시도</button></main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  $('r').onclick = function () { location.reload(); };
+  if (!AUTH_GUARD.ready) return;                       /* 로그인 화면으로 가는 중 */
+  var loaded = new Promise(function (ok) { document.readyState === 'complete' ? ok() : addEventListener('load', ok); });
+  function clean(x) { return String(x || '').replace(/[<>&"'\\]/g, ''); }
+  Promise.all([AUTH_GUARD.ready.then(function () { return AUTH.content(); }), loaded]).then(function (a) {
+    var me = {}, pill = document.querySelector('.auth-pill'); Object.keys(a[0].me).forEach(function (k) { me[k] = clean(a[0].me[k]); });
+    if (pill) pill.remove();                           /* 화면을 갈아 끼워도 단추가 살아 있게 먼저 떼어 둔다 */
+    window.ME = me;
+    document.open(); document.write(a[0].html); document.close();
+    if (!pill) return;
+    var st = document.createElement('style');
+    st.textContent = '.kick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.kick .ver{float:none}.auth-pill{position:relative;display:inline-block;margin:0 0 0 14px;padding:0;border:0;z-index:30;font-weight:600;color:#fff}.auth-pill summary{display:inline;font-size:14px;font-weight:600;color:#fff;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px}.auth-pill summary::before{display:none!important}.auth-pill summary::-webkit-details-marker{display:none}.auth-menu{position:absolute;right:0;top:28px;min-width:124px;background:#fff;color:#1A2744;border:1px solid #B9B0A5;border-radius:4px}.auth-menu a,.auth-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;font:600 14px/1.5 inherit;font-family:inherit;color:inherit;background:none;border:0;padding:11px 14px;text-decoration:none;cursor:pointer}.auth-menu>*+*{border-top:1px solid #E4DDD4}@media print{.auth-pill{display:none}}';
+    document.head.appendChild(st);
+    var menu = document.createElement('div'); menu.className = 'auth-menu';
+    [].slice.call(pill.children).forEach(function (x) { if (x.tagName !== 'SUMMARY') menu.appendChild(x); });
+    pill.appendChild(menu); (document.querySelector('.ver') || document.body).appendChild(pill);
+    document.addEventListener('click', function (e) { if (!pill.contains(e.target)) pill.open = false; });
+  }).catch(function (e) {
+    if (e && e.code === 'auth') { location.reload(); return; }
+    $('t').textContent = '소득계산기를 열지 못했습니다'; $('p').textContent = (e && e.userMsg) || '잠시 후 다시 시도해 주세요.'; $('r').hidden = false;
+  });
+})();
+</script>
+</body></html>

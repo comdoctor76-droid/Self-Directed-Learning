@@ -34,7 +34,7 @@ a{color:var(--ord)}
 .agree h2 em.op{color:var(--gray)}
 .pt{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
 .pt th{width:104px;text-align:left;vertical-align:top;font-weight:700;color:var(--ink);padding:7px 12px 7px 0}
-.pt td{vertical-align:top;padding:7px 0;white-space:pre-line}
+.pt td{overflow-wrap:anywhere;vertical-align:top;padding:7px 0;white-space:pre-line}
 .pt tr.key td{font-size:18px;font-weight:700;color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:16px;padding:12px 0 0;cursor:pointer;color:var(--ink)}
 .chk input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--ord)}

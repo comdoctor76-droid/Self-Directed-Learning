@@ -239,12 +239,12 @@ module.exports = function run(label, makeStore) {
     assert.ok((await visits()).every(v => v.ip === '192.0.2.7'));
     assert.equal((await w.store.list('sessions')).length, 1); assert.equal((await w.store.list('tickets')).length, 0);
     w.t = T0 + 91 * DAY; await cleanup(w.store, w.t); await relogin();
-    assert.ok((await visits()).length === 2 && (await visits()).every(v => v.ip === ''));
+    assert.deepEqual(await visits(), []);
     await w.call('setBlocked', w.admin, { id: 'z00089', on: true });
     w.t += 29 * DAY; await cleanup(w.store, w.t); assert.ok(await w.store.get('members', 'z00089'));
     w.t += 2 * DAY; await cleanup(w.store, w.t);
     assert.equal(await w.store.get('members', 'z00089'), null); assert.equal(await w.store.get('creds', 'z00089'), null);
-    w.t = T0 + 401 * DAY; await cleanup(w.store, w.t); await cleanup(w.store, w.t);
+    await cleanup(w.store, w.t);                                             /* 두 번 돌아도 합계가 바뀌지 않는다 */
     assert.equal(await w.store.get('days', '2027-03-02_' + ID), null);
     assert.deepEqual(await w.store.get('totals', '2027-03-02'), { day: '2027-03-02', visits: 2, visitors: 2, cards: 1, apps: { 'self-learning': 2 } });
     assert.ok(await w.store.get('members', ID));
@@ -291,7 +291,21 @@ module.exports = function run(label, makeStore) {
     const m = await w.call('me', w.admin);                                   /* 로그아웃되지 않는다 */
     assert.equal(m.region, '전남지역단'); assert.equal(m.role, 'admin'); assert.equal(m.name, '시험관리자'); assert.equal(m.blocked, false);
     assert.ok((await w.call('login', null, { id: ADMIN, pw: PW })).token);
-  });  const enroll = async (w, p, token) => { const { challenge } = await w.call('passkeyStart', token, { pw: PW }, AT); await w.call('passkeyAdd', token, p.add(challenge), AT); };
+  });
+  it('앱 화면은 관리자만 올리고, 로그인한 사람만 본인 정보와 함께 받는다', async w => {
+    const html = '<!doctype html><html>시험 화면</html>\n', app = 'income-sim', put = (tk, a) => w.call('setContent', tk, Object.assign({ app, html, label: '시험.html' }, a));
+    const { token } = await w.join(ID);
+    await w.fails('content', token, { app }, 'none');
+    for (const [op, a] of [['setContent', { app, html }], ['contentInfo', { app }]]) { await w.fails(op, null, a, 'auth'); await w.fails(op, token, a, 'forbidden'); }
+    await w.fails('setContent', w.admin, { app, html: '글자' }, 'bad'); await w.fails('setContent', w.admin, { app, html: '가'.repeat(400000) + '</html>' }, 'bad');
+    assert.equal(await w.call('contentInfo', w.admin, { app }), null);
+    await put(w.admin); assert.equal((await w.call('contentInfo', w.admin, { app })).label, '시험.html');
+    const r = await w.call('content', token, { app }, { ip: '203.0.113.7' });
+    assert.equal(r.html, html); assert.equal(r.me.emp, ID); assert.ok(r.me.name); assert.deepEqual(Object.keys(r.me).sort(), ['emp', 'ip', 'name', 'org']);
+    for (const tk of [null, 'x']) await w.fails('content', tk, { app }, 'auth');
+    await w.call('setBlocked', w.admin, { id: ID, on: true }); await w.fails('content', token, { app }, 'auth');
+  });
+  const enroll = async (w, p, token) => { const { challenge } = await w.call('passkeyStart', token, { pw: PW }, AT); await w.call('passkeyAdd', token, p.add(challenge), AT); };
   const ask = async w => (await w.call('recoverStart', null, {}, AT)).challenge;
   it('지문·얼굴 인증을 등록하면 스스로 비밀번호를 다시 만든다', async w => {
     for (const alg of [-7, -257]) {
